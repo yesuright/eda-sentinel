@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.eprj3 -text
+*.esch2 -text
+*.epcb2 -text
+*.epan2 -text
+*.ecfg -text
