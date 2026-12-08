@@ -24,7 +24,7 @@ def f04():
     result = {
         "schema": "eda-sentinel.finding-resolution/1",
         "finding": "F04",
-        "dossier": str(dossier.relative_to(ROOT)),
+        "dossier": dossier.relative_to(ROOT).as_posix(),
         "p1r1": {"current": historical["current"]["status"],
                  "history": historical["history"]["status"],
                  "overall": None, "exit_code": 0,

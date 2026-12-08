@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from . import __version__
 from .easyeda import project_snapshot, working_relationship
@@ -520,8 +520,13 @@ def do_demo_verify(args):
           expected["attribution"])
     check("localization", [item.level for item in receipt.localization],
           expected["localization"])
-    reopen_path = demo_dir / spec.get("reopen_evidence", "")
     if expected.get("reopen") is not None:
+        # Older review packages recorded this field with Windows separators.
+        reopen_relative = PurePosixPath(spec["reopen_evidence"].replace("\\", "/"))
+        if (reopen_relative.is_absolute() or ".." in reopen_relative.parts
+                or any(":" in part for part in reopen_relative.parts)):
+            raise WorkspaceError("reopen evidence must be a relative demo path")
+        reopen_path = demo_dir / reopen_relative
         reopen = load_json_file(reopen_path, "reopen evidence")
         final = snapshots[-1]
         check("reopen_semantic_hash", reopen.get("semantic_hash"), final.semantic_hash)
@@ -533,8 +538,8 @@ def do_demo_verify(args):
                          "supplier_part": "supplier_part"}.get(field)
             if api_field is not None:
                 check(f"readback_{field}_{designator}", str(readback.get(api_field)), value)
-        checks.append({"name": "reopen_evidence", "expected": str(reopen_path),
-                       "actual": str(reopen_path), "passed": reopen_path.is_file()})
+        check("reopen_evidence", reopen_path.relative_to(demo_dir).as_posix(),
+              reopen_relative.as_posix())
     passed = all(item["passed"] for item in checks)
     summary = {
         "ok": True,
