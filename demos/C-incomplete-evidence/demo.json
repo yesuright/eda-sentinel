@@ -1,0 +1,1 @@
+{"expected":{"attribution":[],"current":"PASS","exit_code":3,"fulfillment":"FULFILLED","history":"UNKNOWN","localization":["INTERVAL"],"overall":"UNKNOWN","violations":[]},"id":"C","pins":"owner-pins/pins.json","run":"task/runs/run-01","schema":"eda-sentinel.demo/1","source":"synthetic-native-format-fixture","task":"task","title":"Missing operation evidence"}

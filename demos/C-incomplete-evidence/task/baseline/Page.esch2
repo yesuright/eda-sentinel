@@ -1,0 +1,11 @@
+{"ticket":1,"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"FIXTURE-SCH_PAGE"}|
+{"id":"p1","ticket":1,"type":"COMPONENT"}||{"angle":0,"layerId":1,"locked":false,"x":100,"y":200}|
+{"id":"p1-Designator","ticket":1,"type":"ATTR"}||{"key":"Designator","parentId":"p1","value":"R11"}|
+{"id":"p1-Value","ticket":1,"type":"ATTR"}||{"key":"Value","parentId":"p1","value":"10k"}|
+{"id":"p1-Device","ticket":1,"type":"ATTR"}||{"key":"Device","parentId":"p1","value":"DEV-R11"}|
+{"id":"p1-Supplier Part","ticket":1,"type":"ATTR"}||{"key":"Supplier Part","parentId":"p1","value":"PART-R11"}|
+{"id":"p2","ticket":1,"type":"COMPONENT"}||{"angle":0,"layerId":1,"locked":false,"x":200,"y":400}|
+{"id":"p2-Designator","ticket":1,"type":"ATTR"}||{"key":"Designator","parentId":"p2","value":"C11"}|
+{"id":"p2-Value","ticket":1,"type":"ATTR"}||{"key":"Value","parentId":"p2","value":"100nF"}|
+{"id":"p2-Device","ticket":1,"type":"ATTR"}||{"key":"Device","parentId":"p2","value":"DEV-C11"}|
+{"id":"p2-Supplier Part","ticket":1,"type":"ATTR"}||{"key":"Supplier Part","parentId":"p2","value":"PART-C11"}|

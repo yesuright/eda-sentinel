@@ -1,0 +1,1 @@
+{"approver":"fixture-owner","baseline_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","intent_hash":"5e0573547e2a03f8600cc59e5f5835d12820903d179bb7f110f63e28b3eb4319","required_changes":[{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"}],"scope_hash":"af7db3c60a3e1cbd4d5cb81dbc5c3cf3e4f1bd96f812eeaf0a97659ea4366c27"}
