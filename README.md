@@ -97,6 +97,8 @@ python -m eda_sentinel demo verify --demo demos/C2-unauthorized-despite-gap
 python tools/run_regressions.py
 ```
 
+该命令默认读取审查包相邻的 `evidence/`。只克隆产品源码、没有原始证据时，可运行 `python -m unittest discover -s tests` 的合成回归；跨工程与演示复验需要审查包中的原生证据。
+
 覆盖：
 
 - P1-R1 原有 29/29 预登记用例（场景与预期不变，增加 Overall Gate 与退出码检查）。
