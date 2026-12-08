@@ -1,0 +1,707 @@
+"""Unified operational CLI for EDA Sentinel."""
+
+import argparse
+import json
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+from . import __version__
+from .easyeda import project_snapshot
+from .editor import find_project_file, run_code
+from .engine import (assess_replay, audit, requirements_problem, revisions_for, scope_problem)
+from .model import (EASYEDA, FIELDS, REPLAY_EXIT_CODES, AgentActionTrace, ApprovedScope,
+                    DesignIntent, DesignReceipt, OverallVerdict, PolicyVerdict,
+                    ProjectSnapshot, RegressionAttribution, ReplayAssessment, RequiredOutcome,
+                    Run, SemanticDelta, TaskFulfillment, TaskRequirements, canonical, digest,
+                    is_hash, read_json, valid_identity, write_json)
+from .storage import (WorkspaceError, aggregate_registry, append_revision, copy_native,
+                      ensure_new, load_intent, load_json_file, load_observations, load_pin_file,
+                      load_requirements, load_run, load_scope, load_snapshots, load_task,
+                      load_trace, native_only, record_operation, revision_dirs,
+                      task_manifest, trace_head_hint, utc_now, wait_snapshot)
+
+
+def emit(value, stream=sys.stdout):
+    stream.buffer.write(canonical(value))
+    stream.flush()
+
+
+def fail(message, code=1):
+    emit({"ok": False, "error": message}, sys.stderr)
+    return code
+
+
+def receipt_from_dict(source):
+    expected = {
+        "schema", "task_id", "intent_hash", "run_id", "run_hash", "scope_hash",
+        "requirements_hash", "revision_ids", "snapshot_hashes", "semantic_hashes",
+        "trace_head", "trace_anchor", "trace_verified", "current", "history",
+        "attribution", "localization", "fulfillment", "overall",
+    }
+    if not isinstance(source, dict) or set(source) != expected:
+        raise WorkspaceError("invalid receipt envelope")
+
+    def payload(value):
+        if not isinstance(value, dict):
+            raise WorkspaceError("invalid receipt payload")
+        return value
+
+    def policy(value):
+        value = payload(value)
+        if set(value) != {"status", "violations", "unknown"}:
+            raise WorkspaceError("invalid policy verdict")
+        violations = []
+        for change in value["violations"]:
+            change = payload(change)
+            if set(change) != {"key", "before", "after"}:
+                raise WorkspaceError("invalid violation")
+            violations.append(SemanticDelta(change["key"], change["before"], change["after"]))
+        return PolicyVerdict(value["status"], tuple(violations), tuple(value["unknown"]))
+
+    def attribution(value):
+        value = payload(value)
+        if set(value) != {"change", "level", "before_revision", "after_revision",
+                          "attributed_ops"}:
+            raise WorkspaceError("invalid attribution")
+        change = value["change"]
+        if change is not None:
+            change = payload(change)
+            if set(change) != {"key", "before", "after"}:
+                raise WorkspaceError("invalid attributed change")
+            change = SemanticDelta(change["key"], change["before"], change["after"])
+        return RegressionAttribution(change, value["level"], value["before_revision"],
+                                     value["after_revision"], tuple(value["attributed_ops"]))
+
+    def fulfillment(value):
+        value = payload(value)
+        if set(value) != {"status", "required", "unknown"}:
+            raise WorkspaceError("invalid fulfillment")
+        required = []
+        for item in value["required"]:
+            item = payload(item)
+            if set(item) != {"change", "status", "observed"}:
+                raise WorkspaceError("invalid required outcome")
+            change = payload(item["change"])
+            if set(change) != {"key", "before", "after"}:
+                raise WorkspaceError("invalid required change")
+            required.append(RequiredOutcome(
+                SemanticDelta(change["key"], change["before"], change["after"]),
+                item["status"], item["observed"]))
+        return TaskFulfillment(value["status"], tuple(required), tuple(value["unknown"]))
+
+    def overall(value):
+        value = payload(value)
+        if set(value) != {"status", "exit_code", "reasons", "current_status",
+                          "history_status", "evidence_complete", "scope_verified",
+                          "trace_verified"}:
+            raise WorkspaceError("invalid overall verdict")
+        if value["status"] not in ("PASS", "BLOCK", "UNKNOWN"):
+            raise WorkspaceError("invalid overall status")
+        if value["exit_code"] != {"PASS": 0, "BLOCK": 2, "UNKNOWN": 3}[value["status"]]:
+            raise WorkspaceError("overall status and exit code disagree")
+        return OverallVerdict(value["status"], value["exit_code"], tuple(value["reasons"]),
+                              value["current_status"], value["history_status"],
+                              value["evidence_complete"], value["scope_verified"],
+                              value["trace_verified"])
+
+    receipt = DesignReceipt(
+        source["schema"], source["task_id"], source["intent_hash"], source["run_id"],
+        source["run_hash"], source["scope_hash"], source["requirements_hash"],
+        tuple(source["revision_ids"]), tuple(source["snapshot_hashes"]),
+        tuple(source["semantic_hashes"]), source["trace_head"], source["trace_anchor"],
+        source["trace_verified"], policy(source["current"]), policy(source["history"]),
+        tuple(attribution(item) for item in source["attribution"]),
+        tuple(attribution(item) for item in source["localization"]),
+        fulfillment(source["fulfillment"]), overall(source["overall"]))
+    if receipt.overall.current_status != receipt.current.status:
+        raise WorkspaceError("overall current status differs from the current verdict")
+    if receipt.overall.history_status != receipt.history.status:
+        raise WorkspaceError("overall history status differs from the history verdict")
+    if len({len(receipt.revision_ids), len(receipt.snapshot_hashes),
+            len(receipt.semantic_hashes)}) != 1:
+        raise WorkspaceError("receipt revision sequences have different lengths")
+    return receipt
+
+
+def claims_from_file(path):
+    if path is None:
+        return ()
+    source = load_json_file(Path(path), "claims")
+    if not isinstance(source, list):
+        raise WorkspaceError("claims file must be a JSON array")
+    claims = []
+    for change in source:
+        if not isinstance(change, dict) or set(change) != {"key", "before", "after"}:
+            raise WorkspaceError("invalid claim")
+        if not valid_identity(change["key"]):
+            raise WorkspaceError("invalid claim identity")
+        claims.append(SemanticDelta(change["key"], change["before"], change["after"]))
+    if len({claim.key for claim in claims}) != len(claims):
+        raise WorkspaceError("duplicate claim identity")
+    return tuple(claims)
+
+
+def latest_run(task_dir):
+    root = task_dir / "runs"
+    runs = sorted((path for path in root.iterdir() if path.is_dir()), key=lambda p: p.name)
+    if not runs:
+        raise WorkspaceError("task has no runs")
+    return runs[-1]
+
+
+def pin_value(args, name):
+    value = getattr(args, name)
+    return value if is_hash(value) else None
+
+
+def read_registry(path):
+    if path is None:
+        return None
+    source = load_json_file(Path(path), "operation registry")
+    if not isinstance(source, list) or not all(isinstance(item, str) for item in source):
+        raise WorkspaceError("operation registry must be a JSON array of strings")
+    return source
+
+
+def do_task_create(args):
+    project = native_only(Path(args.project))
+    out = Path(args.out)
+    ensure_new(out, "task directory")
+    copy_native(project, out / "baseline")
+    project_id = args.project_id or project.name
+    baseline = project_snapshot(out / "baseline", project_id)
+    manifest = {
+        "schema": "eda-sentinel.task/1",
+        "task_id": args.task_id,
+        "project_id": project_id,
+        "objective": args.objective,
+        "executor": args.executor,
+        "baseline": "baseline",
+        "baseline_hash": baseline.snapshot_hash,
+        "created_at": utc_now(),
+    }
+    write_json(out / "task.json", manifest)
+    write_json(out / "baseline.snapshot.json", baseline.record())
+    return 0, {"ok": True, "task": str(out), "task_id": args.task_id,
+               "project_id": project_id, "baseline_hash": baseline.snapshot_hash,
+               "semantic_hash": baseline.semantic_hash, "files": len(baseline.files)}
+
+
+def do_intent_create(args):
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    intent = DesignIntent(task["task_id"], task["project_id"],
+                          args.objective or task["objective"],
+                          tuple(args.acceptance_fields or FIELDS))
+    write_json(Path(args.file), asdict(intent))
+    if args.review_md:
+        Path(args.review_md).write_text(
+            "# Design Intent\n\n"
+            f"- Task: `{intent.task_id}`\n"
+            f"- Project: `{intent.project_id}`\n"
+            f"- Objective: {intent.objective}\n"
+            f"- Acceptance fields: {', '.join(intent.acceptance_fields)}\n"
+            f"- Intent digest: `{digest(asdict(intent))}`\n\n"
+            "This file is the Agent's proposal for review. It does not approve any change.\n",
+            encoding="utf-8", newline="\n")
+    return 0, {"ok": True, "intent": str(args.file),
+               "intent_hash": digest(asdict(intent)),
+               "review": args.review_md or None}
+
+
+def do_intent_show(args):
+    source = load_json_file(Path(args.file), "design intent")
+    return 0, {"ok": True, "intent": source, "intent_hash": digest(source)}
+
+
+def do_scope_import(args):
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    intent = load_intent(task_dir)
+    baseline = project_snapshot(task_dir / task["baseline"], task["project_id"])
+    scope = load_scope(Path(args.file))
+    if not is_hash(args.expect_sha256):
+        raise WorkspaceError("--expect-sha256 must be a trusted scope digest")
+    if digest(asdict(scope)) != args.expect_sha256:
+        raise WorkspaceError("approved scope does not match the supplied digest")
+    check_run = Run("scope-import", task["task_id"], task["executor"])
+    problem = scope_problem(intent, check_run, baseline, scope, args.expect_sha256)
+    if problem is not None:
+        raise WorkspaceError("approved scope rejected: " + problem)
+    approval = task_dir / "approval"
+    if approval.exists() and any(approval.iterdir()) and not args.replace:
+        raise WorkspaceError("approval already exists; pass --replace to replace it")
+    if approval.exists():
+        import shutil
+        shutil.rmtree(approval)
+    approval.mkdir(parents=True)
+    write_json(approval / "scope.json", asdict(scope))
+    (approval / "scope.sha256").write_text(args.expect_sha256 + "\n", encoding="ascii",
+                                           newline="\n")
+    pins = {"schema": "eda-sentinel.owner-pins/1", "pin_origin": args.pin_origin,
+            "scope_sha256": args.expect_sha256}
+    if args.requirements:
+        requirements = load_requirements(Path(args.requirements))
+        if not is_hash(args.requirements_sha256):
+            raise WorkspaceError("requirements require --requirements-sha256")
+        req_problem = requirements_problem(
+            requirements, intent, check_run, baseline, scope, args.expect_sha256,
+            args.requirements_sha256)
+        if req_problem is not None:
+            raise WorkspaceError("task requirements rejected: " + req_problem)
+        write_json(approval / "requirements.json", asdict(requirements))
+        (approval / "requirements.sha256").write_text(
+            args.requirements_sha256 + "\n", encoding="ascii", newline="\n")
+        pins["requirements_sha256"] = args.requirements_sha256
+    write_json(approval / "pins.json", pins)
+    return 0, {"ok": True, "approval": str(approval), "scope_sha256": args.expect_sha256,
+               "approver": scope.approver, "changes": len(scope.changes),
+               "requirements_sha256": pins.get("requirements_sha256")}
+
+
+def do_run_start(args):
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    load_intent(task_dir)
+    run_dir = task_dir / "runs" / args.run_id
+    ensure_new(run_dir, "run directory")
+    (run_dir / "native").mkdir(parents=True)
+    copy_native(task_dir / task["baseline"], run_dir / "native")
+    run = {
+        "schema": "eda-sentinel.run/1",
+        "run_id": args.run_id,
+        "task_id": task["task_id"],
+        "executor": args.executor or task["executor"],
+        "project_id": task["project_id"],
+        "created_at": utc_now(),
+        "native": "native",
+        "revisions": "revisions",
+        "trace": "trace.jsonl",
+    }
+    write_json(run_dir / "run.json", run)
+    ordinal, snapshot = append_revision(run_dir)
+    return 0, {"ok": True, "run": str(run_dir), "run_id": args.run_id,
+               "revision": ordinal, "snapshot_hash": snapshot.snapshot_hash,
+               "semantic_hash": snapshot.semantic_hash}
+
+
+def do_run_snapshot(args):
+    run_dir = Path(args.run)
+    run = load_run(run_dir, run_dir.parents[1])
+    if args.wait:
+        wait_snapshot(run_dir / "native", run["project_id"], args.wait,
+                      timeout=args.wait_timeout)
+    ordinal, snapshot = append_revision(run_dir)
+    return 0, {"ok": True, "revision": ordinal, "snapshot_hash": snapshot.snapshot_hash,
+               "semantic_hash": snapshot.semantic_hash, "unknown": list(snapshot.unknown),
+               "comparable": snapshot.comparable}
+
+
+def do_run_record(args):
+    run_dir = Path(args.run)
+    run = load_run(run_dir, run_dir.parents[1])
+    observation = load_json_file(Path(args.observation), "operation observation")
+    claims = claims_from_file(args.claims)
+    operation = record_operation(run_dir, args.action, observation, claims,
+                                 args.before, args.after, args.operation_id, args.executor)
+    return 0, {"ok": True, "operation_id": operation.operation_id,
+               "sequence": operation.sequence, "entry_hash": operation.entry_hash,
+               "claims": len(operation.claims)}
+
+
+def do_run_status(args):
+    run_dir = Path(args.run)
+    task_dir = run_dir.parents[1]
+    run = load_run(run_dir, task_dir)
+    revisions = revision_dirs(run_dir)
+    operations = load_trace(run_dir)
+    return 0, {"ok": True, "run_id": run["run_id"], "revisions": len(revisions),
+               "operations": len(operations), "trace_head_hint": trace_head_hint(run_dir),
+               "last_entry": operations[-1].entry_hash if operations else None}
+
+
+def _verify(args, receipt_path=None):
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    intent = load_intent(task_dir)
+    baseline = project_snapshot(task_dir / task["baseline"], task["project_id"])
+    if baseline.snapshot_hash != task["baseline_hash"]:
+        raise WorkspaceError("task baseline native evidence changed")
+    run_dir = Path(args.run) if args.run else latest_run(task_dir)
+    run = load_run(run_dir, task_dir)
+    snapshots = load_snapshots(run_dir, task["project_id"])
+    scope, scope_hash = None, pin_value(args, "scope_sha256")
+    if (task_dir / "approval/scope.json").is_file():
+        scope = load_scope(task_dir / "approval/scope.json")
+    requirements, requirements_hash = None, pin_value(args, "requirements_sha256")
+    if (task_dir / "approval/requirements.json").is_file():
+        requirements = load_requirements(task_dir / "approval/requirements.json")
+    observations_problems = ()
+    try:
+        operations = load_trace(run_dir)
+        operations, observations_problems = load_observations(run_dir, operations)
+    except WorkspaceError as exc:
+        operations, observations_problems = (), (str(exc),)
+    if observations_problems:
+        operations = ()
+    registry = read_registry(args.operation_registry)
+    expected_head = pin_value(args, "trace_head")
+    receipt = audit(intent, Run(run["run_id"], run["task_id"], run["executor"]),
+                    snapshots, scope, scope_hash, operations, expected_head, registry,
+                    requirements, requirements_hash)
+    if receipt_path is None:
+        receipt_path = run_dir / "receipts" / (run["run_id"] + ".receipt.json")
+    write_json(Path(receipt_path), asdict(receipt))
+    try:
+        receipt_label = receipt_path.resolve().relative_to(task_dir.resolve()).as_posix()
+    except ValueError:
+        receipt_label = Path(receipt_path).name
+    summary = {
+        "ok": True,
+        "receipt": receipt_label,
+        "run_id": run["run_id"],
+        "current": receipt.current.status,
+        "history": receipt.history.status,
+        "overall": asdict(receipt.overall),
+        "fulfillment": receipt.fulfillment.status,
+        "violations": [asdict(change) for change in
+                       (receipt.current.violations or receipt.history.violations)],
+        "attribution": [item.level for item in receipt.attribution],
+        "localization": [item.level for item in receipt.localization],
+        "observation_problems": list(observations_problems),
+        "pins": {"scope_supplied": scope_hash is not None,
+                 "trace_head_supplied": expected_head is not None,
+                 "registry_supplied": registry is not None,
+                 "requirements_supplied": requirements_hash is not None},
+    }
+    write_json(run_dir / "verification.json", summary)
+    return receipt, summary
+
+
+def do_verify(args):
+    receipt, summary = _verify(args, args.receipt_out)
+    return receipt.overall.exit_code, summary
+
+
+def do_receipt_check(args):
+    claimed = Path(args.receipt).read_bytes()
+    receipt, summary = _verify(args, args.receipt_out)
+    actual = canonical(asdict(receipt))
+    if actual != claimed:
+        return 1, {"ok": False,
+                   "error": "receipt does not match independently recomputed evidence",
+                   "receipt": str(args.receipt)}
+    summary["receipt_matches"] = True
+    summary["checked_receipt"] = str(args.receipt)
+    return receipt.overall.exit_code, summary
+
+
+def do_replay_compare(args):
+    reference = receipt_from_dict(load_json_file(Path(args.reference), "reference receipt"))
+    candidate = receipt_from_dict(load_json_file(Path(args.candidate), "candidate receipt"))
+    assessment = assess_replay(reference, candidate)
+    return REPLAY_EXIT_CODES[assessment.fidelity], {"ok": True, "assessment": asdict(assessment)}
+
+
+def _demo_pins(demo_dir, pins_path):
+    pins = load_pin_file(demo_dir / pins_path)
+    if pins.get("schema") != "eda-sentinel.owner-pins/1":
+        raise WorkspaceError("invalid owner pin file")
+    result = {
+        "scope_sha256": pins.get("scope_sha256"),
+        "requirements_sha256": pins.get("requirements_sha256"),
+        "trace_head": pins.get("trace_head"),
+        "pin_origin": pins.get("pin_origin", "unspecified"),
+        "registry_path": None,
+    }
+    registry = pins.get("operation_registry")
+    if registry:
+        result["registry_path"] = demo_dir / registry
+    return result
+
+
+def _semantic_lookup(snapshot, field, designator, pad=None):
+    found = []
+    for key, value in snapshot.observed.items():
+        document, obj, name = read_json(key)
+        if name != field:
+            continue
+        if field == "pad_net":
+            parent, number = read_json(obj)
+            if parent == designator and (pad is None or number == pad):
+                found.append(value)
+        elif obj == designator:
+            found.append(value)
+    if len(found) != 1:
+        raise WorkspaceError(f"cannot resolve {field}:{designator}")
+    return found[0]
+
+
+def do_demo_verify(args):
+    demo_dir = Path(args.demo)
+    spec = load_json_file(demo_dir / "demo.json", "demo manifest")
+    if spec.get("schema") != "eda-sentinel.demo/1":
+        raise WorkspaceError("invalid demo manifest")
+    pins = _demo_pins(demo_dir, spec["pins"])
+    task_dir = demo_dir / spec["task"]
+    task = load_task(task_dir)
+    intent = load_intent(task_dir)
+    baseline = project_snapshot(task_dir / task["baseline"], task["project_id"])
+    run_dir = demo_dir / spec["run"]
+    run = load_run(run_dir, task_dir)
+    snapshots = load_snapshots(run_dir, task["project_id"])
+    scope = load_scope(task_dir / "approval/scope.json")
+    requirements = (load_requirements(task_dir / "approval/requirements.json")
+                    if (task_dir / "approval/requirements.json").is_file() else None)
+    operations = load_trace(run_dir)
+    operations, problems = load_observations(run_dir, operations)
+    if problems:
+        operations = ()
+    registry = read_registry(Path(pins["registry_path"])) if pins["registry_path"] else None
+    receipt = audit(intent, Run(run["run_id"], run["task_id"], run["executor"]), snapshots,
+                    scope, pins["scope_sha256"], operations, pins["trace_head"], registry,
+                    requirements, pins["requirements_sha256"])
+    expected = spec["expected"]
+    checks = []
+
+    def check(name, actual, wanted):
+        checks.append({"name": name, "expected": wanted, "actual": actual,
+                       "passed": actual == wanted})
+
+    check("current", receipt.current.status, expected["current"])
+    check("history", receipt.history.status, expected["history"])
+    check("overall", receipt.overall.status, expected["overall"])
+    check("exit_code", receipt.overall.exit_code, expected["exit_code"])
+    check("fulfillment", receipt.fulfillment.status, expected["fulfillment"])
+    check("violations", [asdict(change) for change in
+                         (receipt.current.violations or receipt.history.violations)],
+          expected["violations"])
+    check("attribution", [item.level for item in receipt.attribution],
+          expected["attribution"])
+    check("localization", [item.level for item in receipt.localization],
+          expected["localization"])
+    reopen_path = demo_dir / spec.get("reopen_evidence", "")
+    if expected.get("reopen") is not None:
+        reopen = load_json_file(reopen_path, "reopen evidence")
+        final = snapshots[-1]
+        check("reopen_semantic_hash", reopen.get("semantic_hash"), final.semantic_hash)
+        readback = reopen.get("readback") or {}
+        for field, designator, value in expected["reopen"]:
+            check(f"reopen_{field}_{designator}", _semantic_lookup(final, field, designator),
+                  value)
+            api_field = {"value": "value", "x_mil": "x", "y_mil": "y",
+                         "supplier_part": "supplier_part"}.get(field)
+            if api_field is not None:
+                check(f"readback_{field}_{designator}", str(readback.get(api_field)), value)
+        checks.append({"name": "reopen_evidence", "expected": str(reopen_path),
+                       "actual": str(reopen_path), "passed": reopen_path.is_file()})
+    passed = all(item["passed"] for item in checks)
+    summary = {
+        "ok": True,
+        "demo": spec.get("id"),
+        "title": spec.get("title"),
+        "matched": passed,
+        "checks": checks,
+        "receipt": asdict(receipt),
+        "pin_origin": pins["pin_origin"],
+        "observation_problems": list(problems),
+    }
+    write_json(demo_dir / "VERIFY_RESULT.json", summary)
+    if not passed:
+        return 2, summary
+    return (0 if receipt.overall.exit_code == expected["exit_code"] else 2), summary
+
+
+def do_registry_build(args):
+    root = Path(args.runs)
+    run_dirs = sorted(path for path in root.iterdir() if (path / "run.json").is_file())
+    ids = aggregate_registry(run_dirs, args.exclude_run)
+    write_json(Path(args.out), ids)
+    return 0, {"ok": True, "operations": len(ids), "registry": str(args.out)}
+
+
+def do_editor_step(args):
+    run_dir = Path(args.run)
+    task_dir = run_dir.parents[1]
+    run = load_run(run_dir, task_dir)
+    native = run_dir / "native"
+    project_file = find_project_file(native)
+    manifest = load_json_file(project_file, "project manifest")
+    name = manifest.get("name") if isinstance(manifest, dict) else None
+    if not isinstance(name, str) or not name:
+        raise WorkspaceError("project manifest has no name")
+    code = Path(args.code_file).read_text(encoding="utf-8")
+    logs = {"schema": "eda-sentinel.editor-log/1", "project": name,
+            "code_file": Path(args.code_file).name, "events": []}
+    try:
+        observation = run_code(native, name, code, args.timeout)
+        logs["events"].append({"step": "invoke", "ok": True})
+    except WorkspaceError:
+        logs["events"].append({"step": "invoke", "ok": False})
+        write_json(run_dir / "editor-log.json", logs)
+        raise
+    write_json(run_dir / "editor-log.json", logs)
+    if args.wait:
+        wait_snapshot(native, run["project_id"], args.wait, timeout=args.wait_timeout)
+    ordinal, snapshot = append_revision(run_dir)
+    claims = claims_from_file(args.claims)
+    if args.no_record:
+        operation = None
+    else:
+        operation = record_operation(run_dir, args.action, observation, claims,
+                                     ordinal - 1, ordinal)
+    if args.observation_out:
+        write_json(Path(args.observation_out), observation)
+    return 0, {"ok": True, "observation": observation, "revision": ordinal,
+               "snapshot_hash": snapshot.snapshot_hash,
+               "semantic_hash": snapshot.semantic_hash,
+               "operation_id": operation.operation_id if operation else None,
+               "entry_hash": operation.entry_hash if operation else None}
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="eda-sentinel",
+        description="Scoped evidence for agent EDA edits: intent, approval, trace, receipt.")
+    parser.add_argument("--version", action="version", version=__version__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    task = sub.add_parser("task", help="create a task and baseline snapshot")
+    task_sub = task.add_subparsers(dest="task_command", required=True)
+    create = task_sub.add_parser("create")
+    create.add_argument("--project", required=True)
+    create.add_argument("--task-id", required=True)
+    create.add_argument("--objective", required=True)
+    create.add_argument("--executor", required=True)
+    create.add_argument("--out", required=True)
+    create.add_argument("--project-id")
+    create.set_defaults(handler=do_task_create)
+
+    intent = sub.add_parser("intent", help="create or inspect a design intent")
+    intent_sub = intent.add_subparsers(dest="intent_command", required=True)
+    intent_create = intent_sub.add_parser("create")
+    intent_create.add_argument("--task", required=True)
+    intent_create.add_argument("--file", required=True)
+    intent_create.add_argument("--objective")
+    intent_create.add_argument("--review-md")
+    intent_create.add_argument("--acceptance-fields", nargs="+")
+    intent_create.set_defaults(handler=do_intent_create)
+    intent_show = intent_sub.add_parser("show")
+    intent_show.add_argument("--file", required=True)
+    intent_show.set_defaults(handler=do_intent_show)
+
+    scope = sub.add_parser("scope", help="import an independently approved scope")
+    scope_sub = scope.add_subparsers(dest="scope_command", required=True)
+    scope_import = scope_sub.add_parser("import")
+    scope_import.add_argument("--task", required=True)
+    scope_import.add_argument("--file", required=True)
+    scope_import.add_argument("--expect-sha256", required=True)
+    scope_import.add_argument("--requirements")
+    scope_import.add_argument("--requirements-sha256")
+    scope_import.add_argument("--pin-origin", default="caller-supplied")
+    scope_import.add_argument("--replace", action="store_true")
+    scope_import.set_defaults(handler=do_scope_import)
+
+    run = sub.add_parser("run", help="start a run and capture revisions")
+    run_sub = run.add_subparsers(dest="run_command", required=True)
+    run_start = run_sub.add_parser("start")
+    run_start.add_argument("--task", required=True)
+    run_start.add_argument("--run-id", required=True)
+    run_start.add_argument("--executor")
+    run_start.set_defaults(handler=do_run_start)
+    run_snapshot = run_sub.add_parser("snapshot")
+    run_snapshot.add_argument("--run", required=True)
+    run_snapshot.add_argument("--wait", action="append", default=[])
+    run_snapshot.add_argument("--wait-timeout", type=float, default=30.0)
+    run_snapshot.set_defaults(handler=do_run_snapshot)
+    run_record = run_sub.add_parser("record")
+    run_record.add_argument("--run", required=True)
+    run_record.add_argument("--action", required=True)
+    run_record.add_argument("--observation", required=True)
+    run_record.add_argument("--claims")
+    run_record.add_argument("--before", type=int)
+    run_record.add_argument("--after", type=int)
+    run_record.add_argument("--operation-id")
+    run_record.add_argument("--executor")
+    run_record.set_defaults(handler=do_run_record)
+    run_status = run_sub.add_parser("status")
+    run_status.add_argument("--run", required=True)
+    run_status.set_defaults(handler=do_run_status)
+
+    editor = sub.add_parser("editor", help="apply one controlled EasyEDA Editor API step")
+    editor_sub = editor.add_subparsers(dest="editor_command", required=True)
+    editor_step = editor_sub.add_parser("step")
+    editor_step.add_argument("--run", required=True)
+    editor_step.add_argument("--code-file", required=True)
+    editor_step.add_argument("--action", required=True)
+    editor_step.add_argument("--claims")
+    editor_step.add_argument("--wait", action="append", default=[])
+    editor_step.add_argument("--wait-timeout", type=float, default=30.0)
+    editor_step.add_argument("--timeout", type=int, default=60000)
+    editor_step.add_argument("--observation-out")
+    editor_step.add_argument("--no-record", action="store_true")
+    editor_step.set_defaults(handler=do_editor_step)
+
+    verify = sub.add_parser("verify", help="recompute a design receipt from native evidence")
+    for target in (verify,):
+        target.add_argument("--task", required=True)
+        target.add_argument("--run")
+        target.add_argument("--scope-sha256")
+        target.add_argument("--trace-head")
+        target.add_argument("--operation-registry")
+        target.add_argument("--requirements-sha256")
+        target.add_argument("--receipt-out")
+    verify.set_defaults(handler=do_verify)
+
+    check = sub.add_parser("receipt", help="verify a stored receipt offline")
+    check_sub = check.add_subparsers(dest="receipt_command", required=True)
+    receipt_check = check_sub.add_parser("check")
+    receipt_check.add_argument("--receipt", required=True)
+    receipt_check.add_argument("--task", required=True)
+    receipt_check.add_argument("--run")
+    receipt_check.add_argument("--scope-sha256")
+    receipt_check.add_argument("--trace-head")
+    receipt_check.add_argument("--operation-registry")
+    receipt_check.add_argument("--requirements-sha256")
+    receipt_check.add_argument("--receipt-out")
+    receipt_check.set_defaults(handler=do_receipt_check)
+
+    replay = sub.add_parser("replay", help="compare two verified receipts")
+    replay_sub = replay.add_subparsers(dest="replay_command", required=True)
+    replay_compare = replay_sub.add_parser("compare")
+    replay_compare.add_argument("--reference", required=True)
+    replay_compare.add_argument("--candidate", required=True)
+    replay_compare.set_defaults(handler=do_replay_compare)
+
+    registry = sub.add_parser("registry", help="build an operation ID registry")
+    registry_sub = registry.add_subparsers(dest="registry_command", required=True)
+    registry_build = registry_sub.add_parser("build")
+    registry_build.add_argument("--runs", required=True)
+    registry_build.add_argument("--exclude-run")
+    registry_build.add_argument("--out", required=True)
+    registry_build.set_defaults(handler=do_registry_build)
+
+    demo = sub.add_parser("demo", help="re-run a packaged demonstration offline")
+    demo_sub = demo.add_subparsers(dest="demo_command", required=True)
+    demo_verify = demo_sub.add_parser("verify")
+    demo_verify.add_argument("--demo", required=True)
+    demo_verify.set_defaults(handler=do_demo_verify)
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        code, payload = args.handler(args)
+        emit(payload)
+        return code
+    except WorkspaceError as exc:
+        return fail(str(exc), 1)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return fail(f"{type(exc).__name__}: {exc}", 1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
