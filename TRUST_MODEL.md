@@ -51,6 +51,10 @@ Receipt 同时保存：
 
 因此 `Current PASS + Historical BLOCK` 一定是 BLOCK；`Current PASS + Historical UNKNOWN` 一定是 UNKNOWN。
 
+`verify` 会另行读取当前 `run/native`，把它与最后一份记录的 Revision 绑定后才允许最终 PASS。已确认越权返回 BLOCK。原生证据缺失、无法解释的文件变化或未被 Trace 记录的允许变化会阻止 PASS。可接受的等价变化包括换行与已识别的保存元数据。发生重复原生记录时保留用于判定先后顺序的 ticket。
+
+`receipt check` 以冻结的 Revision 为证据，复验历史回执。受控编辑在打开工程前确认当前原生数据与上一 Revision 的关系。编辑会话仍要求工程目录的独占使用。
+
 ## Replay
 
 Replay 不是“两次 Verdict 一样就算复现”。比较分三层：

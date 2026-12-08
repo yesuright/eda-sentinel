@@ -97,6 +97,8 @@ python -m eda_sentinel run status --run <run 目录>
 
 执行一次受控 EasyEDA Editor API 操作。每次调用独立打开会话、执行、关闭；然后等待原生落盘、捕获 Revision、记录 Operation。
 
+调用编辑器前会核对 `native` 与上一份 Revision。可确认的未记录语义变化返回 `2`，证据缺失或无法确认等价时返回 `3`。被拦截时不会调用编辑器或新增 Revision / Operation。
+
 ```bash
 python -m eda_sentinel editor step --run <run 目录> \
   --code-file <step.js> --action <API 名> \
@@ -108,7 +110,7 @@ python -m eda_sentinel editor step --run <run 目录> \
 
 ## verify
 
-从原生 Revision 独立复算 Receipt。
+从原生 Revision 独立复算历史 Receipt，并对当前 `run/native` 执行最终验收。
 
 ```bash
 python -m eda_sentinel verify --task <任务> [--run <run 目录>] \
@@ -125,11 +127,12 @@ python -m eda_sentinel verify --task <任务> [--run <run 目录>] \
 - Current PASS 不能覆盖 Historical BLOCK。
 - 未提供 scope 摘要、trace head 或 registry 时，相应证据不可信，结果为 UNKNOWN（已有确认违规仍为 BLOCK）。
 - Required Change 未完成 → BLOCK（`REQUIRED_CHANGE_UNFULFILLED`），Authorization 仍单独记录。
-- Receipt 写到 `runs/<id>/receipts/<id>.receipt.json`（或 `--receipt-out`），`verification.json` 写摘要。
+- `working_project.relationship` 给出 `MATCH`、`SAVE_NOISE`、`SEMANTIC_DRIFT` 或 `UNVERIFIABLE`。确认越权返回 BLOCK。未记录但符合批准范围的变化、缺失工程及无法识别的原生数据变化返回 UNKNOWN。
+- `verification.json` 和 stdout 的 `overall` 保存当前工程判定。历史 Receipt 写到 `runs/<id>/receipts/<id>.receipt.json`（或 `--receipt-out`）。
 
 ## receipt check
 
-无 EasyEDA 客户端时重新验收已保存的 Receipt。重算字节必须与文件完全一致；随后按 Overall Gate 返回退出码。
+离线复验已保存的历史 Receipt。重算字节必须与文件完全一致，然后按历史 Overall Gate 返回退出码。命令仅依赖冻结证据与外部 pins，默认只读。
 
 ```bash
 python -m eda_sentinel receipt check --receipt <receipt.json> \
