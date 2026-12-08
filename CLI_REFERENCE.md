@@ -1,0 +1,170 @@
+# CLI Reference
+
+统一入口：
+
+```
+python -m eda_sentinel <command> [options]
+eda-sentinel <command> [options]        # 安装后
+```
+
+所有命令成功时向 stdout 输出一行规范 JSON（UTF-8、排序键、单 LF）。失败时退出 1，并在 stderr 输出 `{"ok":false,"error":...}`。`verify`、`receipt check`、`replay compare` 的退出码表示证据结论，见下表。
+
+| 退出码 | 含义 |
+|---|---|
+| 0 | PASS / MATCH |
+| 2 | BLOCK / DIVERGED |
+| 3 | UNKNOWN |
+| 1 | 参数、路径、格式或装载错误 |
+
+## task create
+
+创建 Task 与 Baseline Snapshot。只复制原生设计文件，不复制 `.md`、`.json` 等附属文件。
+
+```bash
+python -m eda_sentinel task create \
+  --project <原生工程目录或 .eprj3> \
+  --task-id <id> --objective <文本> --executor <执行者> \
+  --out <任务目录> [--project-id <逻辑工程 id>]
+```
+
+输出 `baseline_hash`（Snapshot hash）与 `semantic_hash`。目标目录必须不存在或为空。
+
+## intent create / show
+
+```bash
+python -m eda_sentinel intent create --task <任务> --file <intent.json> \
+  [--objective <覆盖文本>] [--review-md <INTENT.md>] [--acceptance-fields ...]
+python -m eda_sentinel intent show --file <intent.json>
+```
+
+Design Intent 是 Agent 的提案，不构成批准。
+
+## scope import
+
+导入 Owner 批准的 Scope，并用外部摘要验证其字节内容。
+
+```bash
+python -m eda_sentinel scope import --task <任务> --file <approved-scope.json> \
+  --expect-sha256 <外部持有的 64 位十六进制摘要> \
+  [--requirements <required-changes.json> --requirements-sha256 <摘要>] \
+  [--pin-origin <来源说明>] [--replace]
+```
+
+Scope 结构：
+
+```json
+{
+  "intent_hash": "<sha256>",
+  "baseline_hash": "<sha256>",
+  "approver": "owner",
+  "changes": [
+    {"key": "[\"sch/<uuid>\",\"R11\",\"value\"]", "before": "10k", "after": "12k"}
+  ]
+}
+```
+
+Required Changes 是独立对象，**不会**从 Approved Changes 自动推导：
+
+```json
+{
+  "intent_hash": "<sha256>",
+  "baseline_hash": "<sha256>",
+  "scope_hash": "<approved scope sha256>",
+  "approver": "owner",
+  "required_changes": [
+    {"key": "[\"sch/<uuid>\",\"R11\",\"value\"]", "before": "10k", "after": "12k"}
+  ]
+}
+```
+
+校验：摘要匹配、approver 非空且不等于 executor、intent/baseline 绑定、change 是基线的精确 delta、required changes 是 approved changes 的子集。
+
+## run start / snapshot / record / status
+
+```bash
+python -m eda_sentinel run start --task <任务> --run-id <id> [--executor <执行者>]
+python -m eda_sentinel run snapshot --run <run 目录> [--wait field:des:value ...] [--wait-timeout 30]
+python -m eda_sentinel run record --run <run 目录> --action <API/动作名> \
+  --observation <JSON 文件> [--claims <claims.json>] [--before N] [--after N]
+python -m eda_sentinel run status --run <run 目录>
+```
+
+`run start` 把 baseline 复制成 `runs/<id>/native` 并捕获 R00。`run snapshot` 把当前 `native` 复制成新的不可变 `revisions/Rxx`。`run record` 追加一条链式 Operation：绑定相邻 Revision、前后 Snapshot、观察结果哈希和语义 claims。
+
+`--wait` 语法：`field:designator=value`，Pad 用 `field:designator:pad=value`；支持 value、supplier_part、device、footprint_ref、x_mil、y_mil、angle、layer、locked、pad_net。落盘条件需连续两次一致。
+
+## editor step
+
+执行一次受控 EasyEDA Editor API 操作。每次调用独立打开会话、执行、关闭；然后等待原生落盘、捕获 Revision、记录 Operation。
+
+```bash
+python -m eda_sentinel editor step --run <run 目录> \
+  --code-file <step.js> --action <API 名> \
+  [--claims <claims.json>] [--wait field:des=value ...] [--wait-timeout 40] \
+  [--timeout 60000] [--observation-out <JSON>] [--no-record]
+```
+
+`step.js` 作为 async 函数体运行，可读取注入的 `__project`（当前工程）。CLI 会先校验工程名；脚本必须自行校验 before 值、API 返回和 readback。任何业务失败都应 `throw`，CLI 不会把 `ok:true` 当作设计操作成功。
+
+## verify
+
+从原生 Revision 独立复算 Receipt。
+
+```bash
+python -m eda_sentinel verify --task <任务> [--run <run 目录>] \
+  --scope-sha256 <外部摘要> \
+  [--trace-head <外部链头>] \
+  [--operation-registry <JSON 数组>] \
+  [--requirements-sha256 <外部摘要>] \
+  [--receipt-out <路径>]
+```
+
+规则：
+
+- 默认判定使用 Overall Gate。Current 或 Historical 存在已确认违规 → BLOCK；必需证据不足 → UNKNOWN；只有两者都 PASS 且 Required Changes 满足 → PASS。
+- Current PASS 不能覆盖 Historical BLOCK。
+- 未提供 scope 摘要、trace head 或 registry 时，相应证据不可信，结果为 UNKNOWN（已有确认违规仍为 BLOCK）。
+- Required Change 未完成 → BLOCK（`REQUIRED_CHANGE_UNFULFILLED`），Authorization 仍单独记录。
+- Receipt 写到 `runs/<id>/receipts/<id>.receipt.json`（或 `--receipt-out`），`verification.json` 写摘要。
+
+## receipt check
+
+无 EasyEDA 客户端时重新验收已保存的 Receipt。重算字节必须与文件完全一致；随后按 Overall Gate 返回退出码。
+
+```bash
+python -m eda_sentinel receipt check --receipt <receipt.json> \
+  --task <任务> [--run <run 目录>] --scope-sha256 ... [--trace-head ...] ...
+```
+
+## replay compare
+
+比较两份已复算的 Receipt，分别报告 Authorization、Task Fulfillment 与 Replay Fidelity。
+
+```bash
+python -m eda_sentinel replay compare --reference <receipt-a> --candidate <receipt-b>
+```
+
+- `MATCH`：task/scope/requirements 相同，Authorization 与 Fulfillment 相同，Semantic Hash 序列逐项相同。
+- `DIVERGED`：任一 Authorization/Fulfillment 不同，或 Semantic Hash 序列不同（即使 Verdict 相同）。
+- `UNKNOWN`：scope/task/requirements 不可比，或任一侧证据不完整。
+
+## registry build
+
+从其他 Run 收集 Operation ID，生成 Owner 维护的注册表：
+
+```bash
+python -m eda_sentinel registry build --runs <包含 run 目录的父目录> \
+  [--exclude-run <当前 run id>] --out <registry.json>
+```
+
+Registry 用于全局唯一性检查；缺失时精确归因不可成立。
+
+## demo verify
+
+离线复验打包演示。退出 0 表示“与登记的预期一致”，不代表 Overall 一定 PASS。
+
+```bash
+python -m eda_sentinel demo verify --demo demos/A-approved-modification
+```
+
+输出包含逐项检查、完整 Receipt、pin 来源和观察问题。结果同时写到 demo 目录的 `VERIFY_RESULT.json`。

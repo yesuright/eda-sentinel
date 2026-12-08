@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eda-sentinel"
+version = "2.0.0"
+description = "Scoped evidence and receipts for agent edits to EasyEDA Pro projects"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "EDA Sentinel contributors"}]
+dependencies = []
+
+[project.scripts]
+eda-sentinel = "eda_sentinel.cli:main"
+
+[tool.setuptools]
+packages = ["eda_sentinel"]
