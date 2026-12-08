@@ -4,7 +4,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
-from .model import EASYEDA, ProjectSnapshot, identity, raw_hash, read_json
+from .model import EASYEDA, ProjectSnapshot, canonical, identity, raw_hash, read_json
 
 NATIVE = {".eprj3", ".esch2", ".epcb2", ".ecfg", ".epan2"}
 KINDS = {".esch2": "SCH_PAGE", ".epcb2": "PCB"}
@@ -14,6 +14,62 @@ MAX_BYTES = 32 * 1024 * 1024
 def native_paths(folder: Path):
     return sorted(p for p in folder.rglob("*") if p.suffix.lower() in NATIVE
                   and (p.is_file() or p.is_symlink()))
+
+
+def _without_save_metadata(raw, suffix):
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    if suffix == ".eprj3":
+        manifest = read_json(text)
+        for key in ("updated_at", "ticket", "g_ticket"):
+            manifest.pop(key, None)
+        return canonical(manifest)
+    if suffix not in {".esch2", ".epcb2", ".epan2"}:
+        return text
+    rows = []
+    for line in text.split("\n"):
+        if not line:
+            continue
+        header, separator, payload = line.partition("||")
+        if not separator:
+            raise ValueError("invalid native record")
+        rows.append((read_json(header), read_json(payload.removesuffix("|") or "null")))
+    counts = Counter((head["type"], head.get("id")) for head, _ in rows)
+    for head, payload in rows:
+        # Repeated records retain their tickets because precedence affects the design.
+        if counts[head["type"], head.get("id")] == 1:
+            head.pop("ticket", None)
+        if head["type"] in {"DOCHEAD", "META"} and isinstance(payload, dict):
+            payload.pop("updateTime", None)
+    return canonical(rows)
+
+
+def working_relationship(reference_dir, reference, working_dir, working):
+    """Compare the actual native bytes, allowing only recognized save noise."""
+    if (working_dir.is_symlink() or reference_dir.is_symlink()
+            or not reference.comparable or not working.comparable
+            or reference.unknown or working.unknown):
+        return "UNVERIFIABLE"
+    if reference.snapshot_hash == working.snapshot_hash:
+        return "MATCH"
+    if reference.semantic_hash != working.semantic_hash:
+        return "SEMANTIC_DRIFT"
+    if reference.files.keys() != working.files.keys():
+        return "UNVERIFIABLE"
+    try:
+        for name, expected in reference.files.items():
+            if expected == working.files[name]:
+                continue
+            left, right = reference_dir / name, working_dir / name
+            with left.open("rb") as saved, right.open("rb") as current:
+                before, after = saved.read(MAX_BYTES + 1), current.read(MAX_BYTES + 1)
+            if (max(len(before), len(after)) > MAX_BYTES or raw_hash(before) != expected
+                    or raw_hash(after) != working.files[name]
+                    or _without_save_metadata(before, left.suffix.lower())
+                    != _without_save_metadata(after, right.suffix.lower())):
+                return "UNVERIFIABLE"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return "UNVERIFIABLE"
+    return "SAVE_NOISE"
 
 
 def _document(raw: bytes, kind: str):

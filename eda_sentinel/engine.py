@@ -102,6 +102,19 @@ def _evaluate(before, after, allowed):
                          violations, unknown)
 
 
+def evaluate_working_project(receipt, baseline, final, working, scope, relationship):
+    if relationship in {"MATCH", "SAVE_NOISE"}:
+        return receipt.current
+    allowed = scope.changes if receipt.overall.scope_verified else None
+    current = _evaluate(baseline, working, allowed)
+    unrecorded = _evaluate(final, working, allowed)
+    violations = tuple(dict.fromkeys(
+        (*receipt.current.violations, *current.violations, *unrecorded.violations)))
+    unknown = tuple(sorted({*receipt.current.unknown, *current.unknown, *unrecorded.unknown,
+                            "working project does not match the last recorded snapshot"}))
+    return PolicyVerdict("BLOCK" if violations else "UNKNOWN", violations, unknown)
+
+
 def _valid_operation_id(operation_id):
     try:
         parsed = uuid.UUID(operation_id)

@@ -7,9 +7,10 @@ from dataclasses import asdict
 from pathlib import Path
 
 from . import __version__
-from .easyeda import project_snapshot
+from .easyeda import project_snapshot, working_relationship
 from .editor import find_project_file, run_code
-from .engine import (assess_replay, audit, requirements_problem, revisions_for, scope_problem)
+from .engine import (assess_replay, audit, compute_overall, diff, evaluate_working_project,
+                     requirements_problem, revisions_for, scope_problem)
 from .model import (EASYEDA, FIELDS, REPLAY_EXIT_CODES, AgentActionTrace, ApprovedScope,
                     DesignIntent, DesignReceipt, OverallVerdict, PolicyVerdict,
                     ProjectSnapshot, RegressionAttribution, ReplayAssessment, RequiredOutcome,
@@ -322,7 +323,7 @@ def do_run_status(args):
                "last_entry": operations[-1].entry_hash if operations else None}
 
 
-def _verify(args, receipt_path=None):
+def _verify(args, receipt_path=None, *, working_project=False):
     task_dir = Path(args.task)
     task = load_task(task_dir)
     intent = load_intent(task_dir)
@@ -331,7 +332,16 @@ def _verify(args, receipt_path=None):
         raise WorkspaceError("task baseline native evidence changed")
     run_dir = Path(args.run) if args.run else latest_run(task_dir)
     run = load_run(run_dir, task_dir)
-    snapshots = load_snapshots(run_dir, task["project_id"])
+    try:
+        snapshots = load_snapshots(run_dir, task["project_id"])
+    except (WorkspaceError, OSError) as exc:
+        if not working_project:
+            raise
+        unknown = PolicyVerdict("UNKNOWN", unknown=("recorded snapshot unavailable",))
+        overall = compute_overall(unknown, unknown, None, False, False)
+        return None, {"ok": True, "verification_mode": "CURRENT_WORKING_PROJECT",
+                      "overall": asdict(overall), "current": "UNKNOWN", "history": "UNKNOWN",
+                      "working_project": {"relationship": "UNVERIFIABLE", "unknown": [str(exc)]}}
     scope, scope_hash = None, pin_value(args, "scope_sha256")
     if (task_dir / "approval/scope.json").is_file():
         scope = load_scope(task_dir / "approval/scope.json")
@@ -351,23 +361,46 @@ def _verify(args, receipt_path=None):
     receipt = audit(intent, Run(run["run_id"], run["task_id"], run["executor"]),
                     snapshots, scope, scope_hash, operations, expected_head, registry,
                     requirements, requirements_hash)
-    if receipt_path is None:
+    if receipt_path is None and working_project:
         receipt_path = run_dir / "receipts" / (run["run_id"] + ".receipt.json")
-    write_json(Path(receipt_path), asdict(receipt))
-    try:
-        receipt_label = receipt_path.resolve().relative_to(task_dir.resolve()).as_posix()
-    except ValueError:
-        receipt_label = Path(receipt_path).name
+    receipt_label = None
+    if receipt_path is not None:
+        receipt_path = Path(receipt_path)
+        try:
+            receipt_label = receipt_path.resolve().relative_to(task_dir.resolve()).as_posix()
+        except ValueError:
+            receipt_label = receipt_path.name
+    current, overall = receipt.current, receipt.overall
+    working_evidence = None
+    if working_project:
+        native = run_dir / run["native"]
+        final_dir = run_dir / run["revisions"] / f"R{len(snapshots) - 1:02d}"
+        working = project_snapshot(native, task["project_id"])
+        relationship = working_relationship(final_dir, snapshots[-1], native, working)
+        current = evaluate_working_project(receipt, snapshots[0], snapshots[-1],
+                                           working, scope, relationship)
+        overall = compute_overall(current, receipt.history, receipt.fulfillment,
+                                  receipt.overall.scope_verified, receipt.trace_verified)
+        working_evidence = {
+            "relationship": relationship,
+            "reference_revision": receipt.revision_ids[-1],
+            "reference_snapshot": snapshots[-1].snapshot_hash,
+            "working_snapshot": working.snapshot_hash,
+            "unknown": list(current.unknown),
+        }
     summary = {
         "ok": True,
         "receipt": receipt_label,
+        "receipt_basis": "HISTORICAL_REVISIONS",
+        "verification_mode": "CURRENT_WORKING_PROJECT" if working_project else "HISTORICAL_RECEIPT",
+        "working_project": working_evidence,
         "run_id": run["run_id"],
-        "current": receipt.current.status,
+        "current": current.status,
         "history": receipt.history.status,
-        "overall": asdict(receipt.overall),
+        "overall": asdict(overall),
         "fulfillment": receipt.fulfillment.status,
         "violations": [asdict(change) for change in
-                       (receipt.current.violations or receipt.history.violations)],
+                       (current.violations or receipt.history.violations)],
         "attribution": [item.level for item in receipt.attribution],
         "localization": [item.level for item in receipt.localization],
         "observation_problems": list(observations_problems),
@@ -376,13 +409,16 @@ def _verify(args, receipt_path=None):
                  "registry_supplied": registry is not None,
                  "requirements_supplied": requirements_hash is not None},
     }
-    write_json(run_dir / "verification.json", summary)
+    if receipt_path is not None and working_project:
+        write_json(receipt_path, asdict(receipt))
+    if working_project:
+        write_json(run_dir / "verification.json", summary)
     return receipt, summary
 
 
 def do_verify(args):
-    receipt, summary = _verify(args, args.receipt_out)
-    return receipt.overall.exit_code, summary
+    _, summary = _verify(args, args.receipt_out, working_project=True)
+    return summary["overall"]["exit_code"], summary
 
 
 def do_receipt_check(args):
@@ -393,6 +429,8 @@ def do_receipt_check(args):
         return 1, {"ok": False,
                    "error": "receipt does not match independently recomputed evidence",
                    "receipt": str(args.receipt)}
+    if args.receipt_out is not None:
+        write_json(Path(args.receipt_out), asdict(receipt))
     summary["receipt_matches"] = True
     summary["checked_receipt"] = str(args.receipt)
     return receipt.overall.exit_code, summary
@@ -526,13 +564,32 @@ def do_editor_step(args):
     run_dir = Path(args.run)
     task_dir = run_dir.parents[1]
     run = load_run(run_dir, task_dir)
-    native = run_dir / "native"
+    native = run_dir / run["native"]
+    code = Path(args.code_file).read_text(encoding="utf-8")
+    claims = claims_from_file(args.claims)
+    try:
+        revisions = revision_dirs(run_dir)
+    except (WorkspaceError, OSError) as exc:
+        return 3, {"ok": False, "error": str(exc), "working_relationship": "UNVERIFIABLE"}
+    if not revisions:
+        return 3, {"ok": False, "error": "editor step requires a preceding revision"}
+    previous = revisions[-1]
+    reference = project_snapshot(previous, run["project_id"])
+    working = project_snapshot(native, run["project_id"])
+    relationship = working_relationship(previous, reference, native, working)
+    if relationship not in {"MATCH", "SAVE_NOISE"}:
+        changes = diff(reference, working)
+        return (2 if changes else 3), {
+            "ok": False, "error": "editor step requires the working project to match the last revision",
+            "working_relationship": relationship, "reference_revision": previous.name,
+            "unrecorded_changes": [asdict(change) for change in changes],
+            "unknown": list(working.unknown),
+        }
     project_file = find_project_file(native)
     manifest = load_json_file(project_file, "project manifest")
     name = manifest.get("name") if isinstance(manifest, dict) else None
     if not isinstance(name, str) or not name:
         raise WorkspaceError("project manifest has no name")
-    code = Path(args.code_file).read_text(encoding="utf-8")
     logs = {"schema": "eda-sentinel.editor-log/1", "project": name,
             "code_file": Path(args.code_file).name, "events": []}
     try:
@@ -546,7 +603,6 @@ def do_editor_step(args):
     if args.wait:
         wait_snapshot(native, run["project_id"], args.wait, timeout=args.wait_timeout)
     ordinal, snapshot = append_revision(run_dir)
-    claims = claims_from_file(args.claims)
     if args.no_record:
         operation = None
     else:
@@ -644,7 +700,7 @@ def build_parser():
     editor_step.add_argument("--no-record", action="store_true")
     editor_step.set_defaults(handler=do_editor_step)
 
-    verify = sub.add_parser("verify", help="recompute a design receipt from native evidence")
+    verify = sub.add_parser("verify", help="verify the working project against recorded evidence")
     for target in (verify,):
         target.add_argument("--task", required=True)
         target.add_argument("--run")
