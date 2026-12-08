@@ -280,6 +280,7 @@ def do_run_start(args):
         "trace": "trace.jsonl",
     }
     write_json(run_dir / "run.json", run)
+    (run_dir / "trace.jsonl").write_bytes(b"")
     ordinal, snapshot = append_revision(run_dir)
     return 0, {"ok": True, "run": str(run_dir), "run_id": args.run_id,
                "revision": ordinal, "snapshot_hash": snapshot.snapshot_hash,
