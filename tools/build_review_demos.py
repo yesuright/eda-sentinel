@@ -56,6 +56,19 @@ SCENARIOS = [
      "The report marks the receipt as missing instead of inventing one."),
 ]
 
+ZH_TITLES = {
+    "A": "获批变更，证据完整",
+    "B": "越权的 PCB 位置变更",
+    "C": "缺少操作证据",
+    "C2": "缺少轨迹时仍可确认越权封装变更",
+    "D-no-trusted-pins": "未提供可信信任锚点",
+    "E-receipt-mismatch": "已存回执不匹配",
+    "F-working-project-drift": "工作工程漂移",
+    "G-partial-observation": "操作证据不完整",
+    "H-special-characters": "工程字段包含特殊字符",
+    "I-receipt-missing": "缺少已存回执",
+}
+
 
 def run_cli(*args, expect=(0,)):
     command = [sys.executable, "-m", "eda_sentinel", *map(str, args)]
@@ -235,7 +248,9 @@ def main():
     shutil.copyfile(SCHEMA_PATH, out / "REVIEW_SCHEMA.json")
 
     links = "\n".join(
-        f'<li><a href="{html.escape(item["preview"].split("/", 1)[1])}">'
+        f'<li><a href="{html.escape(item["preview"].split("/", 1)[1])}" '
+        f'data-en="{html.escape(item["title"])}" data-zh="{html.escape(ZH_TITLES[item["id"]])}" '
+        f'data-id="{html.escape(item["id"])}">'
         f'{html.escape(item["id"])} · {html.escape(item["title"])}</a>'
         f' <span class="status">{html.escape(item["overall"])}</span></li>'
         for item in summary)
@@ -244,19 +259,49 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>EDA Sentinel · Offline Review Demos</title>
 <style>
 body {{ font: 15px/1.5 system-ui, sans-serif; max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }}
 li {{ margin: 0.35rem 0; }}
-.status {{ margin-left: 0.5rem; color: #666; }}
+.status {{ margin-left: 0.5rem; font-family: monospace; }}
 </style>
 </head>
 <body>
-<h1>EDA Sentinel · Offline Review Demos</h1>
-<p>Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
+<h1 id="demo-title">EDA Sentinel · Offline Review Demos</h1>
+<label id="language-label" for="language-select">Language</label>
+<select id="language-select">
+  <option value="en" lang="en">English</option>
+  <option value="zh-CN" lang="zh-CN">简体中文</option>
+</select>
+<p id="demo-explainer">Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
 <ul>
 {links}
 </ul>
+<script>
+(() => {{
+  const select = document.getElementById("language-select");
+  const explicit = new URLSearchParams(location.search).get("lang");
+  const preferred = (navigator.languages || [navigator.language]).find(tag => /^(zh|en)(-|$)/i.test(tag));
+  select.value = ["en", "zh-CN"].includes(explicit) ? explicit : (/^zh(-|$)/i.test(preferred || "") ? "zh-CN" : "en");
+  function render() {{
+    const chinese = select.value === "zh-CN";
+    const title = chinese ? "EDA Sentinel · 离线复核演示" : "EDA Sentinel · Offline Review Demos";
+    document.documentElement.lang = select.value;
+    document.title = document.getElementById("demo-title").textContent = title;
+    document.getElementById("language-label").textContent = chinese ? "语言" : "Language";
+    document.getElementById("demo-explainer").textContent = chinese
+      ? "各 HTML 文件可直接从磁盘打开。演示使用自建原生证据和模拟所有者信任锚点。"
+      : "Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.";
+    for (const link of document.querySelectorAll("a[data-id]")) {{
+      link.textContent = link.dataset.id + " · " + (chinese ? link.dataset.zh : link.dataset.en);
+      link.href = link.dataset.id + ".html?lang=" + select.value;
+    }}
+  }}
+  select.addEventListener("change", render);
+  render();
+}})();
+</script>
 </body>
 </html>
 """, encoding="utf-8", newline="\n")

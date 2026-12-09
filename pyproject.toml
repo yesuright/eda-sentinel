@@ -20,4 +20,4 @@ eda-sentinel-mcp = "eda_sentinel.mcp_server:main"
 packages = ["eda_sentinel", "eda_sentinel.review"]
 
 [tool.setuptools.package-data]
-"eda_sentinel.review" = ["assets/*.html", "assets/*.css", "assets/*.js", "review.schema.json"]
+"eda_sentinel.review" = ["assets/*.html", "assets/*.css", "assets/*.js", "assets/*.json", "review.schema.json"]

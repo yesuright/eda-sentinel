@@ -11,6 +11,7 @@ ASSET_DIR = Path(__file__).with_name("assets")
 TEMPLATE = ASSET_DIR / "template.html"
 STYLESHEET = ASSET_DIR / "app.css"
 SCRIPT = ASSET_DIR / "app.js"
+LOCALE = ASSET_DIR / "locale.json"
 PLACEHOLDER = re.compile(r"\{\{(TITLE|CSS|DATA|JS)\}\}")
 
 
@@ -34,7 +35,8 @@ def render_html(document: dict, title: str | None = None) -> str:
     run_id = document.get("run", {}).get("run_id", "run")
     heading = title or f"EDA Sentinel Review · {task_id} / {run_id}"
     stylesheet = _read(STYLESHEET).replace("</style", "<\\/style")
-    script = _read(SCRIPT).replace("</script", "<\\/script")
+    catalog = embed_json(json.loads(_read(LOCALE)))
+    script = f"const REVIEW_LOCALE = {catalog};\n" + _read(SCRIPT).replace("</script", "<\\/script")
     slots = {"TITLE": html.escape(heading), "CSS": stylesheet,
              "DATA": embed_json(document), "JS": script}
     return PLACEHOLDER.sub(lambda match: slots[match[1]], _read(TEMPLATE))

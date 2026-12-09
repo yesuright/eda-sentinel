@@ -1,0 +1,989 @@
+{
+  "codes": {
+    "APPROVED": [
+      "Approved",
+      "已授权"
+    ],
+    "APPROVED_SCOPE": [
+      "Approved scope",
+      "符合批准范围"
+    ],
+    "ARGS": [
+      "Command-line arguments",
+      "命令行参数"
+    ],
+    "AUTO": [
+      "Automatically selected",
+      "自动选择"
+    ],
+    "BASELINE_MISMATCH": [
+      "Baseline mismatch",
+      "基线不匹配"
+    ],
+    "BLOCK": [
+      "Block",
+      "阻止"
+    ],
+    "BLOCKING": [
+      "Blocking",
+      "阻断"
+    ],
+    "CALLER_SUPPLIED": [
+      "Caller supplied",
+      "调用方提供"
+    ],
+    "CORE_UNKNOWN": [
+      "Core Engine uncertainty",
+      "核心引擎报告未知项"
+    ],
+    "DEGRADED": [
+      "Degraded",
+      "降级"
+    ],
+    "EVIDENCE_INCOMPLETE": [
+      "Incomplete evidence",
+      "证据不完整"
+    ],
+    "EXPLICIT": [
+      "Explicitly selected",
+      "显式选择"
+    ],
+    "FILE": [
+      "File",
+      "文件"
+    ],
+    "FULFILLED": [
+      "Fulfilled",
+      "已达成"
+    ],
+    "FULFILLMENT_EVIDENCE_INCOMPLETE": [
+      "Incomplete fulfillment evidence",
+      "达成度证据不完整"
+    ],
+    "INFO": [
+      "Informational",
+      "提示"
+    ],
+    "INTERVAL": [
+      "Interval",
+      "区间级"
+    ],
+    "INVALID": [
+      "Invalid",
+      "无效"
+    ],
+    "LOCAL_WORKSPACE": [
+      "Local workspace",
+      "本地工作区"
+    ],
+    "MATCH": [
+      "Match",
+      "匹配"
+    ],
+    "MISMATCH": [
+      "Mismatch",
+      "不匹配"
+    ],
+    "MISSING": [
+      "Missing",
+      "缺失"
+    ],
+    "NONE": [
+      "None",
+      "无"
+    ],
+    "NOT_AVAILABLE": [
+      "Not available",
+      "不可用"
+    ],
+    "NOT_CHECKED": [
+      "Not checked",
+      "未校验"
+    ],
+    "NOT_DECLARED": [
+      "Not declared",
+      "未声明"
+    ],
+    "NOT_SUPPLIED": [
+      "Not supplied",
+      "未提供"
+    ],
+    "NO_MATCHING_POLICY_RECORD": [
+      "No matching policy record",
+      "无匹配的授权记录"
+    ],
+    "NO_VIOLATION_AND_EVIDENCE_COMPLETE": [
+      "No violations and evidence complete",
+      "无违规且证据完整"
+    ],
+    "OBSERVATION_HASH_MISMATCH": [
+      "Observation hash mismatch",
+      "观察记录哈希不匹配"
+    ],
+    "OBSERVATION_MISSING": [
+      "Missing observation",
+      "缺少观察记录"
+    ],
+    "OBSERVATION_UNUSABLE": [
+      "Unusable observation",
+      "观察记录不可用"
+    ],
+    "OPERATION": [
+      "Operation",
+      "操作级"
+    ],
+    "OPERATION_CLAIMS_INCOMPLETE": [
+      "Incomplete operation claims",
+      "操作声明不完整"
+    ],
+    "OPERATION_EVIDENCE_MISSING": [
+      "Missing operation evidence",
+      "缺少操作证据"
+    ],
+    "OPERATION_EVIDENCE_UNVERIFIED": [
+      "Unverified operation evidence",
+      "操作证据未校验"
+    ],
+    "OWNER_PIN": [
+      "Owner pin",
+      "所有者信任锚点"
+    ],
+    "PASS": [
+      "Pass",
+      "通过"
+    ],
+    "PIN_INVALID": [
+      "Invalid pin",
+      "信任锚点无效"
+    ],
+    "POLICY_VIOLATION": [
+      "Policy violation",
+      "违反批准范围"
+    ],
+    "RECEIPT_INVALID": [
+      "Invalid receipt",
+      "回执无效"
+    ],
+    "RECEIPT_MISMATCH": [
+      "Receipt mismatch",
+      "回执不匹配"
+    ],
+    "RECEIPT_MISSING": [
+      "Missing receipt",
+      "缺少回执"
+    ],
+    "RECEIPT_NOT_CHECKED": [
+      "Receipt not checked",
+      "回执未校验"
+    ],
+    "REGISTRY_UNREADABLE": [
+      "Unreadable registry",
+      "无法读取登记表"
+    ],
+    "REQUIRED_CHANGE_UNFULFILLED": [
+      "Required change unfulfilled",
+      "要求变更未达成"
+    ],
+    "REQUIREMENTS_NOT_DECLARED": [
+      "Requirements not declared",
+      "未声明要求"
+    ],
+    "REQUIREMENTS_UNREADABLE": [
+      "Unreadable requirements",
+      "无法读取要求"
+    ],
+    "REQUIREMENTS_UNTRUSTED": [
+      "Untrusted requirements",
+      "要求不可信"
+    ],
+    "SATISFIED": [
+      "Satisfied",
+      "已满足"
+    ],
+    "SAVE_NOISE": [
+      "Recognized save metadata",
+      "已知保存元数据差异"
+    ],
+    "SCOPE_NOT_SUPPLIED": [
+      "Scope not supplied",
+      "未提供批准范围"
+    ],
+    "SCOPE_NOT_TRUSTED": [
+      "Scope not trusted",
+      "批准范围不可信"
+    ],
+    "SCOPE_UNREADABLE": [
+      "Unreadable scope",
+      "无法读取批准范围"
+    ],
+    "SCOPE_UNTRUSTED": [
+      "Untrusted scope",
+      "批准范围不可信"
+    ],
+    "SEMANTIC_DRIFT": [
+      "Semantic drift",
+      "语义漂移"
+    ],
+    "SNAPSHOT_INCOMPARABLE": [
+      "Incomparable snapshot",
+      "快照不可比较"
+    ],
+    "SNAPSHOT_MISSING": [
+      "Missing snapshot",
+      "缺少快照"
+    ],
+    "SNAPSHOT_UNKNOWN": [
+      "Unknown snapshot data",
+      "快照数据未知"
+    ],
+    "TRACE_CLAIMS_INCOMPLETE": [
+      "Incomplete trace claims",
+      "轨迹声明不完整"
+    ],
+    "TRACE_EDGE_COVERAGE": [
+      "Incomplete trace edge coverage",
+      "轨迹未覆盖全部修订边"
+    ],
+    "TRACE_MISSING": [
+      "Missing trace",
+      "缺少轨迹"
+    ],
+    "TRACE_UNPINNED": [
+      "Trace not pinned",
+      "轨迹缺少信任锚点"
+    ],
+    "TRACE_UNREADABLE": [
+      "Unreadable trace",
+      "无法读取轨迹"
+    ],
+    "TRACE_UNVERIFIED": [
+      "Unverified trace",
+      "轨迹未校验"
+    ],
+    "TRUSTED": [
+      "Trusted",
+      "可信"
+    ],
+    "UNAUTHORIZED": [
+      "Unauthorized",
+      "越权"
+    ],
+    "UNAUTHORIZED_CHANGE": [
+      "Unauthorized change",
+      "存在越权修改"
+    ],
+    "UNFULFILLED": [
+      "Unfulfilled",
+      "未达成"
+    ],
+    "UNKNOWN": [
+      "Unknown",
+      "未知"
+    ],
+    "UNSATISFIED": [
+      "Unsatisfied",
+      "未满足"
+    ],
+    "UNTRUSTED": [
+      "Untrusted",
+      "不可信"
+    ],
+    "UNTRUSTED_HINT": [
+      "Untrusted hint",
+      "不可信提示值"
+    ],
+    "UNVERIFIABLE": [
+      "Unverifiable",
+      "无法校验"
+    ],
+    "UNVERIFIED": [
+      "Unverified",
+      "未校验"
+    ],
+    "VERIFIED": [
+      "Verified",
+      "已校验"
+    ],
+    "WORKING_PROJECT_DRIFT": [
+      "Working project drift",
+      "工作工程漂移"
+    ],
+    "WORKING_PROJECT_MISSING": [
+      "Missing working project",
+      "缺少工作工程"
+    ],
+    "WORKING_PROJECT_SAVE_NOISE": [
+      "Save metadata difference",
+      "工作工程的保存元数据差异"
+    ],
+    "WORKING_PROJECT_UNVERIFIABLE": [
+      "Unverifiable working project",
+      "工作工程无法校验"
+    ],
+    "approval.requirements": [
+      "Requirements approval",
+      "要求审批"
+    ],
+    "approval.scope": [
+      "Scope approval",
+      "范围审批"
+    ],
+    "approved_scope": [
+      "Approved scope",
+      "批准范围"
+    ],
+    "baseline_snapshot": [
+      "Baseline snapshot",
+      "基线快照"
+    ],
+    "core.fulfillment": [
+      "Core Engine fulfillment",
+      "核心引擎达成度"
+    ],
+    "core.requirements": [
+      "Core Engine requirements",
+      "核心引擎要求"
+    ],
+    "core.scope": [
+      "Core Engine scope",
+      "核心引擎范围"
+    ],
+    "core.trace": [
+      "Core Engine trace",
+      "核心引擎轨迹"
+    ],
+    "core.unknown": [
+      "Core Engine uncertainty",
+      "核心引擎报告未知项"
+    ],
+    "current": [
+      "Current verdict",
+      "当前判定"
+    ],
+    "design_intent": [
+      "Design intent",
+      "设计意图"
+    ],
+    "history": [
+      "Historical verdict",
+      "历史判定"
+    ],
+    "native": [
+      "Native project",
+      "原生工程"
+    ],
+    "operation_observation": [
+      "Operation observation",
+      "操作观察记录"
+    ],
+    "operation_registry": [
+      "Operation registry",
+      "操作登记表"
+    ],
+    "operation_trace": [
+      "Operation trace",
+      "操作轨迹"
+    ],
+    "owner-pins": [
+      "Owner pins",
+      "所有者信任锚点"
+    ],
+    "owner_pins": [
+      "Owner pins",
+      "所有者信任锚点"
+    ],
+    "requirements_digest_hint": [
+      "Requirements digest hint",
+      "要求摘要提示值"
+    ],
+    "revision_index": [
+      "Revision index",
+      "修订索引"
+    ],
+    "run.observations": [
+      "Run observations",
+      "运行观察记录"
+    ],
+    "run.receipts": [
+      "Run receipts",
+      "运行回执"
+    ],
+    "run.trace": [
+      "Run trace",
+      "运行轨迹"
+    ],
+    "run_manifest": [
+      "Run manifest",
+      "运行清单"
+    ],
+    "scope": [
+      "Approved scope",
+      "批准范围"
+    ],
+    "scope_digest_hint": [
+      "Scope digest hint",
+      "范围摘要提示值"
+    ],
+    "stored_receipt": [
+      "Stored receipt",
+      "已存回执"
+    ],
+    "task.baseline_hash": [
+      "Task baseline hash",
+      "任务基线哈希"
+    ],
+    "task_manifest": [
+      "Task manifest",
+      "任务清单"
+    ],
+    "task_requirements": [
+      "Task requirements",
+      "任务要求"
+    ],
+    "timeline": [
+      "Timeline",
+      "时间线"
+    ],
+    "trace_head_hint": [
+      "Trace head hint",
+      "轨迹链头提示值"
+    ],
+    "working-project": [
+      "Working project",
+      "工作工程"
+    ],
+    "workspace_pin_hint": [
+      "Workspace pin hint",
+      "工作区锚点提示值"
+    ]
+  },
+  "diagnostic_patterns": [
+    [
+      "^missing observation for sequence (\\d+)$",
+      "缺少序号 {0} 的观察记录"
+    ],
+    [
+      "^observation hash mismatch at sequence (\\d+)$",
+      "序号 {0} 的观察记录哈希不匹配"
+    ],
+    [
+      "^observation (.+) is missing$",
+      "缺少观察记录 {0}"
+    ],
+    [
+      "^observation (.+) does not match the recorded operation hash$",
+      "观察记录 {0} 与操作记录的哈希不匹配"
+    ],
+    [
+      "^verified operation claims leave (\\d+) observed change\\(s\\) undescribed and (\\d+) claimed change\\(s\\) unobserved$",
+      "已校验的操作声明遗漏了 {0} 项已观察变更，另有 {1} 项声明变更未观察到"
+    ],
+    [
+      "^pinned value (\\S+) is not a lowercase 64-character SHA-256$",
+      "{0} 的锚定值不是 64 位小写 SHA-256"
+    ],
+    [
+      "^revision snapshot ([a-f0-9]+) is not comparable$",
+      "修订快照 {0} 不可比较"
+    ],
+    [
+      "^pin origin: (.+)$",
+      "信任锚点来源：{0}"
+    ],
+    [
+      "^(\\d+) stored receipts exist; the last by name is shown\\. Pass --receipt to select one explicitly\\.$",
+      "有 {0} 份已存回执，当前显示按文件名排序的最后一份。可用 --receipt 显式选择。"
+    ],
+    [
+      "^This report is a static snapshot generated at (.+); it does not monitor the working project after generation\\.$",
+      "本报告是生成于 {0} 的静态快照，不会持续监控工作工程。"
+    ],
+    [
+      "^(.+): ([a-z_]+) is unobservable$",
+      "{0} 的字段 {1} 不可观察"
+    ],
+    [
+      "^(.+): no pad-to-net records$",
+      "{0} 缺少焊盘到网络的映射记录"
+    ],
+    [
+      "^cannot read operation registry: (.+)$",
+      "无法读取操作登记表：{0}"
+    ],
+    [
+      "^cannot read approved scope: (.+)$",
+      "无法读取批准范围：{0}"
+    ],
+    [
+      "^cannot read task requirements: (.+)$",
+      "无法读取任务要求：{0}"
+    ]
+  ],
+  "diagnostics": {
+    "Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.": "EDA Sentinel 核心引擎使用记录的修订和所提供的所有者信任锚点复算授权、达成度与总判定，界面负责呈现结果。",
+    "Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.": "覆盖范围限于 EasyEDA Pro 的单页原理图、单块 PCB 和已声明字段。电气正确性、ERC/DRC 与制造放行由独立流程负责。",
+    "Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.": "缺失证据以 null、空序列或证据缺口明确表示。",
+    "Public demonstration owner pins are simulated fixtures and are not a real approval authority.": "公开演示使用模拟的所有者信任锚点，不具备真实审批效力。",
+    "Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.": "回执校验将已存字节与基于相同修订及所提供所有者信任锚点复算的回执比较。校验只针对报告生成时的证据。",
+    "The report is self-contained and makes no network requests.": "报告自包含，全程无需网络。",
+    "ambiguous designator": "位号存在歧义",
+    "an operation record exists but the trace chain does not verify for this edge": "存在操作记录，但该修订边上的轨迹链未通过校验",
+    "anchored operation evidence does not cover every revision edge": "已锚定的操作证据未覆盖所有修订边",
+    "approved change is not an exact baseline delta": "获批变更与相对基线的精确增量不符",
+    "approved scope digest mismatch": "批准范围摘要不匹配",
+    "approved scope digest unavailable": "无法取得批准范围的摘要",
+    "approved scope not supplied": "未提供批准范围",
+    "approved scope unavailable": "批准范围不可用",
+    "approver and executor are not separated": "审批人与执行者未分离",
+    "component lacks designator": "器件缺少位号",
+    "component or pad identities cannot be resolved": "无法解析器件或焊盘标识",
+    "conflicting pads share a number": "不同焊盘使用同一编号，存在冲突",
+    "conflicting records with equal ticket": "序号相同的记录互相冲突",
+    "coverage requires one folder manifest, one schematic page and one PCB": "覆盖范围要求一个文件夹清单、一页原理图和一块 PCB",
+    "document deletion": "文档被删除",
+    "document identity ambiguous": "文档标识存在歧义",
+    "duplicate approved identities": "批准范围中有重复的对象标识",
+    "duplicate required identities": "要求中有重复的对象标识",
+    "duplicate tracked attribute": "受跟踪属性重复",
+    "external native path": "原生文件路径位于工作区外",
+    "file is missing": "文件缺失",
+    "independently pinned scope unavailable or invalid": "独立信任锚点绑定的范围缺失或无效",
+    "invalid approved change": "获批的单项变更无效",
+    "invalid approved scope": "批准范围无效",
+    "invalid approved scope changes": "批准范围的变更列表无效",
+    "invalid document header": "文档头无效",
+    "invalid folder manifest": "文件夹清单无效",
+    "invalid native record": "原生记录无效",
+    "invalid pad identity": "焊盘标识无效",
+    "invalid record delimiter": "记录分隔符无效",
+    "invalid record header": "记录头无效",
+    "invalid required change": "要求的单项变更无效",
+    "invalid required changes": "要求变更的列表无效",
+    "invalid task requirements": "任务要求无效",
+    "invalid trace JSON": "轨迹 JSON 无效",
+    "invalid trace claim": "轨迹的单项变更声明无效",
+    "invalid trace claims": "轨迹的变更声明无效",
+    "invalid trace entry": "轨迹条目无效",
+    "invalid tracked record": "受跟踪记录无效",
+    "missing design document header": "缺少设计文档头",
+    "native evidence limit exceeded": "原生证据超出大小限制",
+    "no components available": "没有可用的器件",
+    "no external trace head was supplied; operation localization cannot rise above INTERVAL": "未提供外部轨迹链头，操作归因最多达到区间级（INTERVAL）",
+    "no operation record is anchored to this revision edge": "没有操作记录锚定到该修订边",
+    "no pinned scope digest was supplied, so the stored receipt cannot be recomputed as a trusted claim": "未提供独立绑定的范围摘要，无法将已存回执作为可信声明复算",
+    "no stored receipt was found for this run": "本次运行未找到已存回执",
+    "observation file is missing": "缺少观察记录文件",
+    "observation hash does not match the recorded operation": "观察记录的哈希与操作记录不匹配",
+    "operation chain and observation verified against the supplied trace head": "操作链和观察记录均已依据提供的轨迹链头校验",
+    "operation claims do not describe every observed semantic change": "操作声明未覆盖所有已观察到的语义变更",
+    "operation is excluded because another observation is unusable": "由于另一条观察记录不可用，此操作未纳入复算",
+    "operation is present but not verified against the supplied trace head": "存在操作记录，但未通过与所提供轨迹链头的校验",
+    "operation registry must be a JSON array of strings": "操作登记表必须是由字符串组成的 JSON 数组",
+    "recorded snapshot unavailable": "缺少已记录的快照",
+    "recorder hint; the external pin is the trusted head": "记录器提供的提示值。轨迹链头以外部信任锚点为准",
+    "required change is not a baseline delta": "该要求变更与相对基线的增量不符",
+    "required change is not an approved change": "该要求变更未获批准",
+    "requirements approver and executor are not separated": "要求的审批人与执行者未分离",
+    "requirements baseline digest mismatch": "要求绑定的基线摘要不匹配",
+    "requirements declare no required change": "要求中没有声明必需变更",
+    "requirements digest mismatch": "要求摘要不匹配",
+    "requirements digest unavailable": "无法取得要求摘要",
+    "requirements intent digest mismatch": "要求绑定的意图摘要不匹配",
+    "requirements scope digest mismatch": "要求绑定的范围摘要不匹配",
+    "revision edge is not comparable": "修订边两端不可比较",
+    "schematic and PCB designator inventories differ": "原理图与 PCB 的位号清单不一致",
+    "scope baseline digest mismatch": "批准范围绑定的基线摘要不匹配",
+    "scope intent digest mismatch": "批准范围绑定的意图摘要不匹配",
+    "scope is not bound to this task, baseline and coverage": "批准范围未绑定此任务、基线和覆盖范围",
+    "single SCH_PAGE and PCB; declared native fields and document inventory": "一个 SCH_PAGE 和一个 PCB，覆盖已声明的原生字段和文档清单",
+    "snapshot is not comparable": "快照不可比较",
+    "snapshots are not comparable": "快照不可比较",
+    "stored baseline native evidence no longer matches the task manifest": "已存基线的原生证据与任务清单不再匹配",
+    "stored receipt is not valid JSON": "已存回执的 JSON 无效",
+    "the operation trace does not verify against the supplied head": "操作轨迹未通过与所提供链头的校验",
+    "the recorded working project directory is not available": "记录的工作工程目录不可用",
+    "the requested receipt file does not exist": "指定的回执文件不存在",
+    "the stored receipt differs from a receipt recomputed from the same revisions and supplied owner pins": "已存回执与使用相同修订和所提供所有者信任锚点复算的回执不一致",
+    "the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins": "已存回执与使用相同修订和所提供所有者信任锚点复算的回执字节一致",
+    "the working project cannot be compared with the last recorded revision": "无法将工作工程与最后一次记录的修订比较",
+    "the working project differs only by recognized save metadata": "工作工程只存在已知的保存元数据差异",
+    "the working project differs semantically from the last recorded revision; this observation is outside the historical receipt": "工作工程与最后一次记录的修订存在语义差异。这项观察独立于历史回执",
+    "this task declares no independently registered required changes": "该任务未声明独立登记的必需变更",
+    "trace does not verify against the supplied head": "轨迹未通过与所提供链头的校验",
+    "trace exceeds the evidence budget": "轨迹超出证据大小限制",
+    "trace head hint is not a JSON object": "轨迹链头提示值不是 JSON 对象",
+    "trace head not supplied": "未提供轨迹链头",
+    "trace.jsonl contains no operation records": "trace.jsonl 没有操作记录",
+    "unexpected design document in native file": "原生文件中存在意外的设计文档",
+    "unreadable native data": "无法读取原生数据",
+    "unresolved pad parent": "无法解析焊盘所属器件",
+    "working project byte-matches the last recorded revision": "工作工程与最后一次记录的修订字节一致",
+    "working project cannot be compared with the last recorded revision": "无法将工作工程与最后一次记录的修订比较",
+    "working project differs only by recognized save metadata": "工作工程只存在已知的保存元数据差异",
+    "working project differs semantically from the last recorded revision; the historical verdict is unchanged": "工作工程与最后一次记录的修订存在语义差异，历史判定保持冻结",
+    "working project directory is not available": "工作工程目录不可用",
+    "working project does not match the last recorded snapshot": "工作工程与最后一次记录的快照不匹配",
+    "working project not available": "工作工程不可用",
+    "working project relationship is not classified": "工作工程与参照修订的关系未分类",
+    "workspace-local pins are not an external trust anchor": "工作区内的锚点提示值不具备外部信任锚点的效力"
+  },
+  "ui": {
+    " · Generated {0}": " · 生成于 {0}",
+    " · Violations: {0} · Unknown: {1}": " · 违规 {0} 项 · 未知 {1} 项",
+    " · based on frozen revisions": " · 以冻结修订为准",
+    " · {0} after filtering": " · 筛选后 {0} 项",
+    "A violation or inconsistency was confirmed.": "已确认存在违规或不一致。",
+    "Acceptance fields": "验收字段",
+    "Adapter": "适配器",
+    "After": "修改后",
+    "Agent-Centric EDA Flight Recorder": "面向智能体的 EDA 飞行记录器",
+    "All": "全部",
+    "All declared requirements have been fulfilled.": "所有已声明的要求均已满足。",
+    "All fields": "全部字段",
+    "Anchor": "锚点",
+    "Anchors": "锚点",
+    "Angle": "角度",
+    "Approved / required changes": "批准变更数 / 要求变更数",
+    "Approved scope": "批准范围",
+    "Approved scope available": "批准范围是否可用",
+    "Approved scope trust": "批准范围可信度",
+    "Approver": "审批人",
+    "Approver separate from executor": "审批人与执行者分离",
+    "At report generation · separate from history": "报告生成时观察 · 独立于历史回执",
+    "Attributed operations": "关联操作",
+    "Attribution": "归因",
+    "Attribution: {0}. Revision interval ends at: {1}.": "归因级别：{0}。修订区间终点：{1}。",
+    "Authorization": "授权",
+    "Authorization is undetermined when the approval source is untrusted.": "审批来源不可信，授权状态无法确定。",
+    "Available": "可用",
+    "Baseline bound": "已绑定基线",
+    "Baseline matches": "基线是否一致",
+    "Baseline snapshot": "基线快照",
+    "Before": "修改前",
+    "Boundary": "覆盖边界",
+    "Byte comparison": "已存与复算回执对照",
+    "Byte-identical": "字节一致",
+    "Cannot determine authorization because the approved scope is untrusted.": "批准范围不可信，无法判定授权。",
+    "Cannot determine whether there were unauthorized changes because the approved scope is untrusted.": "批准范围不可信，无法确认是否存在越权修改。",
+    "Change ID": "变更 ID",
+    "Change filters": "变更筛选",
+    "Change key": "变更键",
+    "Changes": "变更",
+    "Changes: {0}": "{0} 项变更",
+    "Claims": "声明",
+    "Clear filters": "清除筛选",
+    "Comparable": "可比较",
+    "Complete evidence": "证据完整",
+    "Computed": "计算值",
+    "Computed ": "计算值 ",
+    "Content explicitly supplied by the caller, such as a receipt.": "调用方显式提供的内容，例如回执。",
+    "Copied": "已复制",
+    "Copy": "复制",
+    "Copy command": "复制命令",
+    "Copy failed": "复制失败",
+    "Copy full value": "复制完整值",
+    "Core recomputed verdict": "核心引擎复算判定",
+    "Coverage & report inputs": "覆盖范围与报告输入",
+    "Current": "当前",
+    "Current (baseline → final revision)": "当前（基线 → 最终修订）",
+    "Dark theme": "深色主题",
+    "Declared fields": "已声明字段",
+    "Demo fixture · simulated Owner approval": "演示夹具 · 模拟所有者审批",
+    "Design Receipt": "设计回执",
+    "Design Review": "设计复核",
+    "Design intent": "设计意图",
+    "Designator": "位号",
+    "Designator, field, operation…": "位号、字段、操作…",
+    "Designator, value, identity…": "位号、值、对象标识…",
+    "Device": "器件",
+    "EDA Sentinel Review · {0} / {1}": "EDA Sentinel 设计复核 · {0} / {1}",
+    "EDA Sentinel generated this offline snapshot. The Core Engine recomputes authorization, fulfillment, and verdicts. This page renders the results.": "EDA Sentinel 生成了这份离线静态快照。授权、达成度与判定由核心引擎复算，页面负责呈现结果。",
+    "Each segment represents one change introduced in the revision interval. Color follows changes[].authorization.": "每段代表在该修订区间引入的一项变更。颜色对应 changes[].authorization。",
+    "Edge evidence gaps": "修订边证据缺口",
+    "Edge {0} · Changes: {1} · Operations: {2}": "修订边 {0} · {1} 项变更 · {2} 次操作",
+    "Edges": "修订边",
+    "Edges: {0}": "{0} 条边",
+    "Embedded review JSON": "内嵌复核 JSON",
+    "Entry hash": "记录哈希",
+    "Evidence": "证据",
+    "Evidence complete": "证据是否完整",
+    "Evidence gap": "证据缺口",
+    "Evidence gap attribution": "证据缺口归因",
+    "Evidence gaps": "证据缺口",
+    "Evidence incomplete": "证据不完整",
+    "Evidence is complete and no violations were found.": "证据完整且未发现违规。",
+    "Evidence is incomplete and can result in UNKNOWN.": "证据不完整，判定可能为 UNKNOWN。",
+    "Evidence sources": "证据来源",
+    "Evidence trust": "证据来源的信任级别",
+    "Executor": "执行者",
+    "Exit code": "退出码",
+    "Explicit run selection": "是否显式选择运行",
+    "External Owner pins and registry are the sole authority for authorization.": "外部所有者提供的信任锚点与登记表是唯一的授权依据。",
+    "External claim · checked against recomputation": "外部声明 · 以证据复算校验",
+    "External trace head": "外部轨迹链头",
+    "Field": "字段",
+    "Filter unauthorized changes": "筛选越权修改",
+    "Flight Timeline": "飞行时间线",
+    "Footprint": "封装",
+    "Four core questions": "四个核心问题",
+    "Fulfillment": "达成度",
+    "Gap severity": "缺口严重度",
+    "Gaps: {0}": "{0} 项缺口",
+    "Generated": "生成时间",
+    "Hash matches": "哈希一致",
+    "Hash mismatch": "哈希不一致",
+    "Hide": "收起",
+    "Hide full value": "收起完整值",
+    "Historical": "历史",
+    "Historical (all revision edges)": "历史（全部修订边）",
+    "Historical Receipt": "历史回执",
+    "Identity": "对象标识",
+    "Incomparable": "不可比较",
+    "Independent recheck": "独立复验",
+    "Informational notice.": "状态提示。",
+    "Insufficient evidence to reach a verdict.": "证据不足，无法得出结论。",
+    "Intent & Scope": "意图与范围",
+    "Intent bound": "已绑定意图",
+    "Intent hash": "意图哈希",
+    "Invalid entries": "无效条目",
+    "Inventory": "对象清单",
+    "Key signals": "关键信号",
+    "Kind": "类型",
+    "Language": "语言",
+    "Layer": "层",
+    "Level": "级别",
+    "Light theme": "浅色主题",
+    "Limitations": "限制说明",
+    "Local digest": "本地摘要",
+    "Localization": "定位归因",
+    "Locate on the timeline": "在时间线中定位",
+    "Locked": "锁定",
+    "Matching pin": "锚点一致",
+    "Missing": "缺失",
+    "No": "否",
+    "No approved scope is available.": "没有可用的批准范围。",
+    "No changes in this interval match the filters.": "该区间内没有符合筛选条件的变更。",
+    "No changes.": "没有变更。",
+    "No edge gaps": "该边无证据缺口",
+    "No independently pinned approved scope is available.": "没有可独立校验的批准范围。",
+    "No issue was introduced in the recorded revisions.": "已记录的修订中未引入问题。",
+    "No objective recorded.": "未记录目标。",
+    "No operation record is anchored to this revision interval.": "没有操作记录锚定到该修订区间。",
+    "No pinned scope was available for recomputation.": "没有可供复算的范围信任锚点。",
+    "No pins supplied": "未提供信任锚点",
+    "No required changes were declared.": "未声明任何要求变更。",
+    "No revision interval or operation could be attributed.": "无法将变更归因到区间或操作。",
+    "No scope problems reported": "未报告范围问题",
+    "No semantic changes match the filters.": "没有符合筛选条件的语义变更。",
+    "No semantic changes were observed in this revision interval.": "该修订区间未观察到语义变更。",
+    "No semantic changes.": "没有语义变更。",
+    "No stored receipt exists.": "没有已存回执。",
+    "No stored receipt is available for independent recheck.": "没有可供独立复验的已存回执。",
+    "No unauthorized change confirmed in the recorded revisions.": "已记录的修订中未确认越权修改。",
+    "No unauthorized change confirmed in the recorded revisions. Evidence is incomplete.": "已记录的修订中未确认越权修改，证据不完整。",
+    "No unauthorized change was confirmed in the recorded revisions. The working project has drifted since the last recorded revision.": "已记录的修订中未确认越权修改。工作工程自最后一次记录的修订起已发生漂移。",
+    "No unauthorized change was confirmed.": "未确认越权修改。",
+    "No unauthorized change was confirmed. Evidence is incomplete.": "未确认越权修改，证据不完整。",
+    "No unauthorized change was confirmed. See Evidence gaps ({0}).": "未确认越权修改。请查看证据缺口（{0} 项）。",
+    "None": "无",
+    "Not supplied": "未提供",
+    "Note": "备注",
+    "Objective": "目标",
+    "Observation": "观察记录",
+    "Observation problems": "观察记录问题",
+    "Observation references": "观察记录引用",
+    "Observed": "观察值",
+    "Observed result": "观察结果",
+    "Observed: {0}": "观察值：{0}",
+    "Operation ID": "操作 ID",
+    "Operation IDs": "操作 ID",
+    "Operation evidence": "操作证据",
+    "Operation evidence could not be verified against the supplied trace head. Attribution may remain at INTERVAL.": "操作证据无法与提供的轨迹链头相互校验，归因可能仅能达到区间级（INTERVAL）。",
+    "Operation trace": "操作轨迹",
+    "Operation trace could not be verified": "操作轨迹未通过校验",
+    "Operation trace unavailable": "未提供操作轨迹",
+    "Operations": "操作",
+    "Operations: {0}": "{0} 次操作",
+    "Operations: {0} recorded · {1} usable": "操作：已记录 {0} · 可用 {1}",
+    "Origin": "来源",
+    "Origin unspecified": "来源未标注",
+    "Original diagnostic: {0}": "原始诊断：{0}",
+    "Overall (historical recomputation)": "总判定（历史复算）",
+    "Overall · Core recomputation · frozen revisions": "总判定 · 核心复算 · 冻结修订",
+    "Overview": "总览",
+    "Owner pins origin": "所有者信任锚点来源",
+    "Owner-approved changes": "所有者批准的变更",
+    "Pad net": "焊盘网络",
+    "Parse error": "解析错误",
+    "Pin matches": "锚点是否匹配",
+    "Pin mismatch": "锚点不一致",
+    "Pin not supplied": "未提供信任锚点",
+    "Pinned": "锚点值",
+    "Pinned ": "锚点值 ",
+    "Pinned digest": "信任锚点摘要",
+    "Pins SHA-256": "信任锚点 SHA-256",
+    "Pins input source": "信任锚点输入来源",
+    "Pins origin": "信任锚点来源",
+    "Pins path": "信任锚点路径",
+    "Pins source": "信任锚点来源",
+    "Pins supplied": "已提供信任锚点",
+    "Pins: {0}": "信任锚点：{0}",
+    "Policy sources": "策略判定来源",
+    "Present": "是否存在",
+    "Project": "工程",
+    "Raw data": "原始数据",
+    "Read only": "只读",
+    "Receipt origin": "回执来源",
+    "Receipt path": "回执路径",
+    "Receipt verification": "回执校验",
+    "Recomputed receipt JSON (this check)": "复算回执 JSON（本次校验）",
+    "Recomputed size": "复算回执大小",
+    "Recomputed · This check": "复算 · 本次校验",
+    "Recorded hint": "已记录的提示值",
+    "Reference": "参照",
+    "Reference revision": "参照修订",
+    "Reference snapshot": "参照快照",
+    "Registry": "登记表",
+    "Registry path": "登记表路径",
+    "Relationship": "与参照修订的关系",
+    "Required change": "要求变更",
+    "Required changes": "要求变更",
+    "Requirement": "要求",
+    "Requirements": "要求",
+    "Requirements approver": "要求审批人",
+    "Requirements declared": "是否声明要求",
+    "Requirements hash": "要求哈希",
+    "Requirements pin matches": "要求的锚点是否匹配",
+    "Review sections": "复核区块",
+    "Revision": "修订",
+    "Revision edge": "修订边",
+    "Revision edges": "修订边",
+    "Revision interval": "修订区间",
+    "Revision sequence": "修订序列",
+    "Revisions": "修订",
+    "Revisions: {0}. Recorded operations: {1}. Final semantic changes: {2}.": "修订 {0} 个，已记录操作 {1} 条，最终语义变更 {2} 项。",
+    "Run": "运行",
+    "Run & source": "任务与证据路径",
+    "Run created": "运行创建时间",
+    "Run path": "运行路径",
+    "Run this command in the same revision checkout to recompute the receipt from evidence.": "在检出同一修订的目录中运行下列命令，即可从证据复算回执。",
+    "Schema": "数据模式",
+    "Scope hash": "范围哈希",
+    "Scope supplied": "是否提供范围",
+    "Scope trust": "范围可信度",
+    "Scope unverified": "范围未校验",
+    "Scope verified": "范围是否已校验",
+    "Search": "搜索",
+    "Selection note: {0}": "回执选择说明：{0}",
+    "Semantic": "语义",
+    "Semantic Changes": "语义变更",
+    "Semantic delta: baseline → final revision": "语义增量：基线 → 最终修订",
+    "Semantic drift": "语义漂移",
+    "Show": "展开",
+    "Show full value": "展开完整值",
+    "Skip to review content": "跳到复核正文",
+    "Snapshot": "快照",
+    "Snapshot hashes": "快照哈希",
+    "Snapshot {0}": "快照 {0}",
+    "Snapshots": "快照",
+    "Source": "来源",
+    "Sources: {0} · Read only: {1}": "来源：{0} 项 · 只读：{1}",
+    "State": "状态",
+    "Static snapshot · generated {0} · no ongoing monitoring": "静态快照 · 生成于 {0} · 不持续监控工程",
+    "Status": "状态",
+    "Stored": "已存",
+    "Stored Receipt": "已存回执",
+    "Stored claim compared with recomputation": "已存声明与复算结果的对照",
+    "Stored receipt JSON (external claim)": "已存回执 JSON（外部声明）",
+    "Stored receipt available": "已存回执可用",
+    "Stored receipt mismatch": "已存回执不匹配",
+    "Stored receipt missing": "已存回执缺失",
+    "Stored · External claim": "已存 · 外部声明",
+    "Supplied": "是否提供",
+    "Supplier part": "供应商料号",
+    "Task": "任务",
+    "Task and run evidence can be used for recomputation. Authorization depends on external pins.": "任务与运行目录中的证据可用于复算，授权仍以外部信任锚点为准。",
+    "Task fulfillment": "任务达成",
+    "Task path": "任务路径",
+    "The Core Engine found an unauthorized change.": "核心引擎判定该变更越权。",
+    "The Core Engine found the change within the approved scope.": "核心引擎依据批准范围判定该变更已授权。",
+    "The Core Engine reported no evidence gaps.": "核心引擎未报告证据缺口。",
+    "The approved scope contains no changes.": "批准范围不包含任何变更。",
+    "The change is attributable to a revision interval only.": "变更只能归因到修订区间。",
+    "The change is attributable to a verified operation.": "变更可归因到已校验的操作。",
+    "The stored and recomputed receipt bytes are identical.": "已存回执与复算回执的字节完全一致。",
+    "The stored receipt differs from the one recomputed with the recorded revisions and Owner pins. The verdict below comes from recomputation. The stored claim is untrusted.": "已存回执与依据已记录修订和所有者信任锚点复算的回执不同。下方判定来自证据复算，已存声明不可信。",
+    "The stored receipt differs from the result for the current evidence and pins.": "已存回执与当前证据及信任锚点的复算结果不同。",
+    "The stored receipt is invalid JSON.": "已存回执的 JSON 无效。",
+    "The stored receipt is invalid JSON. The verdict below comes from recomputation.": "已存回执的 JSON 无效。下方判定来自证据复算。",
+    "The working project differs semantically from the last recorded revision. The historical receipt stays frozen. The working verdict reflects the project at report generation.": "工作工程与最后一次记录的修订存在语义差异。工作工程判定反映报告生成时的状态，历史回执仍基于冻结的修订。",
+    "There is no externally pinned trace head. Attribution may remain at INTERVAL.": "没有来自外部信任锚点的轨迹链头，归因可能仅能达到区间级（INTERVAL）。",
+    "There is no semantic delta between the baseline and the final revision.": "基线与最终修订之间没有语义增量。",
+    "There is no stored receipt for this run. The report is recomputed from the recorded revisions and Owner pins.": "本次运行没有已存回执。报告基于已记录修订和所有者信任锚点复算生成。",
+    "This task declares no required changes.": "本任务未声明要求变更。",
+    "Three independent verdicts": "三个独立判定",
+    "Timeline filters": "时间线筛选",
+    "Trace anchor": "轨迹锚点",
+    "Trace head": "轨迹链头",
+    "Trace trust": "轨迹可信度",
+    "Trace unverified": "轨迹未校验",
+    "Trace verified": "轨迹是否已校验",
+    "Trust": "信任级别",
+    "Trust anchors": "信任锚点",
+    "Trust could not be established or an inconsistency was confirmed.": "无法建立信任，或已确认存在不一致。",
+    "Trust vocabulary": "信任词汇表",
+    "UNKNOWN authorization": "授权未知（UNKNOWN）",
+    "Unauthorized changes": "越权修改",
+    "Unauthorized changes confirmed by the Core Engine: {0}.": "核心引擎确认了 {0} 项越权修改。",
+    "Unavailable": "不可用",
+    "Unfulfilled requirements": "未完成的要求",
+    "Unknown": "未知项",
+    "Unknown: {0}": "未知：{0}",
+    "Unreadable stored receipt": "已存回执无法解析",
+    "Untrusted approved scope": "批准范围不可信",
+    "Unusable": "不可用",
+    "Unverified": "未校验",
+    "Usable": "可用",
+    "Value": "数值",
+    "Verdict": "判定",
+    "Verdict detail": "判定明细",
+    "Verification": "校验",
+    "Verified": "已校验",
+    "Verified edges: {0} / {1}": "已校验修订边：{0} / {1}",
+    "Verified operation: {0}": "是否有已校验操作：{0}",
+    "Verified scope": "范围已校验",
+    "Verified trace": "轨迹已校验",
+    "View Flight Timeline": "查看飞行时间线",
+    "View Intent & Scope": "查看意图与范围",
+    "View evidence gaps": "查看缺口明细",
+    "Violations": "违规项",
+    "Was there an unauthorized change?": "是否存在越权修改？",
+    "What did it actually execute?": "AI 实际执行了什么？",
+    "What was the AI asked to do?": "AI 被要求做什么？",
+    "Where was the problem introduced?": "问题在哪一步引入？",
+    "Working Project": "工作工程",
+    "Working project at generation time": "生成时的工作工程",
+    "Working project drift": "工作工程发生漂移",
+    "Working project included": "是否包含工作工程",
+    "Working project verdict": "工作工程判定",
+    "Working project violations": "工作工程越权修改",
+    "Working semantic hash": "工作工程语义哈希",
+    "Working snapshot": "工作工程快照",
+    "Workspace hints such as approval/pins.json and trace.head have no authority as trust anchors.": "approval/pins.json 和 trace.head 等工作区提示值没有信任锚点的效力。",
+    "X (mil)": "X 坐标 (mil)",
+    "Y (mil)": "Y 坐标 (mil)",
+    "Yes": "是",
+    "exit {0}": "退出码 {0}",
+    "{0} / {1} changes": "{0} / {1} 项变更",
+    "{0} blocking · {1} degraded · {2} info": "阻断 {0} · 降级 {1} · 提示 {2}",
+    "{0} bytes": "{0} 字节",
+    "{0} edge gaps": "{0} 项修订边缺口",
+    "{0} items": "{0} 项",
+    "{0} native files": "{0} 个原生文件",
+    "{0} op · {1} snap": "{0} 操作 · {1} 快照",
+    "{0} operation IDs": "{0} 个操作 ID",
+    "{0} recorded / {1} usable": "已记录 {0} / 可用 {1}",
+    "{0} verified / {1} required": "已校验 {0} / 必需 {1}",
+    "{0} · pad {1}": "{0} · 焊盘 {1}"
+  }
+}
