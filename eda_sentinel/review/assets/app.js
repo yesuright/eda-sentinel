@@ -51,6 +51,13 @@
   data.timeline.edges.forEach(function (edge) {
     EDGE_BY_FROM[edge.from.revision_id] = edge;
   });
+  var GAP_ATTRIBUTIONS = new Map();
+  data.receipt.recomputed.document.attribution.forEach(function (entry) {
+    if (entry.change !== null) { return; }
+    var entries = GAP_ATTRIBUTIONS.get(entry.after_revision) || [];
+    entries.push(entry);
+    GAP_ATTRIBUTIONS.set(entry.after_revision, entries);
+  });
 
   /* ---------- DOM helpers ---------- */
 
@@ -148,7 +155,8 @@
       type: "button", dataset: { copy: value }, text: "copy", title: "复制完整值 Copy full value"
     });
     var reveal = el("button", {
-      type: "button", dataset: { reveal: value }, text: "show", title: "显示完整值 Show full value"
+      type: "button", dataset: { reveal: value }, text: "show", title: "显示完整值 Show full value",
+      "aria-expanded": "false"
     });
     return el("span", { className: "hash" }, label, copy, reveal);
   }
@@ -461,7 +469,7 @@
 
     row.appendChild(gate({
       kicker: "历史回执 Historical Receipt",
-      scope: "Core 复算 · 冻结 Revision",
+      scope: "Overall · Core 复算 · 冻结 Revision",
       tone: tone("status", overall.status),
       word: overall.status,
       exit: overall.exit_code,
@@ -546,13 +554,15 @@
     });
     if (!unauthorized.length) {
       unauthorizedList = [scopeTrusted
-        ? "已记录 Revision 中未确认越权修改。"
+        ? (overview.overall.evidence_complete ? "已记录 Revision 中未确认越权修改。"
+          : "已记录 Revision 中未确认越权修改，证据不完整。")
         : "无法判定：批准范围不可信。"];
     }
     row.appendChild(signal({
       label: "越权修改 Unauthorized",
       value: String(unauthorized.length),
-      tone: unauthorized.length ? "block" : (scopeTrusted ? "pass" : "unknown"),
+      tone: unauthorized.length ? "block"
+        : (scopeTrusted && overview.overall.evidence_complete ? "pass" : "unknown"),
       list: unauthorizedList,
       goto: { goto: "changes", filterAuth: "UNAUTHORIZED" },
       gotoLabel: "筛选 UNAUTHORIZED"
@@ -585,7 +595,8 @@
       tone: tone("scope", scope.state),
       list: [
         scope.problem ? scope.problem : "problem: none",
-        "pins: " + (pins.supplied ? (pins.origin || "origin 未标注") : "无 pins")
+        "pins: " + (pins.supplied ? (pins.origin || "origin 未标注") : "无 pins"),
+        pins.origin === "fixture-simulated-owner" ? "演示夹具 · 模拟 Owner 审批" : null
       ],
       goto: { goto: "intent" },
       gotoLabel: "查看 Intent & Scope"
@@ -821,7 +832,7 @@
     var workingNode = clear($("overview-working"));
     workingNode.appendChild(kv("Relationship", badge(working.status, "relation"), " " + working.note));
     workingNode.appendChild(kv("历史回执 Historical receipt", badge(overview.overall.status, "status"),
-      " 不包含生成后的工作工程漂移"));
+      " 以冻结 Revision 为准"));
     workingNode.appendChild(kv("工作工程判定 Working verdict", badge(working.overall.status, "status"),
       " " + working.overall.reasons.join(", ")));
     workingNode.appendChild(kv("Semantic drift", boolChip(working.semantic_drift, "是 yes", "否 no")));
@@ -830,7 +841,7 @@
     workingNode.appendChild(kv("Working snapshot", hashChip(working.working_snapshot)));
     workingNode.appendChild(kv("Working semantic hash", hashChip(working.working_semantic_hash)));
     if (working.verdict.violations.length) {
-      workingNode.appendChild(subhead("工作工程中未记录的变更 Unrecorded changes"));
+      workingNode.appendChild(subhead("工作工程越权修改 Working project violations"));
       workingNode.appendChild(deltaTable(working.verdict.violations));
     }
     if (working.unknown.length) {
@@ -843,7 +854,10 @@
     if (overview.unauthorized_changes.length) {
       unauthorizedNode.appendChild(changeTable(overview.unauthorized_changes));
     } else if (overview.scope_trust.state === "TRUSTED") {
-      unauthorizedNode.appendChild(empty("已记录 Revision 中未确认越权修改。", "pass"));
+      unauthorizedNode.appendChild(empty(overview.overall.evidence_complete
+        ? "已记录 Revision 中未确认越权修改。"
+        : "已记录 Revision 中未确认越权修改，证据不完整。",
+        overview.overall.evidence_complete ? "pass" : "neutral"));
     } else {
       unauthorizedNode.appendChild(empty("批准范围不可信，无法确认是否存在越权修改。", "block"));
     }
@@ -986,10 +1000,10 @@
         title: edge.gaps.map(function (gap) { return gap.severity + " " + gap.code; }).join(" | ")
       }));
     }
-    var levels = [];
-    edge.changes.forEach(function (change) {
-      var level = change.localization ? change.localization.level : "UNKNOWN";
-      if (levels.indexOf(level) < 0) { levels.push(level); }
+    var levels = new Set(edge.changes.filter(function (change) { return change.localization; })
+      .map(function (change) { return change.localization.level; }));
+    (GAP_ATTRIBUTIONS.get(edge.to.revision_id) || []).forEach(function (entry) {
+      levels.add(entry.level);
     });
     var meta = el("div", { className: "tape-meta" },
       el("span", {}, edge.changes.length + " 变化"),
@@ -1061,6 +1075,10 @@
       gapBox.appendChild(gapList(edge.gaps));
       body.appendChild(gapBox);
     }
+    (GAP_ATTRIBUTIONS.get(edge.to.revision_id) || []).forEach(function (entry) {
+      body.appendChild(kv("证据缺口归因 Evidence gap attribution", badge(entry.level, "level"),
+        " " + revLabel(entry.before_revision) + " → " + revLabel(entry.after_revision)));
+    });
     details.appendChild(body);
     return details;
   }
@@ -1162,6 +1180,8 @@
       : faint("不可用 not available")));
     side.appendChild(kv("Parse error", receipt.stored.parse_error
       ? code(receipt.stored.parse_error) : "none"));
+    side.appendChild(kv("Core Recomputed Verdict",
+      badge(receipt.recomputed.document.overall.status, "status")));
     side.appendChild(kv("Recomputed size", receipt.recomputed.size + " bytes"));
     verify.appendChild(el("div", {
       className: "verify", dataset: { tone: tone("receipt", receipt.verification) }
@@ -1311,6 +1331,13 @@
       var active = button.dataset.tab === name;
       button.setAttribute("aria-selected", active ? "true" : "false");
       button.tabIndex = active ? 0 : -1;
+      if (active) {
+        var tabBar = button.parentElement;
+        var bounds = tabBar.getBoundingClientRect();
+        var tabBounds = button.getBoundingClientRect();
+        if (tabBounds.left < bounds.left) { tabBar.scrollLeft += tabBounds.left - bounds.left; }
+        if (tabBounds.right > bounds.right) { tabBar.scrollLeft += tabBounds.right - bounds.right; }
+      }
     });
     document.querySelectorAll("[data-panel]").forEach(function (panel) {
       panel.hidden = panel.dataset.panel !== name;
@@ -1334,6 +1361,7 @@
   }
 
   var changeAuthSync = null;
+  var timelineLevelSync = null;
 
   function bindSegmented(containerId, key, onChange) {
     var container = $(containerId);
@@ -1353,7 +1381,7 @@
   }
 
   function setupFilters() {
-    var timelineSync = bindSegmented("timeline-level", "level", function (value) {
+    timelineLevelSync = bindSegmented("timeline-level", "level", function (value) {
       timelineState.level = value;
       renderTimeline();
     });
@@ -1361,13 +1389,7 @@
       timelineState.query = event.target.value;
       renderTimeline();
     });
-    $("timeline-reset").addEventListener("click", function () {
-      timelineState.level = "ALL";
-      timelineState.query = "";
-      $("timeline-search").value = "";
-      timelineSync("ALL");
-      renderTimeline();
-    });
+    $("timeline-reset").addEventListener("click", resetTimeline);
 
     changeAuthSync = bindSegmented("change-authorization", "auth", function (value) {
       changeState.authorization = value;
@@ -1381,15 +1403,7 @@
       changeState.query = event.target.value;
       renderChangeInspector();
     });
-    $("change-reset").addEventListener("click", function () {
-      changeState.authorization = "ALL";
-      changeState.field = "ALL";
-      changeState.query = "";
-      $("change-field").value = "ALL";
-      $("change-search").value = "";
-      changeAuthSync("ALL");
-      renderChangeInspector();
-    });
+    $("change-reset").addEventListener("click", function () { filterChanges("ALL"); });
 
     var fields = [];
     data.changes.forEach(function (change) {
@@ -1404,25 +1418,46 @@
     });
   }
 
+  function resetTimeline() {
+    timelineState.level = "ALL";
+    timelineState.query = "";
+    $("timeline-search").value = "";
+    timelineLevelSync("ALL");
+    renderTimeline();
+  }
+
+  function filterChanges(authorization) {
+    changeState.authorization = authorization;
+    changeState.field = "ALL";
+    changeState.query = "";
+    $("change-field").value = "ALL";
+    $("change-search").value = "";
+    changeAuthSync(authorization);
+    renderChangeInspector();
+  }
+
+  function focusTarget(target) {
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
   function gotoTab(name, options) {
     activateTab(name);
-    if (options && options.filterAuth && changeAuthSync) {
-      changeState.authorization = options.filterAuth;
-      changeAuthSync(options.filterAuth);
-      renderChangeInspector();
-    }
-    if (options && options.target) {
-      var target = $(options.target);
-      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    }
+    if (options.filterAuth) { filterChanges(options.filterAuth); }
+    focusTarget($(options.target || "panel-" + name));
   }
 
   function gotoEdge(index) {
     activateTab("timeline");
+    if (timelineState.level !== "ALL" || timelineState.query) { resetTimeline(); }
     var node = $("edge-" + index);
     if (!node) { return; }
     node.open = true;
-    node.scrollIntoView({ behavior: "smooth", block: "start" });
+    focusTarget(node);
   }
 
   function setupGlobalActions() {
@@ -1436,6 +1471,8 @@
         label.textContent = showing ? shortHash(value) : value;
         label.dataset.full = showing ? "false" : "true";
         reveal.textContent = showing ? "show" : "hide";
+        reveal.setAttribute("aria-expanded", showing ? "false" : "true");
+        reveal.title = showing ? "显示完整值 Show full value" : "收起完整值 Hide full value";
         return;
       }
       var copy = event.target.closest("button[data-copy]");
@@ -1470,6 +1507,7 @@
   }
 
   function fallbackCopy(value, done) {
+    var previousFocus = document.activeElement;
     var area = document.createElement("textarea");
     area.value = value;
     area.setAttribute("readonly", "");
@@ -1478,12 +1516,12 @@
     document.body.appendChild(area);
     area.select();
     try {
-      document.execCommand("copy");
-      done("copied");
+      done(document.execCommand("copy") ? "copied" : "copy failed");
     } catch (ignored) {
       done("copy failed");
     }
     document.body.removeChild(area);
+    previousFocus.focus({ preventScroll: true });
   }
 
   function setupTheme() {

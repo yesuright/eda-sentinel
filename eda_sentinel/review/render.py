@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).with_name("assets")
 TEMPLATE = ASSET_DIR / "template.html"
 STYLESHEET = ASSET_DIR / "app.css"
 SCRIPT = ASSET_DIR / "app.js"
+PLACEHOLDER = re.compile(r"\{\{(TITLE|CSS|DATA|JS)\}\}")
 
 
 def _read(path: Path) -> str:
@@ -33,8 +35,6 @@ def render_html(document: dict, title: str | None = None) -> str:
     heading = title or f"EDA Sentinel Review · {task_id} / {run_id}"
     stylesheet = _read(STYLESHEET).replace("</style", "<\\/style")
     script = _read(SCRIPT).replace("</script", "<\\/script")
-    return (_read(TEMPLATE)
-            .replace("{{TITLE}}", html.escape(heading))
-            .replace("{{CSS}}", stylesheet)
-            .replace("{{DATA}}", embed_json(document))
-            .replace("{{JS}}", script))
+    slots = {"TITLE": html.escape(heading), "CSS": stylesheet,
+             "DATA": embed_json(document), "JS": script}
+    return PLACEHOLDER.sub(lambda match: slots[match[1]], _read(TEMPLATE))

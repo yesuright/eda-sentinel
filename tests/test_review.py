@@ -290,6 +290,20 @@ class ContractAndEscapingTests(unittest.TestCase):
         self.assertNotIn("\u2028", encoded)
         self.assertNotIn("\u2029", encoded)
 
+    def test_f11_review_text_is_not_processed_as_template(self):
+        for objective in ("{{TITLE}}", "{{CSS}}", "{{DATA}}", "{{JS}}",
+                          '</script> <b>工程</b> & "double" \'single\' \u2028 \u2029'):
+            with self.subTest(objective=objective):
+                document = copy.deepcopy(self.document)
+                document["task"]["objective"] = objective
+                validate_review(document)
+                heading = f"{{{{TITLE}}}} {{{{CSS}}}} {{{{DATA}}}} {{{{JS}}}} <工程>"
+                rendered = render_html(document, title=heading)
+                self.assertEqual(embedded_document(rendered), document)
+                self.assertIn("<title>{{TITLE}} {{CSS}} {{DATA}} {{JS}} &lt;工程&gt;</title>",
+                              rendered)
+                self.assertNotIn("</script> <b>工程</b>", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

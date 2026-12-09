@@ -485,6 +485,10 @@ code, .mono {
 
 /* ---------- tabs ---------- */
 
+.panel, #overview-gaps-block, .edge {
+  scroll-margin-top: 4.5rem;
+}
+
 .tabs {
   position: sticky;
   top: 0;

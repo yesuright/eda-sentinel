@@ -1,4 +1,4 @@
-"""Build reference review data and previews for the UI handoff.
+"""Build ten offline review demos from native evidence.
 
 The four public demos are read directly.  Additional review states are built
 from the same synthetic native fixtures in a scratch directory.  The tool
@@ -11,6 +11,7 @@ import json
 import shutil
 import subprocess
 import sys
+import webbrowser
 from dataclasses import asdict
 from pathlib import Path
 
@@ -24,7 +25,8 @@ from tests.fixtures import edit, key, seed
 ROOT = Path(__file__).resolve().parents[1]
 PIN_ORIGIN = "fixture-simulated-owner"
 SPECIAL_VALUE = '"><script>alert("x")</script> & \u2028 quote\'s'
-SPECIAL_OBJECTIVE = '<img src=x onerror="alert(1)"> 特殊字符 <b>review</b> & "quoted"'
+SPECIAL_OBJECTIVE = ('<img src=x onerror="alert(1)"> 特殊字符 <b>review</b> & "quoted" '
+                     "{{TITLE}} {{CSS}} {{DATA}} {{JS}} \u2028 \u2029")
 
 BASE_DEMOS = [
     ("A", "A-approved-modification", "Approved change with complete evidence"),
@@ -184,6 +186,8 @@ def main():
                         help="scratch directory for additional scenarios")
     parser.add_argument("--out", required=True, type=Path,
                         help="output directory for DEMO_DATA and PREVIEW")
+    parser.add_argument("--open", action="store_true",
+                        help="open the offline demo index after building")
     args = parser.parse_args()
     work, out = args.work.resolve(), args.out.resolve()
     work.mkdir(parents=True, exist_ok=True)
@@ -240,7 +244,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDA Sentinel Review Previews</title>
+<title>EDA Sentinel · Offline Review Demos</title>
 <style>
 body {{ font: 15px/1.5 system-ui, sans-serif; max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }}
 li {{ margin: 0.35rem 0; }}
@@ -248,8 +252,8 @@ li {{ margin: 0.35rem 0; }}
 </style>
 </head>
 <body>
-<h1>EDA Sentinel Review Previews</h1>
-<p>Open any preview directly from disk. Each file is self-contained and makes no network requests.</p>
+<h1>EDA Sentinel · Offline Review Demos</h1>
+<p>Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
 <ul>
 {links}
 </ul>
@@ -260,6 +264,8 @@ li {{ margin: 0.35rem 0; }}
                                             "demos": summary})
     print(json.dumps({"ok": True, "out": str(out), "demos": len(summary),
                       "ids": [item["id"] for item in summary]}))
+    if args.open and not webbrowser.open((out / "PREVIEW/index.html").as_uri()):
+        print(f"Open {out / 'PREVIEW/index.html'} in a browser.", file=sys.stderr)
 
 
 if __name__ == "__main__":
