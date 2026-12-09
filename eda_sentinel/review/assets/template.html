@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,222 +9,282 @@
 <style>{{CSS}}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to review</a>
-<header class="topbar">
+<a class="skip-link" href="#main">跳到复核正文</a>
+
+<header class="masthead">
   <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M7.2 16.4h3.9l2.7-4.2h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="7.2" cy="16.4" r="1.7" fill="currentColor"/>
+      <circle cx="16.8" cy="12.2" r="1.7" fill="currentColor"/>
+    </svg>
     <span class="brand-name">EDA Sentinel</span>
     <span class="brand-tagline">Agent-Centric EDA Flight Recorder</span>
   </div>
-  <p class="snapshot-note">STATIC SNAPSHOT · generated <span id="generated-at">…</span> · does not monitor the project after generation</p>
+  <div class="masthead-tools">
+    <p class="snapshot-note">
+      <span class="snapshot-dot" aria-hidden="true"></span>
+      <span>静态快照 Static snapshot · 生成于 <span id="generated-at">…</span> · 生成后不持续监控工程</span>
+    </p>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">主题 Theme</button>
+  </div>
 </header>
 
 <main id="main" class="shell">
-  <section class="hero" aria-labelledby="review-title">
-    <div class="hero-copy">
-      <p class="eyebrow">Design review</p>
-      <h1 id="review-title">Review</h1>
-      <p class="meta" id="review-meta"></p>
-    </div>
-    <div class="verdict-row" id="verdict-row"></div>
+  <section class="identity" aria-labelledby="review-title">
+    <p class="eyebrow">设计复核 · Design Review</p>
+    <h1 id="review-title">Review</h1>
+    <p class="lead" id="review-objective"></p>
+    <ul class="meta" id="review-meta"></ul>
   </section>
 
   <div id="global-notices" class="notices" hidden></div>
 
-  <section class="questions" aria-label="Core review questions">
-    <article class="question">
-      <span class="question-index">1</span>
-      <h2>What was the AI asked to do?</h2>
+  <section class="gateboard" id="verdict-row" aria-label="三个独立判定 Three independent verdicts"></section>
+  <section class="signals" id="signal-row" aria-label="关键信号 Key signals"></section>
+
+  <section class="questions" aria-label="四个核心问题 Four core questions">
+    <article class="qcard">
+      <span class="q-index">Q1</span>
+      <h2>AI 被要求做什么？<span class="en">What was the AI asked to do?</span></h2>
       <p id="q-requested"></p>
+      <button type="button" class="goto" data-goto="intent">查看 Intent &amp; Scope</button>
     </article>
-    <article class="question">
-      <span class="question-index">2</span>
-      <h2>What did it actually execute?</h2>
+    <article class="qcard">
+      <span class="q-index">Q2</span>
+      <h2>AI 实际执行了什么？<span class="en">What did it actually execute?</span></h2>
       <p id="q-executed"></p>
+      <button type="button" class="goto" data-goto="timeline">查看 Flight Timeline</button>
     </article>
-    <article class="question">
-      <span class="question-index">3</span>
-      <h2>Was there an unauthorized change?</h2>
+    <article class="qcard">
+      <span class="q-index">Q3</span>
+      <h2>是否存在越权修改？<span class="en">Was there an unauthorized change?</span></h2>
       <p id="q-unauthorized"></p>
+      <button type="button" class="goto" data-goto="changes">查看 Semantic Changes</button>
     </article>
-    <article class="question">
-      <span class="question-index">4</span>
-      <h2>Where was the problem introduced?</h2>
+    <article class="qcard">
+      <span class="q-index">Q4</span>
+      <h2>问题在哪一步引入？<span class="en">Where was the problem introduced?</span></h2>
       <p id="q-located"></p>
+      <button type="button" class="goto" data-goto="timeline">查看 Flight Timeline</button>
     </article>
   </section>
 
-  <nav class="tabs" role="tablist" aria-label="Review sections">
-    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
-    <button type="button" role="tab" id="tab-intent" data-tab="intent" aria-selected="false" aria-controls="panel-intent">Intent &amp; Scope</button>
-    <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="panel-timeline">Flight Timeline</button>
-    <button type="button" role="tab" id="tab-changes" data-tab="changes" aria-selected="false" aria-controls="panel-changes">Semantic Changes</button>
-    <button type="button" role="tab" id="tab-receipt" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">Design Receipt</button>
+  <nav class="tabs" role="tablist" aria-label="复核区块 Review sections">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
+      <span>Overview 总览</span><span class="tab-meta" data-tabmeta="overview"></span>
+    </button>
+    <button type="button" role="tab" id="tab-intent" data-tab="intent" aria-selected="false" aria-controls="panel-intent">
+      <span>Intent &amp; Scope 意图与范围</span><span class="tab-meta" data-tabmeta="intent"></span>
+    </button>
+    <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="panel-timeline">
+      <span>Flight Timeline 飞行时间线</span><span class="tab-meta" data-tabmeta="timeline"></span>
+    </button>
+    <button type="button" role="tab" id="tab-changes" data-tab="changes" aria-selected="false" aria-controls="panel-changes">
+      <span>Semantic Changes 语义变更</span><span class="tab-meta" data-tabmeta="changes"></span>
+    </button>
+    <button type="button" role="tab" id="tab-receipt" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">
+      <span>Design Receipt 设计回执</span><span class="tab-meta" data-tabmeta="receipt"></span>
+    </button>
   </nav>
 
   <section class="panel" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
-    <div class="grid two">
-      <section class="card">
-        <h2>Verdict</h2>
-        <div id="overview-verdicts"></div>
+    <div class="blocks">
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">判定明细<span class="en">Verdict detail</span></h2></div>
+        <div class="block-body" id="overview-verdicts"></div>
       </section>
-      <section class="card">
-        <h2>Trust anchors</h2>
-        <div id="overview-trust"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">任务达成<span class="en">Task fulfillment</span></h2></div>
+        <div class="block-body" id="overview-fulfillment"></div>
       </section>
-      <section class="card">
-        <h2>Task fulfillment</h2>
-        <div id="overview-fulfillment"></div>
+      <section class="block block--full">
+        <div class="block-head"><h2 class="block-title">信任锚点<span class="en">Trust anchors</span></h2></div>
+        <div class="block-body" id="overview-trust"></div>
       </section>
-      <section class="card">
-        <h2>Working project at generation time</h2>
-        <div id="overview-working"></div>
+      <section class="block block--full">
+        <div class="block-head"><h2 class="block-title">生成时的工作工程<span class="en">Working project at generation time</span></h2></div>
+        <div class="block-body" id="overview-working"></div>
       </section>
-      <section class="card wide">
-        <h2>Unauthorized changes</h2>
-        <div id="overview-unauthorized"></div>
+      <section class="block block--full" id="overview-unauthorized-block">
+        <div class="block-head">
+          <h2 class="block-title">越权修改<span class="en">Unauthorized changes</span></h2>
+          <span class="block-meta" id="overview-unauthorized-meta"></span>
+        </div>
+        <div class="block-body" id="overview-unauthorized"></div>
       </section>
-      <section class="card wide">
-        <h2>Evidence gaps</h2>
-        <div id="overview-gaps"></div>
+      <section class="block block--full" id="overview-gaps-block">
+        <div class="block-head">
+          <h2 class="block-title">证据缺口<span class="en">Evidence gaps</span></h2>
+          <span class="block-meta" id="overview-gaps-meta"></span>
+        </div>
+        <div class="block-body" id="overview-gaps"></div>
       </section>
-      <section class="card wide">
-        <h2>Run</h2>
-        <div id="overview-run"></div>
+      <section class="block block--full">
+        <div class="block-head"><h2 class="block-title">任务与证据路径<span class="en">Run &amp; source</span></h2></div>
+        <div class="block-body" id="overview-run"></div>
       </section>
     </div>
   </section>
 
   <section class="panel" id="panel-intent" data-panel="intent" role="tabpanel" aria-labelledby="tab-intent" hidden>
-    <div class="grid two">
-      <section class="card">
-        <h2>Design intent</h2>
-        <div id="intent-objective"></div>
+    <div class="blocks">
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">设计意图<span class="en">Design intent</span></h2></div>
+        <div class="block-body" id="intent-objective"></div>
       </section>
-      <section class="card">
-        <h2>Approved scope trust</h2>
-        <div id="intent-scope-trust"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">批准范围可信度<span class="en">Approved scope trust</span></h2></div>
+        <div class="block-body" id="intent-scope-trust"></div>
       </section>
-      <section class="card wide">
-        <h2>Owner-approved changes</h2>
-        <div id="intent-approved"></div>
+      <section class="block block--full">
+        <div class="block-head">
+          <h2 class="block-title">Owner 批准的变更<span class="en">Owner-approved changes</span></h2>
+          <span class="block-meta" id="intent-approved-meta"></span>
+        </div>
+        <div class="block-body" id="intent-approved"></div>
       </section>
-      <section class="card wide">
-        <h2>Required changes</h2>
-        <div id="intent-required"></div>
+      <section class="block block--full">
+        <div class="block-head">
+          <h2 class="block-title">要求变更<span class="en">Required changes</span></h2>
+          <span class="block-meta" id="intent-required-meta"></span>
+        </div>
+        <div class="block-body" id="intent-required"></div>
       </section>
-      <section class="card wide">
-        <h2>Semantic delta: baseline to final revision</h2>
-        <div id="intent-final"></div>
+      <section class="block block--full">
+        <div class="block-head">
+          <h2 class="block-title">语义增量：Baseline → 最终 Revision<span class="en">Semantic delta</span></h2>
+          <span class="block-meta" id="intent-final-meta"></span>
+        </div>
+        <div class="block-body" id="intent-final"></div>
       </section>
-      <section class="card">
-        <h2>Unfulfilled requirements</h2>
-        <div id="intent-unfulfilled"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">未完成的要求<span class="en">Unfulfilled requirements</span></h2></div>
+        <div class="block-body" id="intent-unfulfilled"></div>
       </section>
-      <section class="card">
-        <h2>Unauthorized changes</h2>
-        <div id="intent-unauthorized"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">越权修改<span class="en">Unauthorized changes</span></h2></div>
+        <div class="block-body" id="intent-unauthorized"></div>
       </section>
     </div>
   </section>
 
   <section class="panel" id="panel-timeline" data-panel="timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
-    <div class="toolbar" role="group" aria-label="Timeline filters">
-      <label>Attribution
-        <select id="timeline-level">
-          <option value="ALL">All levels</option>
-          <option value="OPERATION">OPERATION</option>
-          <option value="INTERVAL">INTERVAL</option>
-          <option value="UNKNOWN">UNKNOWN</option>
-        </select>
-      </label>
-      <label>Search
-        <input id="timeline-search" type="search" placeholder="designator, field, operation…">
-      </label>
+    <div class="toolbar" role="group" aria-label="时间线筛选 Timeline filters">
+      <span class="toolbar-label" id="timeline-level-label">归因 Attribution</span>
+      <div class="seg" id="timeline-level" role="group" aria-labelledby="timeline-level-label">
+        <button type="button" data-level="ALL" aria-pressed="true">全部 All</button>
+        <button type="button" data-level="OPERATION" aria-pressed="false">OPERATION</button>
+        <button type="button" data-level="INTERVAL" aria-pressed="false">INTERVAL</button>
+        <button type="button" data-level="UNKNOWN" aria-pressed="false">UNKNOWN</button>
+      </div>
+      <label class="toolbar-label" for="timeline-search">搜索 Search</label>
+      <input id="timeline-search" type="search" placeholder="designator、field、operation…">
+      <button type="button" class="link-button" id="timeline-reset">清除筛选</button>
+      <span class="toolbar-count" id="timeline-count"></span>
     </div>
-    <section class="card">
-      <h2>Revisions</h2>
+    <section class="tape-wrap" aria-label="Revision 序列">
       <div id="timeline-revisions"></div>
     </section>
     <div id="timeline-edges"></div>
   </section>
 
   <section class="panel" id="panel-changes" data-panel="changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
-    <div class="toolbar" role="group" aria-label="Change filters">
-      <label>Authorization
-        <select id="change-authorization">
-          <option value="ALL">All</option>
-          <option value="APPROVED">APPROVED</option>
-          <option value="UNAUTHORIZED">UNAUTHORIZED</option>
-          <option value="UNKNOWN">UNKNOWN</option>
-        </select>
-      </label>
-      <label>Field
-        <select id="change-field">
-          <option value="ALL">All fields</option>
-        </select>
-      </label>
-      <label>Search
-        <input id="change-search" type="search" placeholder="designator, value, identity…">
-      </label>
-      <span id="change-count" class="muted"></span>
+    <div class="toolbar" role="group" aria-label="变更筛选 Change filters">
+      <span class="toolbar-label" id="change-authorization-label">授权 Authorization</span>
+      <div class="seg" id="change-authorization" role="group" aria-labelledby="change-authorization-label">
+        <button type="button" data-auth="ALL" aria-pressed="true">全部 All</button>
+        <button type="button" data-auth="APPROVED" aria-pressed="false">APPROVED</button>
+        <button type="button" data-auth="UNAUTHORIZED" aria-pressed="false">UNAUTHORIZED</button>
+        <button type="button" data-auth="UNKNOWN" aria-pressed="false">UNKNOWN</button>
+      </div>
+      <label class="toolbar-label" for="change-field">字段 Field</label>
+      <select id="change-field">
+        <option value="ALL">全部字段 All fields</option>
+      </select>
+      <label class="toolbar-label" for="change-search">搜索 Search</label>
+      <input id="change-search" type="search" placeholder="designator、value、identity…">
+      <button type="button" class="link-button" id="change-reset">清除筛选</button>
+      <span class="toolbar-count" id="change-count"></span>
     </div>
-    <section class="card">
-      <div id="change-list"></div>
+    <section class="block block--full">
+      <div class="block-body" id="change-list"></div>
     </section>
   </section>
 
   <section class="panel" id="panel-receipt" data-panel="receipt" role="tabpanel" aria-labelledby="tab-receipt" hidden>
-    <div class="grid two">
-      <section class="card wide">
-        <h2>Receipt verification</h2>
-        <div id="receipt-verification"></div>
+    <div class="blocks">
+      <section class="block block--full">
+        <div class="block-head">
+          <h2 class="block-title">回执校验<span class="en">Receipt verification</span></h2>
+          <span class="block-meta" id="receipt-verification-meta"></span>
+        </div>
+        <div class="block-body" id="receipt-verification"></div>
       </section>
-      <section class="card">
-        <h2>Hashes</h2>
-        <div id="receipt-hashes"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">Stored 与 Recomputed 对比<span class="en">Byte comparison</span></h2></div>
+        <div class="block-body" id="receipt-hashes"></div>
       </section>
-      <section class="card">
-        <h2>Anchors</h2>
-        <div id="receipt-anchors"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">锚点<span class="en">Anchors</span></h2></div>
+        <div class="block-body" id="receipt-anchors"></div>
       </section>
-      <section class="card wide">
-        <h2>Independent recheck</h2>
-        <div id="receipt-recheck"></div>
+      <section class="block block--full">
+        <div class="block-head"><h2 class="block-title">独立复验<span class="en">Independent recheck</span></h2></div>
+        <div class="block-body" id="receipt-recheck"></div>
       </section>
-      <section class="card wide">
-        <h2>Evidence sources</h2>
-        <div id="receipt-sources"></div>
+      <section class="block block--full">
+        <div class="block-head">
+          <h2 class="block-title">证据来源<span class="en">Evidence sources</span></h2>
+          <span class="block-meta" id="receipt-sources-meta"></span>
+        </div>
+        <div class="block-body" id="receipt-sources"></div>
       </section>
-      <section class="card">
-        <h2>Limitations</h2>
-        <div id="receipt-limitations"></div>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">Owner pins 来源<span class="en">Owner pins origin</span></h2></div>
+        <div class="block-body" id="receipt-pins"></div>
       </section>
-      <section class="card">
-        <h2>Raw data</h2>
-        <details>
-          <summary>Embedded review JSON</summary>
-          <pre id="receipt-raw" class="raw"></pre>
-        </details>
-        <details>
-          <summary>Stored receipt JSON</summary>
-          <pre id="receipt-stored-raw" class="raw"></pre>
-        </details>
-        <details>
-          <summary>Recomputed receipt JSON</summary>
-          <pre id="receipt-recomputed-raw" class="raw"></pre>
-        </details>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">覆盖范围与报告输入<span class="en">Coverage &amp; report inputs</span></h2></div>
+        <div class="block-body" id="receipt-inputs"></div>
+      </section>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">限制说明<span class="en">Limitations</span></h2></div>
+        <div class="block-body" id="receipt-limitations"></div>
+      </section>
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">原始数据<span class="en">Raw data</span></h2></div>
+        <div class="block-body">
+          <details class="raw-viewer">
+            <summary>内嵌 Review JSON · Embedded review JSON</summary>
+            <pre id="receipt-raw" class="raw"></pre>
+          </details>
+          <details class="raw-viewer">
+            <summary>Stored receipt JSON（外部声明）</summary>
+            <pre id="receipt-stored-raw" class="raw"></pre>
+          </details>
+          <details class="raw-viewer">
+            <summary>Recomputed receipt JSON（本次复算）</summary>
+            <pre id="receipt-recomputed-raw" class="raw"></pre>
+          </details>
+        </div>
+      </section>
+      <section class="block block--full">
+        <div class="block-head"><h2 class="block-title">信任词汇表<span class="en">Trust vocabulary</span></h2></div>
+        <div class="block-body" id="receipt-legend"></div>
       </section>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <p>Static, offline review generated by EDA Sentinel. Authorization verdicts come from the Core Engine; this page only renders them.</p>
+  <p>本报告由 EDA Sentinel 生成的离线静态复核。Authorization、达成度与判定均由 Core Engine 复算，本页面只做渲染。</p>
   <p class="muted" id="footer-schema"></p>
 </footer>
 
 <noscript>
-  <p class="noscript">This report needs JavaScript to render its embedded data. It makes no network requests.</p>
+  <p class="noscript">本报告需要 JavaScript 渲染内嵌数据，不发起任何网络请求。</p>
 </noscript>
 
 <script type="application/json" id="review-data">{{DATA}}</script>
