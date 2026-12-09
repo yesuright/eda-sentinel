@@ -2,11 +2,25 @@
 
 **Development Preview · Experimental**
 
-EDA Sentinel 是面向 EasyEDA Pro 的 Agent 工程编辑飞行记录器。它保存 Design Intent、Owner 批准的 Scope、操作 Trace 和原生 Revision，并从原生工程重新计算 Design Receipt，供工程师复核修改范围和证据完整性。
+EDA Sentinel 是面向 EasyEDA Pro Agent 编辑的工程证据档案（Engineering Evidence Dossier）。它保存 Design Intent、Owner 批准的 Scope、操作 Trace 和原生 Revision，并从冻结的原生证据重新计算 Design Receipt。工程师可以用 Flight Timeline 追踪修改，确认是否越权，以及证据能把问题定位到哪一步。
 
 工具当前覆盖单原理图页和单 PCB 的 EPRJ3 文件夹工程，以及器件属性、封装引用、位置和焊盘网络等指定字段。电气正确性、ERC/DRC、工业级安全隔离及制造放行均在本预览的能力范围之外。
 
-## 快速开始
+## P3-R3 离线 Demo
+
+克隆仓库后，直接双击 `review-demo/index.html`，即可打开 10 个已生成的自包含 HTML。示例中的审批使用模拟 Owner pins。 [最终 Demo 文件](review-demo/) · [Demo 索引](review-demo/index.html)
+
+从原生夹具重新生成 10 个场景并打开索引需要 Python 3.11+。在仓库根目录运行：
+
+```sh
+python -m tools.build_review_demos --work build/review-work --out build/review-demos --open
+```
+
+![P3-R3 场景 B 的实际 Overview 浏览器截图，显示历史复算 BLOCK、Stored Receipt MATCH 和工作工程 BLOCK](review-demo/screenshots/B-overview-view.png)
+
+![P3-R3 场景 B 的实际 Flight Timeline 浏览器截图，显示同一个 Revision Edge 的批准修改、越权修改和证据缺口](review-demo/screenshots/B-flight-timeline-view.png)
+
+## CLI 快速开始
 
 需要 Git 和 Python 3.11+。以下命令可在 Windows PowerShell 和 Linux shell 运行。离线演示和测试使用 Python 标准库。
 
@@ -30,9 +44,9 @@ python -m unittest discover -s tests -v
 
 `demo verify` 退出 0 表示复算符合演示的预期判定。四个演示使用项目自建的原生格式夹具与模拟 Owner pins。A 的 readback 来自离线原生文件读取。公开测试会跳过需要独立审查包的真实跨工程对照。
 
-## Review UI（P3-R1 功能原型）
+## 工程审查界面
 
-`report build` 从实际 Task、Run、Revision、Trace 和 Receipt 生成版本化 Review 数据和单文件离线 HTML。UI 复用 Core Engine 的判定，不重新实现 Policy Engine。
+`report build` 从实际 Task、Run、Revision、Trace 和 Receipt 生成版本化 Review 数据和单文件离线 HTML。Gateboard 分别显示历史 Overall 复算、Stored Receipt 校验和工作工程判定。Flight Timeline 按 Revision Edge 展示授权状态、证据缺口和 Core 给出的 OPERATION / INTERVAL / UNKNOWN 归因。Semantic Change Inspector 支持按授权、字段及搜索词筛选，并可展开原生证据引用。
 
 ```sh
 python -m eda_sentinel report build \
@@ -43,21 +57,15 @@ python -m eda_sentinel report build \
 
 生成的 HTML 可直接用浏览器打开，无网络、无 CDN、无构建链。报告在生成时标记为静态快照；它不会持续监控生成后的工程。
 
-| 状态 | 数据来源 | UI 结果 |
+| Core Overall | 含义 | 示例 |
 |---|---|---|
-| 完整批准 | A + 模拟 Owner pins | PASS |
-| 未批准副作用 | B + 模拟 Owner pins | BLOCK |
-| 缺失操作证据 | C + 模拟 Owner pins | UNKNOWN |
-| 缺失证据仍有越权 | C2 + 模拟 Owner pins | BLOCK |
+| PASS | 已核实范围、所需结果和判定所需证据 | A |
+| BLOCK | 已确认越权变更，或任务要求未满足 | B、C2 |
+| UNKNOWN | 当前证据不足以作出通过或阻止判定 | C、D |
 
-额外状态（无可信 pins、Receipt 不匹配、工作工程 drift、缺失 observation、缺失 receipt、特殊字符）的样例与预览在 [`design-handoff/`](design-handoff/)：
+E/G 展示 Stored Receipt MISMATCH，F 同时展示历史 PASS 与工作工程 BLOCK。D–I 的额外输入由生成命令放在 `--work` 下，复验这些场景时以该目录为路径基准。 [Review Data Contract](REVIEW_DATA_CONTRACT.md) · [UI Architecture](UI_ARCHITECTURE.md)
 
-- [Review Data Contract](REVIEW_DATA_CONTRACT.md)
-- [UI Architecture](UI_ARCHITECTURE.md)
-- [MiniMax Design Handoff](design-handoff/DESIGN_BRIEF.md)
-- [Frontend Map](design-handoff/FRONTEND_MAP.md)
-
-当前 UI 是功能完整的 Minimal Reference UI；最终 Visual Design、组件体系与精细 Responsive Layout 将在 P3-R2 完成。
+P3-R1 Reference UI、Review Data 和供 MiniMax 使用的原始设计交接保存在历史目录。 [P3-R1 / P3-R2 Design Handoff](design-handoff/)
 
 ## MCP Server（P2-R2）
 
@@ -94,7 +102,9 @@ Codex 支持受信任项目配置或单次调用配置。ZCode 工作区需要�
 - `receipt check` 使用冻结的 Revision、Trace 和独立 pins 逐字节复验历史回执。历史回执可在工作工程离线或缺失时复验。
 - `editor step` 在调用 EasyEDA Pro 前核对工作工程与上一 Revision。真实编辑器操作需要已安装的 EasyEDA Pro CLI。
 
-命令参数、外部 pins 和支持范围见 [CLI Reference](CLI_REFERENCE.md) 与 [Trust Model](TRUST_MODEL.md)。后续开发见 [Roadmap](ROADMAP.md)。
+## Trust Model 与技术边界
+
+真实审批由 Owner 独立保管并交付 Scope、Requirements、Trace Head 和 Registry 的 pins。Stored Receipt 是需要复验的声明。历史判定基于冻结的 Revision，工作工程判定基于报告生成时的观察。产品覆盖范围以已声明的单页原理图和单 PCB 原生字段为准，ERC/DRC 与制造放行由独立流程负责。 [Trust Model](TRUST_MODEL.md) · [CLI Reference](CLI_REFERENCE.md) · [Roadmap](ROADMAP.md)
 
 ## 许可
 

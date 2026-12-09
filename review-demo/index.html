@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDA Sentinel · Offline Review Demos</title>
+<style>
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }
+li { margin: 0.35rem 0; }
+.status { margin-left: 0.5rem; color: #666; }
+</style>
+</head>
+<body>
+<h1>EDA Sentinel · Offline Review Demos</h1>
+<p>Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
+<ul>
+<li><a href="A.html">A · Approved change with complete evidence</a> <span class="status">PASS</span></li>
+<li><a href="B.html">B · Unauthorized placement change</a> <span class="status">BLOCK</span></li>
+<li><a href="C.html">C · Missing operation evidence</a> <span class="status">UNKNOWN</span></li>
+<li><a href="C2.html">C2 · Unauthorized footprint change with missing trace</a> <span class="status">BLOCK</span></li>
+<li><a href="D-no-trusted-pins.html">D-no-trusted-pins · No trusted owner pins</a> <span class="status">UNKNOWN</span></li>
+<li><a href="E-receipt-mismatch.html">E-receipt-mismatch · Stored receipt mismatch</a> <span class="status">PASS</span></li>
+<li><a href="F-working-project-drift.html">F-working-project-drift · Working project drift</a> <span class="status">PASS</span></li>
+<li><a href="G-partial-observation.html">G-partial-observation · Incomplete operation evidence</a> <span class="status">UNKNOWN</span></li>
+<li><a href="H-special-characters.html">H-special-characters · Special characters in project fields</a> <span class="status">PASS</span></li>
+<li><a href="I-receipt-missing.html">I-receipt-missing · Stored receipt missing</a> <span class="status">PASS</span></li>
+</ul>
+</body>
+</html>
