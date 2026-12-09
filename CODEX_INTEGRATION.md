@@ -59,7 +59,7 @@ use the approvals shown by that surface.
 ## Compatibility
 
 The installed Windows Codex CLI `0.174.0-alpha.17`, bundled with the Codex
-desktop distribution, negotiated legacy MCP `2025-11-25` after receiving
+desktop distribution, negotiated legacy MCP `2025-06-18` after receiving
 JSON-RPC `-32601` for its stateless discovery probe. The transport uses live MCP
 stdio. The protocol client and model session evidence are recorded separately
 from the historical EasyEDA Editor API validation.
