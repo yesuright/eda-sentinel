@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>{{TITLE}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to review</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">EDA Sentinel</span>
+    <span class="brand-tagline">Agent-Centric EDA Flight Recorder</span>
+  </div>
+  <p class="snapshot-note">STATIC SNAPSHOT · generated <span id="generated-at">…</span> · does not monitor the project after generation</p>
+</header>
+
+<main id="main" class="shell">
+  <section class="hero" aria-labelledby="review-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Design review</p>
+      <h1 id="review-title">Review</h1>
+      <p class="meta" id="review-meta"></p>
+    </div>
+    <div class="verdict-row" id="verdict-row"></div>
+  </section>
+
+  <div id="global-notices" class="notices" hidden></div>
+
+  <section class="questions" aria-label="Core review questions">
+    <article class="question">
+      <span class="question-index">1</span>
+      <h2>What was the AI asked to do?</h2>
+      <p id="q-requested"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">2</span>
+      <h2>What did it actually execute?</h2>
+      <p id="q-executed"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">3</span>
+      <h2>Was there an unauthorized change?</h2>
+      <p id="q-unauthorized"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">4</span>
+      <h2>Where was the problem introduced?</h2>
+      <p id="q-located"></p>
+    </article>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Review sections">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+    <button type="button" role="tab" id="tab-intent" data-tab="intent" aria-selected="false" aria-controls="panel-intent">Intent &amp; Scope</button>
+    <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="panel-timeline">Flight Timeline</button>
+    <button type="button" role="tab" id="tab-changes" data-tab="changes" aria-selected="false" aria-controls="panel-changes">Semantic Changes</button>
+    <button type="button" role="tab" id="tab-receipt" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">Design Receipt</button>
+  </nav>
+
+  <section class="panel" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="grid two">
+      <section class="card">
+        <h2>Verdict</h2>
+        <div id="overview-verdicts"></div>
+      </section>
+      <section class="card">
+        <h2>Trust anchors</h2>
+        <div id="overview-trust"></div>
+      </section>
+      <section class="card">
+        <h2>Task fulfillment</h2>
+        <div id="overview-fulfillment"></div>
+      </section>
+      <section class="card">
+        <h2>Working project at generation time</h2>
+        <div id="overview-working"></div>
+      </section>
+      <section class="card wide">
+        <h2>Unauthorized changes</h2>
+        <div id="overview-unauthorized"></div>
+      </section>
+      <section class="card wide">
+        <h2>Evidence gaps</h2>
+        <div id="overview-gaps"></div>
+      </section>
+      <section class="card wide">
+        <h2>Run</h2>
+        <div id="overview-run"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-intent" data-panel="intent" role="tabpanel" aria-labelledby="tab-intent" hidden>
+    <div class="grid two">
+      <section class="card">
+        <h2>Design intent</h2>
+        <div id="intent-objective"></div>
+      </section>
+      <section class="card">
+        <h2>Approved scope trust</h2>
+        <div id="intent-scope-trust"></div>
+      </section>
+      <section class="card wide">
+        <h2>Owner-approved changes</h2>
+        <div id="intent-approved"></div>
+      </section>
+      <section class="card wide">
+        <h2>Required changes</h2>
+        <div id="intent-required"></div>
+      </section>
+      <section class="card wide">
+        <h2>Semantic delta: baseline to final revision</h2>
+        <div id="intent-final"></div>
+      </section>
+      <section class="card">
+        <h2>Unfulfilled requirements</h2>
+        <div id="intent-unfulfilled"></div>
+      </section>
+      <section class="card">
+        <h2>Unauthorized changes</h2>
+        <div id="intent-unauthorized"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-timeline" data-panel="timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+    <div class="toolbar" role="group" aria-label="Timeline filters">
+      <label>Attribution
+        <select id="timeline-level">
+          <option value="ALL">All levels</option>
+          <option value="OPERATION">OPERATION</option>
+          <option value="INTERVAL">INTERVAL</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+      </label>
+      <label>Search
+        <input id="timeline-search" type="search" placeholder="designator, field, operation…">
+      </label>
+    </div>
+    <section class="card">
+      <h2>Revisions</h2>
+      <div id="timeline-revisions"></div>
+    </section>
+    <div id="timeline-edges"></div>
+  </section>
+
+  <section class="panel" id="panel-changes" data-panel="changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
+    <div class="toolbar" role="group" aria-label="Change filters">
+      <label>Authorization
+        <select id="change-authorization">
+          <option value="ALL">All</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="UNAUTHORIZED">UNAUTHORIZED</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+      </label>
+      <label>Field
+        <select id="change-field">
+          <option value="ALL">All fields</option>
+        </select>
+      </label>
+      <label>Search
+        <input id="change-search" type="search" placeholder="designator, value, identity…">
+      </label>
+      <span id="change-count" class="muted"></span>
+    </div>
+    <section class="card">
+      <div id="change-list"></div>
+    </section>
+  </section>
+
+  <section class="panel" id="panel-receipt" data-panel="receipt" role="tabpanel" aria-labelledby="tab-receipt" hidden>
+    <div class="grid two">
+      <section class="card wide">
+        <h2>Receipt verification</h2>
+        <div id="receipt-verification"></div>
+      </section>
+      <section class="card">
+        <h2>Hashes</h2>
+        <div id="receipt-hashes"></div>
+      </section>
+      <section class="card">
+        <h2>Anchors</h2>
+        <div id="receipt-anchors"></div>
+      </section>
+      <section class="card wide">
+        <h2>Independent recheck</h2>
+        <div id="receipt-recheck"></div>
+      </section>
+      <section class="card wide">
+        <h2>Evidence sources</h2>
+        <div id="receipt-sources"></div>
+      </section>
+      <section class="card">
+        <h2>Limitations</h2>
+        <div id="receipt-limitations"></div>
+      </section>
+      <section class="card">
+        <h2>Raw data</h2>
+        <details>
+          <summary>Embedded review JSON</summary>
+          <pre id="receipt-raw" class="raw"></pre>
+        </details>
+        <details>
+          <summary>Stored receipt JSON</summary>
+          <pre id="receipt-stored-raw" class="raw"></pre>
+        </details>
+        <details>
+          <summary>Recomputed receipt JSON</summary>
+          <pre id="receipt-recomputed-raw" class="raw"></pre>
+        </details>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Static, offline review generated by EDA Sentinel. Authorization verdicts come from the Core Engine; this page only renders them.</p>
+  <p class="muted" id="footer-schema"></p>
+</footer>
+
+<noscript>
+  <p class="noscript">This report needs JavaScript to render its embedded data. It makes no network requests.</p>
+</noscript>
+
+<script type="application/json" id="review-data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

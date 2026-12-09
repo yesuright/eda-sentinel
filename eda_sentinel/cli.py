@@ -799,6 +799,98 @@ def do_registry_build(args):
     return 0, {"ok": True, "operations": len(ids), "registry": str(args.out)}
 
 
+def _review_output_path(raw, task_dir, run_dir):
+    path = Path(raw)
+    resolved = path.resolve()
+    for root in (task_dir.resolve(), run_dir.resolve()):
+        if resolved == root or resolved.is_relative_to(root):
+            raise WorkspaceError(
+                "report output must not be written inside the task or run evidence directory")
+    if resolved.exists():
+        raise WorkspaceError(f"report output already exists: {resolved}")
+    if not resolved.name:
+        raise WorkspaceError("report output must name a file")
+    return resolved
+
+
+def _write_new_outputs(outputs):
+    """Publish one or more new files without replacing existing evidence."""
+    prepared, created = [], []
+    try:
+        for path, data in outputs.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+                temporary = Path(stream.name)
+            prepared.append((temporary, path))
+        for temporary, path in prepared:
+            try:
+                os.link(temporary, path)
+            except FileExistsError as exc:
+                raise WorkspaceError(f"report output already exists: {path}") from exc
+            created.append(path)
+    except BaseException:
+        for path in created:
+            path.unlink(missing_ok=True)
+        raise
+    finally:
+        for temporary, _ in prepared:
+            temporary.unlink(missing_ok=True)
+
+
+def _review_label(path):
+    try:
+        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except (ValueError, OSError):
+        return path.resolve().as_posix()
+
+
+def do_report_build(args):
+    """Build a read-only, self-contained offline review report."""
+    if args.out is None and args.json_out is None:
+        raise WorkspaceError("report build requires --out and/or --json-out")
+    from .review import build_review, render_html
+
+    task_dir = Path(args.task).resolve()
+    document = build_review(
+        task_dir, args.run, owner_pins=args.owner_pins,
+        scope_sha256=args.scope_sha256, requirements_sha256=args.requirements_sha256,
+        trace_head=args.trace_head, operation_registry=args.operation_registry,
+        receipt=args.receipt)
+    run_dir = Path(document["source"]["run_path"]).resolve()
+    outputs = {}
+    if args.out is not None:
+        html_path = _review_output_path(args.out, task_dir, run_dir)
+        outputs[html_path] = render_html(document).encode("utf-8")
+    if args.json_out is not None:
+        json_path = _review_output_path(args.json_out, task_dir, run_dir)
+        if json_path in outputs:
+            raise WorkspaceError("--out and --json-out must name different files")
+        outputs[json_path] = canonical(document)
+    _write_new_outputs(outputs)
+    overview = document["overview"]
+    return 0, {
+        "ok": True,
+        "schema": document["schema"],
+        "task_id": document["task"]["task_id"],
+        "run_id": document["run"]["run_id"],
+        "overall": overview["overall"]["status"],
+        "verdict_exit_code": overview["overall"]["exit_code"],
+        "current": overview["current"]["status"],
+        "history": overview["history"]["status"],
+        "fulfillment": overview["task_fulfillment"]["status"],
+        "unauthorized_changes": len(overview["unauthorized_changes"]),
+        "evidence_gaps": len(overview["evidence_gaps"]),
+        "working_project": overview["working_project"]["status"],
+        "receipt_verification": document["receipt"]["verification"],
+        "html": None if args.out is None else _review_label(Path(args.out)),
+        "json": None if args.json_out is None else _review_label(Path(args.json_out)),
+        "note": "read-only generation; exit code 0 means the requested files were written",
+    }
+
+
 def do_editor_step(args):
     run_dir = Path(args.run)
     task_dir = run_dir.parents[1]
@@ -1016,6 +1108,22 @@ def build_parser():
     demo_verify = demo_sub.add_parser("verify")
     demo_verify.add_argument("--demo", required=True)
     demo_verify.set_defaults(handler=do_demo_verify)
+
+    report = sub.add_parser("report", help="build a static offline review report")
+    report_sub = report.add_subparsers(dest="report_command", required=True)
+    report_build = report_sub.add_parser(
+        "build", help="write a self-contained review document and/or HTML file")
+    report_build.add_argument("--task", required=True)
+    report_build.add_argument("--run")
+    report_build.add_argument("--owner-pins")
+    report_build.add_argument("--scope-sha256")
+    report_build.add_argument("--requirements-sha256")
+    report_build.add_argument("--trace-head")
+    report_build.add_argument("--operation-registry")
+    report_build.add_argument("--receipt")
+    report_build.add_argument("--out", help="HTML output path; must not exist")
+    report_build.add_argument("--json-out", help="review JSON output path; must not exist")
+    report_build.set_defaults(handler=do_report_build)
     return parser
 
 
