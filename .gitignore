@@ -11,3 +11,5 @@ tests/.cli/
 tests/.f05/
 *.zip
 VERIFY_RESULT.json
+.mcp-trace/
+owner-pins/
