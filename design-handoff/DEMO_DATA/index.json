@@ -1,0 +1,209 @@
+{
+  "demos": [
+    {
+      "current": "PASS",
+      "description": null,
+      "evidence_gaps": [],
+      "fulfillment": "FULFILLED",
+      "history": "PASS",
+      "id": "A",
+      "overall": "PASS",
+      "preview": "PREVIEW/A.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/A.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "demos/A-approved-modification/task",
+      "title": "Approved change with complete evidence",
+      "trace_trust": "VERIFIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "BLOCK",
+      "description": null,
+      "evidence_gaps": [
+        "OPERATION_CLAIMS_INCOMPLETE",
+        "TRACE_CLAIMS_INCOMPLETE"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "BLOCK",
+      "id": "B",
+      "overall": "BLOCK",
+      "preview": "PREVIEW/B.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/B.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "demos/B-unauthorized-side-effect/task",
+      "title": "Unauthorized placement change",
+      "trace_trust": "VERIFIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "PASS",
+      "description": null,
+      "evidence_gaps": [
+        "OPERATION_EVIDENCE_MISSING",
+        "TRACE_EDGE_COVERAGE",
+        "TRACE_MISSING",
+        "TRACE_UNPINNED"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "UNKNOWN",
+      "id": "C",
+      "overall": "UNKNOWN",
+      "preview": "PREVIEW/C.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/C.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "demos/C-incomplete-evidence/task",
+      "title": "Missing operation evidence",
+      "trace_trust": "NOT_SUPPLIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "BLOCK",
+      "description": null,
+      "evidence_gaps": [
+        "OPERATION_EVIDENCE_MISSING",
+        "TRACE_EDGE_COVERAGE",
+        "TRACE_MISSING",
+        "TRACE_UNPINNED"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "BLOCK",
+      "id": "C2",
+      "overall": "BLOCK",
+      "preview": "PREVIEW/C2.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/C2.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "demos/C2-unauthorized-despite-gap/task",
+      "title": "Unauthorized footprint change with missing trace",
+      "trace_trust": "NOT_SUPPLIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "UNKNOWN",
+      "description": "The local approval files exist, but no external owner pins are supplied. Scope trust and receipt verification fail closed.",
+      "evidence_gaps": [
+        "SCOPE_UNTRUSTED",
+        "CORE_UNKNOWN",
+        "OPERATION_EVIDENCE_UNVERIFIED",
+        "REQUIREMENTS_UNTRUSTED",
+        "TRACE_EDGE_COVERAGE",
+        "TRACE_UNPINNED",
+        "RECEIPT_NOT_CHECKED"
+      ],
+      "fulfillment": "UNKNOWN",
+      "history": "UNKNOWN",
+      "id": "D-no-trusted-pins",
+      "overall": "UNKNOWN",
+      "preview": "PREVIEW/D-no-trusted-pins.html",
+      "receipt_verification": "NOT_CHECKED",
+      "review": "DEMO_DATA/D-no-trusted-pins.review.json",
+      "scope_trust": "UNTRUSTED",
+      "source": "scenarios/D-no-trusted-pins/task",
+      "title": "No trusted owner pins",
+      "trace_trust": "NOT_SUPPLIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "PASS",
+      "description": "The stored receipt is altered in a copied fixture. Recomputation from the same revisions and pins no longer matches it.",
+      "evidence_gaps": [
+        "RECEIPT_MISMATCH"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "PASS",
+      "id": "E-receipt-mismatch",
+      "overall": "PASS",
+      "preview": "PREVIEW/E-receipt-mismatch.html",
+      "receipt_verification": "MISMATCH",
+      "review": "DEMO_DATA/E-receipt-mismatch.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "scenarios/E-receipt-mismatch/task",
+      "title": "Stored receipt mismatch",
+      "trace_trust": "VERIFIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "PASS",
+      "description": "The native working project is changed after the final recorded revision. The historical receipt remains unchanged; the working verdict blocks.",
+      "evidence_gaps": [
+        "WORKING_PROJECT_DRIFT"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "PASS",
+      "id": "F-working-project-drift",
+      "overall": "PASS",
+      "preview": "PREVIEW/F-working-project-drift.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/F-working-project-drift.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "scenarios/F-working-project-drift/task",
+      "title": "Working project drift",
+      "trace_trust": "VERIFIED",
+      "working_project": "SEMANTIC_DRIFT"
+    },
+    {
+      "current": "PASS",
+      "description": "The operation record remains, but its observation file is missing. Trace verification and receipt recomputation fail closed.",
+      "evidence_gaps": [
+        "RECEIPT_MISMATCH",
+        "OBSERVATION_MISSING",
+        "OBSERVATION_UNUSABLE",
+        "OPERATION_EVIDENCE_UNVERIFIED",
+        "TRACE_EDGE_COVERAGE",
+        "TRACE_UNVERIFIED"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "UNKNOWN",
+      "id": "G-partial-observation",
+      "overall": "UNKNOWN",
+      "preview": "PREVIEW/G-partial-observation.html",
+      "receipt_verification": "MISMATCH",
+      "review": "DEMO_DATA/G-partial-observation.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "scenarios/G-partial-observation/task",
+      "title": "Incomplete operation evidence",
+      "trace_trust": "UNVERIFIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "PASS",
+      "description": "The objective, designator and value contain HTML, quotes and a line separator. All values are rendered as text, never as markup.",
+      "evidence_gaps": [],
+      "fulfillment": "FULFILLED",
+      "history": "PASS",
+      "id": "H-special-characters",
+      "overall": "PASS",
+      "preview": "PREVIEW/H-special-characters.html",
+      "receipt_verification": "MATCH",
+      "review": "DEMO_DATA/H-special-characters.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "scenarios/H-special-characters/task",
+      "title": "Special characters in project fields",
+      "trace_trust": "VERIFIED",
+      "working_project": "MATCH"
+    },
+    {
+      "current": "PASS",
+      "description": "The historical evidence still recomputes, but no stored receipt exists. The report marks the receipt as missing instead of inventing one.",
+      "evidence_gaps": [
+        "RECEIPT_MISSING"
+      ],
+      "fulfillment": "FULFILLED",
+      "history": "PASS",
+      "id": "I-receipt-missing",
+      "overall": "PASS",
+      "preview": "PREVIEW/I-receipt-missing.html",
+      "receipt_verification": "MISSING",
+      "review": "DEMO_DATA/I-receipt-missing.review.json",
+      "scope_trust": "TRUSTED",
+      "source": "scenarios/I-receipt-missing/task",
+      "title": "Stored receipt missing",
+      "trace_trust": "VERIFIED",
+      "working_project": "MATCH"
+    }
+  ],
+  "schema": "eda-sentinel.review-demos/1"
+}

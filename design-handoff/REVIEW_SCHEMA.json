@@ -1,0 +1,1888 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yesuright/eda-sentinel/eda_sentinel/review/review.schema.json",
+  "title": "EDA Sentinel Review Data Contract",
+  "description": "Version 1 presentation contract for an offline EDA Sentinel review. Authorization verdicts are produced by the Core Engine and are never inferred by a renderer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "generated_at",
+    "generator",
+    "source",
+    "task",
+    "run",
+    "intent",
+    "overview",
+    "intent_scope",
+    "timeline",
+    "changes",
+    "receipt",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "eda-sentinel.review/1"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "generator": {
+      "$ref": "#/$defs/generator"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "task": {
+      "$ref": "#/$defs/task"
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "intent": {
+      "$ref": "#/$defs/intent"
+    },
+    "overview": {
+      "$ref": "#/$defs/overview"
+    },
+    "intent_scope": {
+      "$ref": "#/$defs/intentScope"
+    },
+    "timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "receipt": {
+      "$ref": "#/$defs/receiptSection"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidenceSection"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullableString": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scalarValue": {
+      "type": [
+        "string",
+        "boolean",
+        "null"
+      ]
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_path",
+        "run_path",
+        "receipt_path",
+        "receipt_origin",
+        "pins_path",
+        "registry_path",
+        "pin_origin"
+      ],
+      "properties": {
+        "task_path": {
+          "type": "string"
+        },
+        "run_path": {
+          "type": "string"
+        },
+        "receipt_path": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "receipt_origin": {
+          "enum": [
+            "AUTO",
+            "EXPLICIT",
+            "NONE"
+          ]
+        },
+        "pins_path": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "registry_path": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "pin_origin": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "project_id",
+        "objective",
+        "executor",
+        "created_at",
+        "baseline_hash",
+        "baseline_snapshot_hash",
+        "baseline_semantic_hash",
+        "baseline_matches",
+        "baseline_comparable",
+        "baseline_files",
+        "baseline_unknown"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "executor": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "baseline_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "baseline_snapshot_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "baseline_semantic_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "baseline_matches": {
+          "type": "boolean"
+        },
+        "baseline_comparable": {
+          "type": "boolean"
+        },
+        "baseline_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "baseline_unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "task_id",
+        "project_id",
+        "executor",
+        "created_at",
+        "revision_count",
+        "operation_count",
+        "trace_head_hint"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "executor": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "revision_count": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "operation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trace_head_hint": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "project_id",
+        "objective",
+        "acceptance_fields",
+        "intent_hash"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "objective": {
+          "type": "string"
+        },
+        "acceptance_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "intent_hash": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "before": {
+          "$ref": "#/$defs/scalarValue"
+        },
+        "after": {
+          "$ref": "#/$defs/scalarValue"
+        }
+      }
+    },
+    "nullableDelta": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "before": {
+          "$ref": "#/$defs/scalarValue"
+        },
+        "after": {
+          "$ref": "#/$defs/scalarValue"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "violations",
+        "unknown"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "BLOCK",
+            "UNKNOWN"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/delta"
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "overall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "exit_code",
+        "reasons",
+        "current_status",
+        "history_status",
+        "evidence_complete",
+        "scope_verified",
+        "trace_verified"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PASS",
+            "BLOCK",
+            "UNKNOWN"
+          ]
+        },
+        "exit_code": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            3
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "current_status": {
+          "enum": [
+            "PASS",
+            "BLOCK",
+            "UNKNOWN"
+          ]
+        },
+        "history_status": {
+          "enum": [
+            "PASS",
+            "BLOCK",
+            "UNKNOWN"
+          ]
+        },
+        "evidence_complete": {
+          "type": "boolean"
+        },
+        "scope_verified": {
+          "type": "boolean"
+        },
+        "trace_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fulfillmentOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change",
+        "status",
+        "observed"
+      ],
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/delta"
+        },
+        "status": {
+          "enum": [
+            "SATISFIED",
+            "UNSATISFIED",
+            "UNKNOWN"
+          ]
+        },
+        "observed": {
+          "$ref": "#/$defs/scalarValue"
+        }
+      }
+    },
+    "fulfillment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "required",
+        "unknown"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_DECLARED",
+            "FULFILLED",
+            "UNFULFILLED",
+            "UNKNOWN"
+          ]
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fulfillmentOutcome"
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "observationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "present",
+        "matches"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "matches": {
+          "type": "boolean"
+        }
+      }
+    },
+    "localization": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "before_revision",
+        "after_revision",
+        "attributed_ops",
+        "edge_index"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "OPERATION",
+            "INTERVAL",
+            "UNKNOWN"
+          ]
+        },
+        "before_revision": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "after_revision": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "attributed_ops": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "edge_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "changeEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_hashes",
+        "operation_ids",
+        "observation_refs"
+      ],
+      "properties": {
+        "snapshot_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "operation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observation_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observationRef"
+          }
+        }
+      }
+    },
+    "changeFulfillment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_DECLARED",
+            "SATISFIED",
+            "UNSATISFIED",
+            "UNKNOWN"
+          ]
+        },
+        "observed": {
+          "$ref": "#/$defs/scalarValue"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "key",
+        "document",
+        "object",
+        "field",
+        "designator",
+        "pad",
+        "before",
+        "after",
+        "authorization",
+        "authorization_basis",
+        "policy_sources",
+        "localization",
+        "edge_index",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "key": {
+          "type": "string"
+        },
+        "document": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "object": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "field": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "designator": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "pad": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "before": {
+          "$ref": "#/$defs/scalarValue"
+        },
+        "after": {
+          "$ref": "#/$defs/scalarValue"
+        },
+        "authorization": {
+          "enum": [
+            "APPROVED",
+            "UNAUTHORIZED",
+            "UNKNOWN"
+          ]
+        },
+        "authorization_basis": {
+          "enum": [
+            "APPROVED_SCOPE",
+            "POLICY_VIOLATION",
+            "SCOPE_NOT_TRUSTED",
+            "NO_MATCHING_POLICY_RECORD"
+          ]
+        },
+        "policy_sources": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "scope",
+              "current",
+              "history"
+            ]
+          }
+        },
+        "localization": {
+          "$ref": "#/$defs/localization"
+        },
+        "edge_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/changeEvidence"
+        },
+        "fulfillment": {
+          "$ref": "#/$defs/changeFulfillment"
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "detail",
+        "source"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "BLOCKING",
+            "DEGRADED",
+            "INFO"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "scopeRequirementsTrust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "declared",
+        "requirements_hash",
+        "pinned_requirements_hash",
+        "pin_matches",
+        "approver",
+        "problem"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED",
+            "NOT_DECLARED"
+          ]
+        },
+        "declared": {
+          "type": "boolean"
+        },
+        "requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pin_matches": {
+          "type": "boolean"
+        },
+        "approver": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "problem": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "scopeTrust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "scope_supplied",
+        "scope_hash",
+        "pinned_scope_hash",
+        "pin_matches",
+        "approver",
+        "approver_separated",
+        "intent_bound",
+        "baseline_bound",
+        "requirements",
+        "problem"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED",
+            "NOT_SUPPLIED"
+          ]
+        },
+        "scope_supplied": {
+          "type": "boolean"
+        },
+        "scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pin_matches": {
+          "type": "boolean"
+        },
+        "approver": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "approver_separated": {
+          "type": "boolean"
+        },
+        "intent_bound": {
+          "type": "boolean"
+        },
+        "baseline_bound": {
+          "type": "boolean"
+        },
+        "requirements": {
+          "$ref": "#/$defs/scopeRequirementsTrust"
+        },
+        "problem": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "traceTrust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "head_supplied",
+        "expected_head",
+        "recorded_head_hint",
+        "recorded_head_record",
+        "registry_supplied",
+        "registry_entries",
+        "registry_error",
+        "operations",
+        "usable_operations",
+        "verified_edges",
+        "required_edges",
+        "observation_problems",
+        "problem"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "NOT_SUPPLIED"
+          ]
+        },
+        "head_supplied": {
+          "type": "boolean"
+        },
+        "expected_head": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "recorded_head_hint": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "recorded_head_record": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "registry_supplied": {
+          "type": "boolean"
+        },
+        "registry_entries": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "registry_error": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usable_operations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_edges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_edges": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observation_problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "problem": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "workingProject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reference_revision_id",
+        "reference_snapshot",
+        "working_snapshot",
+        "working_semantic_hash",
+        "semantic_drift",
+        "verdict",
+        "overall",
+        "unknown",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "MATCH",
+            "SAVE_NOISE",
+            "SEMANTIC_DRIFT",
+            "UNVERIFIABLE",
+            "NOT_AVAILABLE"
+          ]
+        },
+        "reference_revision_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "reference_snapshot": {
+          "$ref": "#/$defs/sha256"
+        },
+        "working_snapshot": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "working_semantic_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "semantic_drift": {
+          "type": "boolean"
+        },
+        "verdict": {
+          "$ref": "#/$defs/policy"
+        },
+        "overall": {
+          "$ref": "#/$defs/overall"
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overall",
+        "current",
+        "history",
+        "task_fulfillment",
+        "scope_trust",
+        "trace_trust",
+        "unauthorized_changes",
+        "evidence_gaps",
+        "working_project"
+      ],
+      "properties": {
+        "overall": {
+          "$ref": "#/$defs/overall"
+        },
+        "current": {
+          "$ref": "#/$defs/policy"
+        },
+        "history": {
+          "$ref": "#/$defs/policy"
+        },
+        "task_fulfillment": {
+          "$ref": "#/$defs/fulfillment"
+        },
+        "scope_trust": {
+          "$ref": "#/$defs/scopeTrust"
+        },
+        "trace_trust": {
+          "$ref": "#/$defs/traceTrust"
+        },
+        "unauthorized_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "evidence_gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          }
+        },
+        "working_project": {
+          "$ref": "#/$defs/workingProject"
+        }
+      }
+    },
+    "approvedScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "trusted",
+        "state",
+        "scope_hash",
+        "pinned_scope_hash",
+        "pin_matches",
+        "approver",
+        "problem",
+        "changes"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "trusted": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED",
+            "NOT_SUPPLIED"
+          ]
+        },
+        "scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pin_matches": {
+          "type": "boolean"
+        },
+        "approver": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "problem": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "requiredChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared",
+        "state",
+        "requirements_hash",
+        "pinned_requirements_hash",
+        "pin_matches",
+        "approver",
+        "problem",
+        "changes"
+      ],
+      "properties": {
+        "declared": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "TRUSTED",
+            "UNTRUSTED",
+            "NOT_DECLARED"
+          ]
+        },
+        "requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pin_matches": {
+          "type": "boolean"
+        },
+        "approver": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "problem": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "unfulfilledRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change",
+        "status",
+        "observed"
+      ],
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/delta"
+        },
+        "status": {
+          "enum": [
+            "UNSATISFIED",
+            "UNKNOWN"
+          ]
+        },
+        "observed": {
+          "$ref": "#/$defs/scalarValue"
+        }
+      }
+    },
+    "intentScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "design_intent",
+        "approved_scope",
+        "required_changes",
+        "final_semantic_delta",
+        "unfulfilled_requirements",
+        "unauthorized_changes",
+        "summary"
+      ],
+      "properties": {
+        "design_intent": {
+          "$ref": "#/$defs/intent"
+        },
+        "approved_scope": {
+          "$ref": "#/$defs/approvedScope"
+        },
+        "required_changes": {
+          "$ref": "#/$defs/requiredChanges"
+        },
+        "final_semantic_delta": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "unfulfilled_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unfulfilledRequirement"
+          }
+        },
+        "unauthorized_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approved_changes",
+            "required_changes",
+            "final_changes",
+            "unauthorized_changes",
+            "satisfied_requirements"
+          ],
+          "properties": {
+            "approved_changes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "required_changes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "final_changes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unauthorized_changes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "satisfied_requirements": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "revisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "label",
+        "revision_id",
+        "snapshot_hash",
+        "semantic_hash"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "revision_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "snapshot_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "semantic_hash": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "label",
+        "revision_id",
+        "snapshot_hash",
+        "semantic_hash",
+        "comparable",
+        "unknown",
+        "files"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string"
+        },
+        "revision_id": {
+          "$ref": "#/$defs/sha256"
+        },
+        "snapshot_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "semantic_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "comparable": {
+          "type": "boolean"
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "sequence",
+        "action",
+        "executor",
+        "previous",
+        "entry_hash",
+        "before_revision",
+        "after_revision",
+        "before_snapshot",
+        "after_snapshot",
+        "observed_result_hash",
+        "claims",
+        "observation",
+        "usable",
+        "verified",
+        "verification_note",
+        "source"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "action": {
+          "type": "string"
+        },
+        "executor": {
+          "type": "string"
+        },
+        "previous": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "entry_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "before_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "before_snapshot": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_snapshot": {
+          "$ref": "#/$defs/sha256"
+        },
+        "observed_result_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/delta"
+          }
+        },
+        "observation": {
+          "$ref": "#/$defs/observationRef"
+        },
+        "usable": {
+          "type": "boolean"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "verification_note": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "from",
+        "to",
+        "changes",
+        "operations",
+        "gaps"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "from": {
+          "$ref": "#/$defs/revisionRef"
+        },
+        "to": {
+          "$ref": "#/$defs/revisionRef"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revisions",
+        "edges"
+      ],
+      "properties": {
+        "revisions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/revision"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change",
+        "level",
+        "before_revision",
+        "after_revision",
+        "attributed_ops"
+      ],
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/nullableDelta"
+        },
+        "level": {
+          "enum": [
+            "OPERATION",
+            "INTERVAL",
+            "UNKNOWN"
+          ]
+        },
+        "before_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_revision": {
+          "$ref": "#/$defs/sha256"
+        },
+        "attributed_ops": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "receiptDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "task_id",
+        "intent_hash",
+        "run_id",
+        "run_hash",
+        "scope_hash",
+        "requirements_hash",
+        "revision_ids",
+        "snapshot_hashes",
+        "semantic_hashes",
+        "trace_head",
+        "trace_anchor",
+        "trace_verified",
+        "current",
+        "history",
+        "attribution",
+        "localization",
+        "fulfillment",
+        "overall"
+      ],
+      "properties": {
+        "schema": {
+          "const": "eda-sentinel.receipt/2"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "intent_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "run_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "revision_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "snapshot_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "semantic_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "trace_head": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "trace_anchor": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "trace_verified": {
+          "type": "boolean"
+        },
+        "current": {
+          "$ref": "#/$defs/policy"
+        },
+        "history": {
+          "$ref": "#/$defs/policy"
+        },
+        "attribution": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribution"
+          }
+        },
+        "localization": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/attribution"
+          }
+        },
+        "fulfillment": {
+          "$ref": "#/$defs/fulfillment"
+        },
+        "overall": {
+          "$ref": "#/$defs/overall"
+        }
+      }
+    },
+    "storedReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "path",
+        "sha256",
+        "size",
+        "document",
+        "parse_error"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "path": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sha256": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "document": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "parse_error": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "recomputedReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "size",
+        "document"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "document": {
+          "$ref": "#/$defs/receiptDocument"
+        }
+      }
+    },
+    "receiptAnchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_hash",
+        "pinned_scope_hash",
+        "requirements_hash",
+        "pinned_requirements_hash",
+        "trace_head",
+        "pinned_trace_head",
+        "trace_anchor",
+        "trace_verified"
+      ],
+      "properties": {
+        "scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_scope_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_requirements_hash": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "trace_head": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "pinned_trace_head": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "trace_anchor": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "trace_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recheck": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "argv",
+        "display"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "display": {
+          "type": "string"
+        }
+      }
+    },
+    "receiptSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stored",
+        "recomputed",
+        "verification",
+        "verification_detail",
+        "verification_note",
+        "anchors",
+        "independent_recheck",
+        "note"
+      ],
+      "properties": {
+        "stored": {
+          "$ref": "#/$defs/storedReceipt"
+        },
+        "recomputed": {
+          "$ref": "#/$defs/recomputedReceipt"
+        },
+        "verification": {
+          "enum": [
+            "MATCH",
+            "MISMATCH",
+            "MISSING",
+            "INVALID",
+            "NOT_CHECKED"
+          ]
+        },
+        "verification_detail": {
+          "type": "string"
+        },
+        "verification_note": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "anchors": {
+          "$ref": "#/$defs/receiptAnchors"
+        },
+        "independent_recheck": {
+          "$ref": "#/$defs/recheck"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "sourceFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "sha256",
+        "present",
+        "trust",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "trust": {
+          "enum": [
+            "OWNER_PIN",
+            "LOCAL_WORKSPACE",
+            "UNTRUSTED_HINT",
+            "CALLER_SUPPLIED"
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "pinsSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supplied",
+        "path",
+        "sha256",
+        "schema",
+        "origin",
+        "invalid",
+        "registry_path"
+      ],
+      "properties": {
+        "supplied": {
+          "type": "boolean"
+        },
+        "path": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sha256": {
+          "$ref": "#/$defs/nullableSha256"
+        },
+        "schema": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "origin": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "invalid": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "registry_path": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter",
+        "fields",
+        "boundary"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "boundary": {
+          "type": "string"
+        }
+      }
+    },
+    "reportInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_explicit",
+        "receipt_origin",
+        "pins_source",
+        "working_project_included"
+      ],
+      "properties": {
+        "run_explicit": {
+          "type": "boolean"
+        },
+        "receipt_origin": {
+          "enum": [
+            "AUTO",
+            "EXPLICIT",
+            "NONE"
+          ]
+        },
+        "pins_source": {
+          "enum": [
+            "FILE",
+            "ARGS",
+            "NONE"
+          ]
+        },
+        "working_project_included": {
+          "type": "boolean"
+        }
+      }
+    },
+    "evidenceSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "pins",
+        "coverage",
+        "report_inputs",
+        "read_only"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceFile"
+          }
+        },
+        "pins": {
+          "$ref": "#/$defs/pinsSection"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "report_inputs": {
+          "$ref": "#/$defs/reportInputs"
+        },
+        "read_only": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

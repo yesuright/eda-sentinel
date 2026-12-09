@@ -1,0 +1,929 @@
+{
+  "changes": [
+    {
+      "after": "\"><script>alert(\"x\")</script> &   quote's",
+      "authorization": "APPROVED",
+      "authorization_basis": "APPROVED_SCOPE",
+      "before": "10k",
+      "designator": "<R11>",
+      "document": "sch/FIXTURE-SCH_PAGE",
+      "edge_index": 1,
+      "evidence": {
+        "observation_refs": [
+          {
+            "matches": true,
+            "path": "observations/00.json",
+            "present": true,
+            "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+          }
+        ],
+        "operation_ids": [
+          "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+        ],
+        "snapshot_hashes": [
+          "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+          "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+        ]
+      },
+      "field": "value",
+      "id": "480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec",
+      "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]",
+      "localization": {
+        "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+        "attributed_ops": [
+          "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+        ],
+        "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+        "edge_index": 1,
+        "level": "OPERATION"
+      },
+      "object": "<R11>",
+      "pad": null,
+      "policy_sources": [
+        "scope"
+      ]
+    }
+  ],
+  "evidence": {
+    "coverage": {
+      "adapter": "easyeda-pro/eprj3-v1",
+      "boundary": "single SCH_PAGE and PCB; declared native fields and document inventory",
+      "fields": [
+        "value",
+        "supplier_part",
+        "device",
+        "footprint_ref",
+        "x_mil",
+        "y_mil",
+        "angle",
+        "layer",
+        "locked",
+        "pad_net",
+        "inventory"
+      ]
+    },
+    "pins": {
+      "invalid": [],
+      "origin": "fixture-simulated-owner",
+      "path": "scenarios/H-special-characters/owner-pins/pins.json",
+      "registry_path": "scenarios/H-special-characters/owner-pins/registry.json",
+      "schema": "eda-sentinel.owner-pins/1",
+      "sha256": "d3264dfe42650bdccd7fe97d4620343fbf3a51a861a9d6521df36210f77b251a",
+      "supplied": true
+    },
+    "read_only": true,
+    "report_inputs": {
+      "pins_source": "FILE",
+      "receipt_origin": "AUTO",
+      "run_explicit": false,
+      "working_project_included": true
+    },
+    "sources": [
+      {
+        "id": "task.json",
+        "kind": "task_manifest",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/task.json",
+        "present": true,
+        "sha256": "d2d317c586702bb5343378e46eb4d8546b90592b480bcd630fa44e46f0d1fd62",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "intent.json",
+        "kind": "design_intent",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/intent.json",
+        "present": true,
+        "sha256": "20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "baseline.snapshot.json",
+        "kind": "baseline_snapshot",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/baseline.snapshot.json",
+        "present": true,
+        "sha256": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "approval/scope.json",
+        "kind": "approved_scope",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/approval/scope.json",
+        "present": true,
+        "sha256": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "approval/scope.sha256",
+        "kind": "scope_digest_hint",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/approval/scope.sha256",
+        "present": true,
+        "sha256": "cb89165cdaac88982821b9778292d37649096c8b934a85109a5250c7c2606826",
+        "trust": "UNTRUSTED_HINT"
+      },
+      {
+        "id": "approval/requirements.json",
+        "kind": "task_requirements",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/approval/requirements.json",
+        "present": true,
+        "sha256": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "approval/requirements.sha256",
+        "kind": "requirements_digest_hint",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/approval/requirements.sha256",
+        "present": true,
+        "sha256": "6d5d4bd82b565301b564f75f2a0d9601f08734251ceda6ebf014c9d412539fc7",
+        "trust": "UNTRUSTED_HINT"
+      },
+      {
+        "id": "approval/pins.json",
+        "kind": "workspace_pin_hint",
+        "note": "workspace-local pins are not an external trust anchor",
+        "path": "scenarios/H-special-characters/task/approval/pins.json",
+        "present": true,
+        "sha256": "e8bd46248fc41ef231190f4b9cc1615058625be8a72615bdf67c778690c5025d",
+        "trust": "UNTRUSTED_HINT"
+      },
+      {
+        "id": "run.json",
+        "kind": "run_manifest",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/runs/run-01/run.json",
+        "present": true,
+        "sha256": "5071f3ddcd4163d13a18c622d565cd481351e9c2ceed0b88ff5fdc9e05fdc73e",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "revisions.json",
+        "kind": "revision_index",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/runs/run-01/revisions.json",
+        "present": true,
+        "sha256": "2a815a5c5b8f5463b8a81cbbcaea2d6412f3a5d2c4a59d232f6bc9cedf90dade",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "trace.jsonl",
+        "kind": "operation_trace",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/runs/run-01/trace.jsonl",
+        "present": true,
+        "sha256": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "trace.head",
+        "kind": "trace_head_hint",
+        "note": "recorder hint; the external pin is the trusted head",
+        "path": "scenarios/H-special-characters/task/runs/run-01/trace.head",
+        "present": true,
+        "sha256": "c40d3f8c321e293def77020f863c71bb0427678b2c8b98dd901f13a774dd9fec",
+        "trust": "UNTRUSTED_HINT"
+      },
+      {
+        "id": "observations/00.json",
+        "kind": "operation_observation",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/runs/run-01/observations/00.json",
+        "present": true,
+        "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "receipts/run-01.receipt.json",
+        "kind": "stored_receipt",
+        "note": null,
+        "path": "scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json",
+        "present": true,
+        "sha256": "8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9",
+        "trust": "LOCAL_WORKSPACE"
+      },
+      {
+        "id": "owner-pins",
+        "kind": "owner_pins",
+        "note": "pin origin: fixture-simulated-owner",
+        "path": "scenarios/H-special-characters/owner-pins/pins.json",
+        "present": true,
+        "sha256": "d3264dfe42650bdccd7fe97d4620343fbf3a51a861a9d6521df36210f77b251a",
+        "trust": "OWNER_PIN"
+      },
+      {
+        "id": "operation-registry",
+        "kind": "operation_registry",
+        "note": null,
+        "path": "scenarios/H-special-characters/owner-pins/registry.json",
+        "present": true,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "trust": "OWNER_PIN"
+      }
+    ]
+  },
+  "generated_at": "2026-12-09T05:55:47Z",
+  "generator": {
+    "name": "eda-sentinel",
+    "version": "2.2.0"
+  },
+  "intent": {
+    "acceptance_fields": [
+      "value",
+      "supplier_part",
+      "device",
+      "footprint_ref",
+      "x_mil",
+      "y_mil",
+      "angle",
+      "layer",
+      "locked",
+      "pad_net",
+      "inventory"
+    ],
+    "intent_hash": "20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf",
+    "objective": "<img src=x onerror=\"alert(1)\"> 特殊字符 <b>review</b> & \"quoted\"",
+    "project_id": "FIXTURE",
+    "task_id": "DEMO-H"
+  },
+  "intent_scope": {
+    "approved_scope": {
+      "approver": "fixture-owner",
+      "available": true,
+      "changes": [
+        {
+          "after": "\"><script>alert(\"x\")</script> &   quote's",
+          "authorization": "APPROVED",
+          "authorization_basis": "APPROVED_SCOPE",
+          "before": "10k",
+          "designator": "<R11>",
+          "document": "sch/FIXTURE-SCH_PAGE",
+          "edge_index": 1,
+          "evidence": {
+            "observation_refs": [
+              {
+                "matches": true,
+                "path": "observations/00.json",
+                "present": true,
+                "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+              }
+            ],
+            "operation_ids": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "snapshot_hashes": [
+              "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+              "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+            ]
+          },
+          "field": "value",
+          "id": "480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec",
+          "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]",
+          "localization": {
+            "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+            "attributed_ops": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+            "edge_index": 1,
+            "level": "OPERATION"
+          },
+          "object": "<R11>",
+          "pad": null,
+          "policy_sources": [
+            "scope"
+          ]
+        }
+      ],
+      "pin_matches": true,
+      "pinned_scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "problem": null,
+      "scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "state": "TRUSTED",
+      "trusted": true
+    },
+    "design_intent": {
+      "acceptance_fields": [
+        "value",
+        "supplier_part",
+        "device",
+        "footprint_ref",
+        "x_mil",
+        "y_mil",
+        "angle",
+        "layer",
+        "locked",
+        "pad_net",
+        "inventory"
+      ],
+      "intent_hash": "20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf",
+      "objective": "<img src=x onerror=\"alert(1)\"> 特殊字符 <b>review</b> & \"quoted\"",
+      "project_id": "FIXTURE",
+      "task_id": "DEMO-H"
+    },
+    "final_semantic_delta": [
+      {
+        "after": "\"><script>alert(\"x\")</script> &   quote's",
+        "authorization": "APPROVED",
+        "authorization_basis": "APPROVED_SCOPE",
+        "before": "10k",
+        "designator": "<R11>",
+        "document": "sch/FIXTURE-SCH_PAGE",
+        "edge_index": 1,
+        "evidence": {
+          "observation_refs": [
+            {
+              "matches": true,
+              "path": "observations/00.json",
+              "present": true,
+              "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+            }
+          ],
+          "operation_ids": [
+            "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+          ],
+          "snapshot_hashes": [
+            "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+            "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+          ]
+        },
+        "field": "value",
+        "id": "480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec",
+        "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]",
+        "localization": {
+          "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+          "attributed_ops": [
+            "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+          ],
+          "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+          "edge_index": 1,
+          "level": "OPERATION"
+        },
+        "object": "<R11>",
+        "pad": null,
+        "policy_sources": [
+          "scope"
+        ]
+      }
+    ],
+    "required_changes": {
+      "approver": "fixture-owner",
+      "changes": [
+        {
+          "after": "\"><script>alert(\"x\")</script> &   quote's",
+          "authorization": "APPROVED",
+          "authorization_basis": "APPROVED_SCOPE",
+          "before": "10k",
+          "designator": "<R11>",
+          "document": "sch/FIXTURE-SCH_PAGE",
+          "edge_index": 1,
+          "evidence": {
+            "observation_refs": [
+              {
+                "matches": true,
+                "path": "observations/00.json",
+                "present": true,
+                "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+              }
+            ],
+            "operation_ids": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "snapshot_hashes": [
+              "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+              "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+            ]
+          },
+          "field": "value",
+          "fulfillment": {
+            "observed": "\"><script>alert(\"x\")</script> &   quote's",
+            "status": "SATISFIED"
+          },
+          "id": "480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec",
+          "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]",
+          "localization": {
+            "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+            "attributed_ops": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+            "edge_index": 1,
+            "level": "OPERATION"
+          },
+          "object": "<R11>",
+          "pad": null,
+          "policy_sources": [
+            "scope"
+          ]
+        }
+      ],
+      "declared": true,
+      "pin_matches": true,
+      "pinned_requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+      "problem": null,
+      "requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+      "state": "TRUSTED"
+    },
+    "summary": {
+      "approved_changes": 1,
+      "final_changes": 1,
+      "required_changes": 1,
+      "satisfied_requirements": 1,
+      "unauthorized_changes": 0
+    },
+    "unauthorized_changes": [],
+    "unfulfilled_requirements": []
+  },
+  "limitations": [
+    "This report is a static snapshot generated at 2026-12-09T05:55:47Z; it does not monitor the working project after generation.",
+    "Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.",
+    "Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.",
+    "The report is self-contained and makes no network requests.",
+    "Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.",
+    "Public demonstration owner pins are simulated fixtures and are not a real approval authority."
+  ],
+  "overview": {
+    "current": {
+      "status": "PASS",
+      "unknown": [],
+      "violations": []
+    },
+    "evidence_gaps": [],
+    "history": {
+      "status": "PASS",
+      "unknown": [],
+      "violations": []
+    },
+    "overall": {
+      "current_status": "PASS",
+      "evidence_complete": true,
+      "exit_code": 0,
+      "history_status": "PASS",
+      "reasons": [
+        "NO_VIOLATION_AND_EVIDENCE_COMPLETE"
+      ],
+      "scope_verified": true,
+      "status": "PASS",
+      "trace_verified": true
+    },
+    "scope_trust": {
+      "approver": "fixture-owner",
+      "approver_separated": true,
+      "baseline_bound": true,
+      "intent_bound": true,
+      "pin_matches": true,
+      "pinned_scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "problem": null,
+      "requirements": {
+        "approver": "fixture-owner",
+        "declared": true,
+        "pin_matches": true,
+        "pinned_requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "problem": null,
+        "requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "state": "TRUSTED"
+      },
+      "scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "scope_supplied": true,
+      "state": "TRUSTED"
+    },
+    "task_fulfillment": {
+      "required": [
+        {
+          "change": {
+            "after": "\"><script>alert(\"x\")</script> &   quote's",
+            "before": "10k",
+            "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+          },
+          "observed": "\"><script>alert(\"x\")</script> &   quote's",
+          "status": "SATISFIED"
+        }
+      ],
+      "status": "FULFILLED",
+      "unknown": []
+    },
+    "trace_trust": {
+      "expected_head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+      "head_supplied": true,
+      "observation_problems": [],
+      "operations": 1,
+      "problem": null,
+      "recorded_head_hint": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+      "recorded_head_record": {
+        "head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "operations": 1,
+        "origin": "recorder-hint"
+      },
+      "registry_entries": 0,
+      "registry_error": null,
+      "registry_supplied": true,
+      "required_edges": 1,
+      "state": "VERIFIED",
+      "usable_operations": 1,
+      "verified_edges": 1
+    },
+    "unauthorized_changes": [],
+    "working_project": {
+      "note": "working project byte-matches the last recorded revision",
+      "overall": {
+        "current_status": "PASS",
+        "evidence_complete": true,
+        "exit_code": 0,
+        "history_status": "PASS",
+        "reasons": [
+          "NO_VIOLATION_AND_EVIDENCE_COMPLETE"
+        ],
+        "scope_verified": true,
+        "status": "PASS",
+        "trace_verified": true
+      },
+      "reference_revision_id": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+      "reference_snapshot": "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6",
+      "semantic_drift": false,
+      "status": "MATCH",
+      "unknown": [],
+      "verdict": {
+        "status": "PASS",
+        "unknown": [],
+        "violations": []
+      },
+      "working_semantic_hash": "0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2",
+      "working_snapshot": "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+    }
+  },
+  "receipt": {
+    "anchors": {
+      "pinned_requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+      "pinned_scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "pinned_trace_head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+      "requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+      "scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+      "trace_anchor": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+      "trace_head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+      "trace_verified": true
+    },
+    "independent_recheck": {
+      "argv": [
+        "python",
+        "-m",
+        "eda_sentinel",
+        "receipt",
+        "check",
+        "--task",
+        "scenarios/H-special-characters/task",
+        "--run",
+        "scenarios/H-special-characters/task/runs/run-01",
+        "--receipt",
+        "scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json",
+        "--scope-sha256",
+        "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+        "--requirements-sha256",
+        "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "--trace-head",
+        "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "--operation-registry",
+        "scenarios/H-special-characters/owner-pins/registry.json"
+      ],
+      "display": "python -m eda_sentinel receipt check --task scenarios/H-special-characters/task --run scenarios/H-special-characters/task/runs/run-01 --receipt scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json --scope-sha256 300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298 --requirements-sha256 c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956 --trace-head 64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574 --operation-registry scenarios/H-special-characters/owner-pins/registry.json"
+    },
+    "note": "Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.",
+    "recomputed": {
+      "document": {
+        "attribution": [],
+        "current": {
+          "status": "PASS",
+          "unknown": [],
+          "violations": []
+        },
+        "fulfillment": {
+          "required": [
+            {
+              "change": {
+                "after": "\"><script>alert(\"x\")</script> &   quote's",
+                "before": "10k",
+                "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+              },
+              "observed": "\"><script>alert(\"x\")</script> &   quote's",
+              "status": "SATISFIED"
+            }
+          ],
+          "status": "FULFILLED",
+          "unknown": []
+        },
+        "history": {
+          "status": "PASS",
+          "unknown": [],
+          "violations": []
+        },
+        "intent_hash": "20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf",
+        "localization": [
+          {
+            "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+            "attributed_ops": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+            "change": {
+              "after": "\"><script>alert(\"x\")</script> &   quote's",
+              "before": "10k",
+              "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+            },
+            "level": "OPERATION"
+          }
+        ],
+        "overall": {
+          "current_status": "PASS",
+          "evidence_complete": true,
+          "exit_code": 0,
+          "history_status": "PASS",
+          "reasons": [
+            "NO_VIOLATION_AND_EVIDENCE_COMPLETE"
+          ],
+          "scope_verified": true,
+          "status": "PASS",
+          "trace_verified": true
+        },
+        "requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "revision_ids": [
+          "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+          "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9"
+        ],
+        "run_hash": "e79fce7740cd12b13bd2308af8311d89b8e27627e9bcbec996a64173bcbb27ba",
+        "run_id": "run-01",
+        "schema": "eda-sentinel.receipt/2",
+        "scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+        "semantic_hashes": [
+          "406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340",
+          "0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2"
+        ],
+        "snapshot_hashes": [
+          "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+          "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+        ],
+        "task_id": "DEMO-H",
+        "trace_anchor": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "trace_head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "trace_verified": true
+      },
+      "sha256": "8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9",
+      "size": 2069
+    },
+    "stored": {
+      "available": true,
+      "document": {
+        "attribution": [],
+        "current": {
+          "status": "PASS",
+          "unknown": [],
+          "violations": []
+        },
+        "fulfillment": {
+          "required": [
+            {
+              "change": {
+                "after": "\"><script>alert(\"x\")</script> &   quote's",
+                "before": "10k",
+                "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+              },
+              "observed": "\"><script>alert(\"x\")</script> &   quote's",
+              "status": "SATISFIED"
+            }
+          ],
+          "status": "FULFILLED",
+          "unknown": []
+        },
+        "history": {
+          "status": "PASS",
+          "unknown": [],
+          "violations": []
+        },
+        "intent_hash": "20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf",
+        "localization": [
+          {
+            "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+            "attributed_ops": [
+              "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+            ],
+            "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+            "change": {
+              "after": "\"><script>alert(\"x\")</script> &   quote's",
+              "before": "10k",
+              "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+            },
+            "level": "OPERATION"
+          }
+        ],
+        "overall": {
+          "current_status": "PASS",
+          "evidence_complete": true,
+          "exit_code": 0,
+          "history_status": "PASS",
+          "reasons": [
+            "NO_VIOLATION_AND_EVIDENCE_COMPLETE"
+          ],
+          "scope_verified": true,
+          "status": "PASS",
+          "trace_verified": true
+        },
+        "requirements_hash": "c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956",
+        "revision_ids": [
+          "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+          "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9"
+        ],
+        "run_hash": "e79fce7740cd12b13bd2308af8311d89b8e27627e9bcbec996a64173bcbb27ba",
+        "run_id": "run-01",
+        "schema": "eda-sentinel.receipt/2",
+        "scope_hash": "300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298",
+        "semantic_hashes": [
+          "406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340",
+          "0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2"
+        ],
+        "snapshot_hashes": [
+          "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+          "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+        ],
+        "task_id": "DEMO-H",
+        "trace_anchor": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "trace_head": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+        "trace_verified": true
+      },
+      "parse_error": null,
+      "path": "scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json",
+      "sha256": "8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9",
+      "size": 2069
+    },
+    "verification": "MATCH",
+    "verification_detail": "the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins",
+    "verification_note": null
+  },
+  "run": {
+    "created_at": "2026-12-09T05:55:46Z",
+    "executor": "fixture-executor",
+    "operation_count": 1,
+    "project_id": "FIXTURE",
+    "revision_count": 2,
+    "run_id": "run-01",
+    "task_id": "DEMO-H",
+    "trace_head_hint": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574"
+  },
+  "schema": "eda-sentinel.review/1",
+  "source": {
+    "pin_origin": "fixture-simulated-owner",
+    "pins_path": "scenarios/H-special-characters/owner-pins/pins.json",
+    "receipt_origin": "AUTO",
+    "receipt_path": "scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json",
+    "registry_path": "scenarios/H-special-characters/owner-pins/registry.json",
+    "run_path": "scenarios/H-special-characters/task/runs/run-01",
+    "task_path": "scenarios/H-special-characters/task"
+  },
+  "task": {
+    "baseline_comparable": true,
+    "baseline_files": [
+      "Board.epcb2",
+      "Fixture.eprj3",
+      "Page.esch2"
+    ],
+    "baseline_hash": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+    "baseline_matches": true,
+    "baseline_semantic_hash": "406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340",
+    "baseline_snapshot_hash": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+    "baseline_unknown": [],
+    "created_at": "2026-12-09T05:55:45Z",
+    "executor": "fixture-executor",
+    "objective": "<img src=x onerror=\"alert(1)\"> 特殊字符 <b>review</b> & \"quoted\"",
+    "project_id": "FIXTURE",
+    "task_id": "DEMO-H"
+  },
+  "timeline": {
+    "edges": [
+      {
+        "changes": [
+          {
+            "after": "\"><script>alert(\"x\")</script> &   quote's",
+            "authorization": "APPROVED",
+            "authorization_basis": "APPROVED_SCOPE",
+            "before": "10k",
+            "designator": "<R11>",
+            "document": "sch/FIXTURE-SCH_PAGE",
+            "edge_index": 1,
+            "evidence": {
+              "observation_refs": [
+                {
+                  "matches": true,
+                  "path": "observations/00.json",
+                  "present": true,
+                  "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+                }
+              ],
+              "operation_ids": [
+                "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+              ],
+              "snapshot_hashes": [
+                "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+                "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+              ]
+            },
+            "field": "value",
+            "id": "480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec",
+            "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]",
+            "localization": {
+              "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+              "attributed_ops": [
+                "4a69b598-4f26-55d7-ac67-a91b87dd0573"
+              ],
+              "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+              "edge_index": 1,
+              "level": "OPERATION"
+            },
+            "object": "<R11>",
+            "pad": null,
+            "policy_sources": [
+              "scope"
+            ]
+          }
+        ],
+        "from": {
+          "label": "R00",
+          "ordinal": 0,
+          "revision_id": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+          "semantic_hash": "406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340",
+          "snapshot_hash": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5"
+        },
+        "gaps": [],
+        "index": 1,
+        "operations": [
+          {
+            "action": "fixture-edit",
+            "after_revision": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+            "after_snapshot": "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6",
+            "before_revision": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+            "before_snapshot": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+            "claims": [
+              {
+                "after": "\"><script>alert(\"x\")</script> &   quote's",
+                "before": "10k",
+                "key": "[\"sch/FIXTURE-SCH_PAGE\",\"<R11>\",\"value\"]"
+              }
+            ],
+            "entry_hash": "64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574",
+            "executor": "fixture-executor",
+            "observation": {
+              "matches": true,
+              "path": "observations/00.json",
+              "present": true,
+              "sha256": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"
+            },
+            "observed_result_hash": "e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145",
+            "operation_id": "4a69b598-4f26-55d7-ac67-a91b87dd0573",
+            "previous": null,
+            "sequence": 0,
+            "source": "trace.jsonl",
+            "usable": true,
+            "verification_note": "operation chain and observation verified against the supplied trace head",
+            "verified": true
+          }
+        ],
+        "to": {
+          "label": "R01",
+          "ordinal": 1,
+          "revision_id": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+          "semantic_hash": "0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2",
+          "snapshot_hash": "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"
+        }
+      }
+    ],
+    "revisions": [
+      {
+        "comparable": true,
+        "files": {
+          "Board.epcb2": "e7f8aae3203afc23c61cf0af7189ebd8ebfe498013c1115bc319487342dd683b",
+          "Fixture.eprj3": "0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf",
+          "Page.esch2": "e30e21d4492a62473406e2d812201f5c4af067e63a911ae5e78a5c7fa81c3a56"
+        },
+        "label": "R00",
+        "ordinal": 0,
+        "revision_id": "7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07",
+        "semantic_hash": "406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340",
+        "snapshot_hash": "4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5",
+        "unknown": []
+      },
+      {
+        "comparable": true,
+        "files": {
+          "Board.epcb2": "e7f8aae3203afc23c61cf0af7189ebd8ebfe498013c1115bc319487342dd683b",
+          "Fixture.eprj3": "0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf",
+          "Page.esch2": "1b92bc0b3c6a988d67653f9863da10c5afef22335c8cdbd238b128821657a28c"
+        },
+        "label": "R01",
+        "ordinal": 1,
+        "revision_id": "c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9",
+        "semantic_hash": "0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2",
+        "snapshot_hash": "60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6",
+        "unknown": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>EDA Sentinel Review · DEMO-H / run-01</title>
+<style>:root {
+  color-scheme: light dark;
+  --bg: #f5f5f2;
+  --panel: #ffffff;
+  --ink: #1b1b1a;
+  --muted: #65655f;
+  --line: #d8d8d2;
+  --line-strong: #b8b8b0;
+  --accent: #24557a;
+  --pass: #17663a;
+  --pass-bg: #e4f3e9;
+  --block: #a1281d;
+  --block-bg: #fbe7e4;
+  --unknown: #7a5200;
+  --unknown-bg: #f8efd8;
+  --info: #3d5a73;
+  --info-bg: #e8eff5;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171717;
+    --panel: #202020;
+    --ink: #ececea;
+    --muted: #a5a59d;
+    --line: #3a3a37;
+    --line-strong: #565650;
+    --accent: #8ab6d8;
+    --pass: #7ecb97;
+    --pass-bg: #1d3526;
+    --block: #f2a096;
+    --block-bg: #3d211d;
+    --unknown: #e0b860;
+    --unknown-bg: #382e18;
+    --info: #9fc2da;
+    --info-bg: #1e2c36;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.6rem; }
+h1 { font-size: 1.7rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0 0 0.7rem; }
+a { color: var(--accent); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--panel);
+  padding: 0.5rem 0.8rem;
+  z-index: 10;
+}
+.skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.brand { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+.brand-name { font-weight: 700; letter-spacing: -0.01em; }
+.brand-tagline { color: var(--muted); font-size: 0.85rem; }
+.snapshot-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 3rem;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-copy { min-width: 18rem; flex: 1 1 28rem; }
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.meta { color: var(--muted); font-size: 0.88rem; margin: 0; }
+
+.verdict-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.verdict-card {
+  min-width: 8.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.verdict-card .verdict-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+.verdict-card .verdict-status { font-size: 1.1rem; font-weight: 700; }
+.verdict-card .verdict-detail { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; }
+
+.notices { display: grid; gap: 0.45rem; margin: 0.2rem 0 1rem; }
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: baseline;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  font-size: 0.85rem;
+}
+.notice-blocking { border-left-color: var(--block); }
+.notice-degraded { border-left-color: var(--unknown); }
+.notice-info { border-left-color: var(--info); }
+.notice strong { margin-right: 0.1rem; }
+
+.questions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1.2rem 0;
+}
+.question {
+  position: relative;
+  padding: 0.8rem 0.9rem 0.8rem 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+}
+.question h2 { font-size: 0.86rem; margin-bottom: 0.3rem; }
+.question p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.question-index {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.8rem;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+.tabs button {
+  appearance: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.panel[hidden] { display: none; }
+
+.grid { display: grid; gap: 0.8rem; }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card {
+  min-width: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.card.wide { grid-column: 1 / -1; }
+.card h2 {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.65rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  align-items: center;
+  margin-bottom: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--panel);
+}
+.toolbar label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+.toolbar select, .toolbar input {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  padding: 0.3rem 0.4rem;
+}
+.toolbar input[type="search"] { min-width: 14rem; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.82rem; }
+.mono, code {
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  font-size: 0.86em;
+}
+.empty {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.35rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.status-pass, .auth-approved, .receipt-match, .severity-info { color: var(--pass); background: var(--pass-bg); }
+.status-block, .auth-unauthorized, .receipt-mismatch, .receipt-invalid, .severity-blocking { color: var(--block); background: var(--block-bg); }
+.status-unknown, .auth-unknown, .receipt-not_checked, .severity-degraded { color: var(--unknown); background: var(--unknown-bg); }
+.receipt-missing { color: var(--muted); background: transparent; }
+.status-neutral, .level-operation { color: var(--info); background: var(--info-bg); }
+.level-interval { color: var(--unknown); background: var(--unknown-bg); }
+.level-unknown { color: var(--muted); background: transparent; }
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 0.3rem 0.7rem;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.kv:last-child { border-bottom: 0; }
+.kv-label { color: var(--muted); }
+.kv-value { min-width: 0; overflow-wrap: anywhere; }
+.kv-value .badge { margin-right: 0.2rem; }
+
+.hash { display: inline-flex; align-items: baseline; gap: 0.3rem; flex-wrap: wrap; }
+.hash code { overflow-wrap: anywhere; }
+.link-button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0 0.1rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link-button:focus-visible { outline: 2px solid var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+td code { overflow-wrap: anywhere; }
+
+.rev-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.rev {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--bg);
+  font-size: 0.82rem;
+}
+.rev-title { font-weight: 700; margin-bottom: 0.2rem; }
+.rev .hash { display: flex; margin-top: 0.15rem; }
+
+.edge {
+  margin-top: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.edge-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.edge-title { font-weight: 700; }
+.edge-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.edge-body { padding: 0.75rem 0.85rem 0.9rem; }
+.edge-body h3 { margin-top: 0.6rem; }
+.edge-body h3:first-child { margin-top: 0; }
+.operation {
+  margin: 0.4rem 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--bg);
+}
+.operation summary { cursor: pointer; font-size: 0.86rem; }
+.operation .kv { margin-top: 0.4rem; }
+
+.gap-list { display: grid; gap: 0.35rem; }
+.gap-item {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 0.3rem;
+  background: var(--bg);
+  font-size: 0.84rem;
+}
+.gap-item.severity-blocking { border-left-color: var(--block); }
+.gap-item.severity-degraded { border-left-color: var(--unknown); }
+.gap-item.severity-info { border-left-color: var(--info); }
+.gap-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; margin-bottom: 0.15rem; }
+.gap-code { font-weight: 700; }
+.gap-source { color: var(--muted); font-size: 0.76rem; }
+
+.command {
+  margin: 0.4rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.raw {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem;
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.76rem;
+}
+
+details > summary { cursor: pointer; color: var(--accent); font-size: 0.84rem; }
+details[open] > summary { margin-bottom: 0.35rem; }
+
+.footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.footer p { margin: 0 0 0.3rem; }
+.noscript { margin: 1rem; padding: 0.8rem; border: 1px solid var(--line-strong); }
+
+@media (max-width: 900px) {
+  .notices { display: grid; gap: 0.45rem; margin: 0.2rem 0 1rem; }
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: baseline;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  font-size: 0.85rem;
+}
+.notice-blocking { border-left-color: var(--block); }
+.notice-degraded { border-left-color: var(--unknown); }
+.notice-info { border-left-color: var(--info); }
+.notice strong { margin-right: 0.1rem; }
+
+.questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.two { grid-template-columns: minmax(0, 1fr); }
+  .card.wide { grid-column: auto; }
+}
+
+@media (max-width: 560px) {
+  .shell { padding: 1rem 0.8rem 2rem; }
+  .topbar { padding: 0.8rem; }
+  .notices { display: grid; gap: 0.45rem; margin: 0.2rem 0 1rem; }
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: baseline;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 0.35rem;
+  background: var(--panel);
+  font-size: 0.85rem;
+}
+.notice-blocking { border-left-color: var(--block); }
+.notice-degraded { border-left-color: var(--unknown); }
+.notice-info { border-left-color: var(--info); }
+.notice strong { margin-right: 0.1rem; }
+
+.questions { grid-template-columns: minmax(0, 1fr); }
+  .verdict-row { width: 100%; }
+  .verdict-card { flex: 1 1 8rem; }
+  .kv { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .toolbar input[type="search"] { min-width: 100%; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to review</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">EDA Sentinel</span>
+    <span class="brand-tagline">Agent-Centric EDA Flight Recorder</span>
+  </div>
+  <p class="snapshot-note">STATIC SNAPSHOT · generated <span id="generated-at">…</span> · does not monitor the project after generation</p>
+</header>
+
+<main id="main" class="shell">
+  <section class="hero" aria-labelledby="review-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Design review</p>
+      <h1 id="review-title">Review</h1>
+      <p class="meta" id="review-meta"></p>
+    </div>
+    <div class="verdict-row" id="verdict-row"></div>
+  </section>
+
+  <div id="global-notices" class="notices" hidden></div>
+
+  <section class="questions" aria-label="Core review questions">
+    <article class="question">
+      <span class="question-index">1</span>
+      <h2>What was the AI asked to do?</h2>
+      <p id="q-requested"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">2</span>
+      <h2>What did it actually execute?</h2>
+      <p id="q-executed"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">3</span>
+      <h2>Was there an unauthorized change?</h2>
+      <p id="q-unauthorized"></p>
+    </article>
+    <article class="question">
+      <span class="question-index">4</span>
+      <h2>Where was the problem introduced?</h2>
+      <p id="q-located"></p>
+    </article>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Review sections">
+    <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">Overview</button>
+    <button type="button" role="tab" id="tab-intent" data-tab="intent" aria-selected="false" aria-controls="panel-intent">Intent &amp; Scope</button>
+    <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="panel-timeline">Flight Timeline</button>
+    <button type="button" role="tab" id="tab-changes" data-tab="changes" aria-selected="false" aria-controls="panel-changes">Semantic Changes</button>
+    <button type="button" role="tab" id="tab-receipt" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">Design Receipt</button>
+  </nav>
+
+  <section class="panel" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="grid two">
+      <section class="card">
+        <h2>Verdict</h2>
+        <div id="overview-verdicts"></div>
+      </section>
+      <section class="card">
+        <h2>Trust anchors</h2>
+        <div id="overview-trust"></div>
+      </section>
+      <section class="card">
+        <h2>Task fulfillment</h2>
+        <div id="overview-fulfillment"></div>
+      </section>
+      <section class="card">
+        <h2>Working project at generation time</h2>
+        <div id="overview-working"></div>
+      </section>
+      <section class="card wide">
+        <h2>Unauthorized changes</h2>
+        <div id="overview-unauthorized"></div>
+      </section>
+      <section class="card wide">
+        <h2>Evidence gaps</h2>
+        <div id="overview-gaps"></div>
+      </section>
+      <section class="card wide">
+        <h2>Run</h2>
+        <div id="overview-run"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-intent" data-panel="intent" role="tabpanel" aria-labelledby="tab-intent" hidden>
+    <div class="grid two">
+      <section class="card">
+        <h2>Design intent</h2>
+        <div id="intent-objective"></div>
+      </section>
+      <section class="card">
+        <h2>Approved scope trust</h2>
+        <div id="intent-scope-trust"></div>
+      </section>
+      <section class="card wide">
+        <h2>Owner-approved changes</h2>
+        <div id="intent-approved"></div>
+      </section>
+      <section class="card wide">
+        <h2>Required changes</h2>
+        <div id="intent-required"></div>
+      </section>
+      <section class="card wide">
+        <h2>Semantic delta: baseline to final revision</h2>
+        <div id="intent-final"></div>
+      </section>
+      <section class="card">
+        <h2>Unfulfilled requirements</h2>
+        <div id="intent-unfulfilled"></div>
+      </section>
+      <section class="card">
+        <h2>Unauthorized changes</h2>
+        <div id="intent-unauthorized"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-timeline" data-panel="timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+    <div class="toolbar" role="group" aria-label="Timeline filters">
+      <label>Attribution
+        <select id="timeline-level">
+          <option value="ALL">All levels</option>
+          <option value="OPERATION">OPERATION</option>
+          <option value="INTERVAL">INTERVAL</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+      </label>
+      <label>Search
+        <input id="timeline-search" type="search" placeholder="designator, field, operation…">
+      </label>
+    </div>
+    <section class="card">
+      <h2>Revisions</h2>
+      <div id="timeline-revisions"></div>
+    </section>
+    <div id="timeline-edges"></div>
+  </section>
+
+  <section class="panel" id="panel-changes" data-panel="changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
+    <div class="toolbar" role="group" aria-label="Change filters">
+      <label>Authorization
+        <select id="change-authorization">
+          <option value="ALL">All</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="UNAUTHORIZED">UNAUTHORIZED</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+      </label>
+      <label>Field
+        <select id="change-field">
+          <option value="ALL">All fields</option>
+        </select>
+      </label>
+      <label>Search
+        <input id="change-search" type="search" placeholder="designator, value, identity…">
+      </label>
+      <span id="change-count" class="muted"></span>
+    </div>
+    <section class="card">
+      <div id="change-list"></div>
+    </section>
+  </section>
+
+  <section class="panel" id="panel-receipt" data-panel="receipt" role="tabpanel" aria-labelledby="tab-receipt" hidden>
+    <div class="grid two">
+      <section class="card wide">
+        <h2>Receipt verification</h2>
+        <div id="receipt-verification"></div>
+      </section>
+      <section class="card">
+        <h2>Hashes</h2>
+        <div id="receipt-hashes"></div>
+      </section>
+      <section class="card">
+        <h2>Anchors</h2>
+        <div id="receipt-anchors"></div>
+      </section>
+      <section class="card wide">
+        <h2>Independent recheck</h2>
+        <div id="receipt-recheck"></div>
+      </section>
+      <section class="card wide">
+        <h2>Evidence sources</h2>
+        <div id="receipt-sources"></div>
+      </section>
+      <section class="card">
+        <h2>Limitations</h2>
+        <div id="receipt-limitations"></div>
+      </section>
+      <section class="card">
+        <h2>Raw data</h2>
+        <details>
+          <summary>Embedded review JSON</summary>
+          <pre id="receipt-raw" class="raw"></pre>
+        </details>
+        <details>
+          <summary>Stored receipt JSON</summary>
+          <pre id="receipt-stored-raw" class="raw"></pre>
+        </details>
+        <details>
+          <summary>Recomputed receipt JSON</summary>
+          <pre id="receipt-recomputed-raw" class="raw"></pre>
+        </details>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Static, offline review generated by EDA Sentinel. Authorization verdicts come from the Core Engine; this page only renders them.</p>
+  <p class="muted" id="footer-schema"></p>
+</footer>
+
+<noscript>
+  <p class="noscript">This report needs JavaScript to render its embedded data. It makes no network requests.</p>
+</noscript>
+
+<script type="application/json" id="review-data">{"changes":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"\u003cR11\u003e","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"}],"operation_ids":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"]},"field":"value","id":"480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]","localization":{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","edge_index":1,"level":"OPERATION"},"object":"\u003cR11\u003e","pad":null,"policy_sources":["scope"]}],"evidence":{"coverage":{"adapter":"easyeda-pro/eprj3-v1","boundary":"single SCH_PAGE and PCB; declared native fields and document inventory","fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"]},"pins":{"invalid":[],"origin":"fixture-simulated-owner","path":"scenarios/H-special-characters/owner-pins/pins.json","registry_path":"scenarios/H-special-characters/owner-pins/registry.json","schema":"eda-sentinel.owner-pins/1","sha256":"d3264dfe42650bdccd7fe97d4620343fbf3a51a861a9d6521df36210f77b251a","supplied":true},"read_only":true,"report_inputs":{"pins_source":"FILE","receipt_origin":"AUTO","run_explicit":false,"working_project_included":true},"sources":[{"id":"task.json","kind":"task_manifest","note":null,"path":"scenarios/H-special-characters/task/task.json","present":true,"sha256":"d2d317c586702bb5343378e46eb4d8546b90592b480bcd630fa44e46f0d1fd62","trust":"LOCAL_WORKSPACE"},{"id":"intent.json","kind":"design_intent","note":null,"path":"scenarios/H-special-characters/task/intent.json","present":true,"sha256":"20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf","trust":"LOCAL_WORKSPACE"},{"id":"baseline.snapshot.json","kind":"baseline_snapshot","note":null,"path":"scenarios/H-special-characters/task/baseline.snapshot.json","present":true,"sha256":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.json","kind":"approved_scope","note":null,"path":"scenarios/H-special-characters/task/approval/scope.json","present":true,"sha256":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.sha256","kind":"scope_digest_hint","note":null,"path":"scenarios/H-special-characters/task/approval/scope.sha256","present":true,"sha256":"cb89165cdaac88982821b9778292d37649096c8b934a85109a5250c7c2606826","trust":"UNTRUSTED_HINT"},{"id":"approval/requirements.json","kind":"task_requirements","note":null,"path":"scenarios/H-special-characters/task/approval/requirements.json","present":true,"sha256":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","trust":"LOCAL_WORKSPACE"},{"id":"approval/requirements.sha256","kind":"requirements_digest_hint","note":null,"path":"scenarios/H-special-characters/task/approval/requirements.sha256","present":true,"sha256":"6d5d4bd82b565301b564f75f2a0d9601f08734251ceda6ebf014c9d412539fc7","trust":"UNTRUSTED_HINT"},{"id":"approval/pins.json","kind":"workspace_pin_hint","note":"workspace-local pins are not an external trust anchor","path":"scenarios/H-special-characters/task/approval/pins.json","present":true,"sha256":"e8bd46248fc41ef231190f4b9cc1615058625be8a72615bdf67c778690c5025d","trust":"UNTRUSTED_HINT"},{"id":"run.json","kind":"run_manifest","note":null,"path":"scenarios/H-special-characters/task/runs/run-01/run.json","present":true,"sha256":"5071f3ddcd4163d13a18c622d565cd481351e9c2ceed0b88ff5fdc9e05fdc73e","trust":"LOCAL_WORKSPACE"},{"id":"revisions.json","kind":"revision_index","note":null,"path":"scenarios/H-special-characters/task/runs/run-01/revisions.json","present":true,"sha256":"2a815a5c5b8f5463b8a81cbbcaea2d6412f3a5d2c4a59d232f6bc9cedf90dade","trust":"LOCAL_WORKSPACE"},{"id":"trace.jsonl","kind":"operation_trace","note":null,"path":"scenarios/H-special-characters/task/runs/run-01/trace.jsonl","present":true,"sha256":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trust":"LOCAL_WORKSPACE"},{"id":"trace.head","kind":"trace_head_hint","note":"recorder hint; the external pin is the trusted head","path":"scenarios/H-special-characters/task/runs/run-01/trace.head","present":true,"sha256":"c40d3f8c321e293def77020f863c71bb0427678b2c8b98dd901f13a774dd9fec","trust":"UNTRUSTED_HINT"},{"id":"observations/00.json","kind":"operation_observation","note":null,"path":"scenarios/H-special-characters/task/runs/run-01/observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145","trust":"LOCAL_WORKSPACE"},{"id":"receipts/run-01.receipt.json","kind":"stored_receipt","note":null,"path":"scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json","present":true,"sha256":"8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9","trust":"LOCAL_WORKSPACE"},{"id":"owner-pins","kind":"owner_pins","note":"pin origin: fixture-simulated-owner","path":"scenarios/H-special-characters/owner-pins/pins.json","present":true,"sha256":"d3264dfe42650bdccd7fe97d4620343fbf3a51a861a9d6521df36210f77b251a","trust":"OWNER_PIN"},{"id":"operation-registry","kind":"operation_registry","note":null,"path":"scenarios/H-special-characters/owner-pins/registry.json","present":true,"sha256":"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570","trust":"OWNER_PIN"}]},"generated_at":"2026-12-09T05:55:47Z","generator":{"name":"eda-sentinel","version":"2.2.0"},"intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf","objective":"\u003cimg src=x onerror=\"alert(1)\"\u003e 特殊字符 \u003cb\u003ereview\u003c/b\u003e \u0026 \"quoted\"","project_id":"FIXTURE","task_id":"DEMO-H"},"intent_scope":{"approved_scope":{"approver":"fixture-owner","available":true,"changes":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"\u003cR11\u003e","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"}],"operation_ids":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"]},"field":"value","id":"480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]","localization":{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","edge_index":1,"level":"OPERATION"},"object":"\u003cR11\u003e","pad":null,"policy_sources":["scope"]}],"pin_matches":true,"pinned_scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","problem":null,"scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","state":"TRUSTED","trusted":true},"design_intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf","objective":"\u003cimg src=x onerror=\"alert(1)\"\u003e 特殊字符 \u003cb\u003ereview\u003c/b\u003e \u0026 \"quoted\"","project_id":"FIXTURE","task_id":"DEMO-H"},"final_semantic_delta":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"\u003cR11\u003e","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"}],"operation_ids":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"]},"field":"value","id":"480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]","localization":{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","edge_index":1,"level":"OPERATION"},"object":"\u003cR11\u003e","pad":null,"policy_sources":["scope"]}],"required_changes":{"approver":"fixture-owner","changes":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"\u003cR11\u003e","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"}],"operation_ids":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"]},"field":"value","fulfillment":{"observed":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","status":"SATISFIED"},"id":"480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]","localization":{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","edge_index":1,"level":"OPERATION"},"object":"\u003cR11\u003e","pad":null,"policy_sources":["scope"]}],"declared":true,"pin_matches":true,"pinned_requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","problem":null,"requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","state":"TRUSTED"},"summary":{"approved_changes":1,"final_changes":1,"required_changes":1,"satisfied_requirements":1,"unauthorized_changes":0},"unauthorized_changes":[],"unfulfilled_requirements":[]},"limitations":["This report is a static snapshot generated at 2026-12-09T05:55:47Z; it does not monitor the working project after generation.","Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.","Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.","The report is self-contained and makes no network requests.","Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.","Public demonstration owner pins are simulated fixtures and are not a real approval authority."],"overview":{"current":{"status":"PASS","unknown":[],"violations":[]},"evidence_gaps":[],"history":{"status":"PASS","unknown":[],"violations":[]},"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"scope_trust":{"approver":"fixture-owner","approver_separated":true,"baseline_bound":true,"intent_bound":true,"pin_matches":true,"pinned_scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","problem":null,"requirements":{"approver":"fixture-owner","declared":true,"pin_matches":true,"pinned_requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","problem":null,"requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","state":"TRUSTED"},"scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","scope_supplied":true,"state":"TRUSTED"},"task_fulfillment":{"required":[{"change":{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"},"observed":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"trace_trust":{"expected_head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","head_supplied":true,"observation_problems":[],"operations":1,"problem":null,"recorded_head_hint":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","recorded_head_record":{"head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","operations":1,"origin":"recorder-hint"},"registry_entries":0,"registry_error":null,"registry_supplied":true,"required_edges":1,"state":"VERIFIED","usable_operations":1,"verified_edges":1},"unauthorized_changes":[],"working_project":{"note":"working project byte-matches the last recorded revision","overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"reference_revision_id":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","reference_snapshot":"60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6","semantic_drift":false,"status":"MATCH","unknown":[],"verdict":{"status":"PASS","unknown":[],"violations":[]},"working_semantic_hash":"0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2","working_snapshot":"60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"}},"receipt":{"anchors":{"pinned_requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","pinned_scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","pinned_trace_head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","trace_anchor":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_verified":true},"independent_recheck":{"argv":["python","-m","eda_sentinel","receipt","check","--task","scenarios/H-special-characters/task","--run","scenarios/H-special-characters/task/runs/run-01","--receipt","scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json","--scope-sha256","300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","--requirements-sha256","c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","--trace-head","64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","--operation-registry","scenarios/H-special-characters/owner-pins/registry.json"],"display":"python -m eda_sentinel receipt check --task scenarios/H-special-characters/task --run scenarios/H-special-characters/task/runs/run-01 --receipt scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json --scope-sha256 300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298 --requirements-sha256 c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956 --trace-head 64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574 --operation-registry scenarios/H-special-characters/owner-pins/registry.json"},"note":"Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.","recomputed":{"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"},"observed":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf","localization":[{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","change":{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","revision_ids":["7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9"],"run_hash":"e79fce7740cd12b13bd2308af8311d89b8e27627e9bcbec996a64173bcbb27ba","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","semantic_hashes":["406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340","0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"],"task_id":"DEMO-H","trace_anchor":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_verified":true},"sha256":"8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9","size":2069},"stored":{"available":true,"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"},"observed":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"20e5a6ac1582110cb89ae59967d879c72a1855e2bbe4915d883d00390c9f74bf","localization":[{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","change":{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"c047ec7b621d4429705ed66c3bac154e09610c0eb78d15fb7cddfc1fa4f80956","revision_ids":["7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9"],"run_hash":"e79fce7740cd12b13bd2308af8311d89b8e27627e9bcbec996a64173bcbb27ba","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"300a8497090cb9ac72f4ccee392538465a4414ac396f7fdb73f1d253160fb298","semantic_hashes":["406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340","0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"],"task_id":"DEMO-H","trace_anchor":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_head":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","trace_verified":true},"parse_error":null,"path":"scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json","sha256":"8f68a22c2be78981383a81edf9b0277f773df9def0f07c5a1878b88039f8dda9","size":2069},"verification":"MATCH","verification_detail":"the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins","verification_note":null},"run":{"created_at":"2026-12-09T05:55:46Z","executor":"fixture-executor","operation_count":1,"project_id":"FIXTURE","revision_count":2,"run_id":"run-01","task_id":"DEMO-H","trace_head_hint":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574"},"schema":"eda-sentinel.review/1","source":{"pin_origin":"fixture-simulated-owner","pins_path":"scenarios/H-special-characters/owner-pins/pins.json","receipt_origin":"AUTO","receipt_path":"scenarios/H-special-characters/task/runs/run-01/receipts/run-01.receipt.json","registry_path":"scenarios/H-special-characters/owner-pins/registry.json","run_path":"scenarios/H-special-characters/task/runs/run-01","task_path":"scenarios/H-special-characters/task"},"task":{"baseline_comparable":true,"baseline_files":["Board.epcb2","Fixture.eprj3","Page.esch2"],"baseline_hash":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","baseline_matches":true,"baseline_semantic_hash":"406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340","baseline_snapshot_hash":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","baseline_unknown":[],"created_at":"2026-12-09T05:55:45Z","executor":"fixture-executor","objective":"\u003cimg src=x onerror=\"alert(1)\"\u003e 特殊字符 \u003cb\u003ereview\u003c/b\u003e \u0026 \"quoted\"","project_id":"FIXTURE","task_id":"DEMO-H"},"timeline":{"edges":[{"changes":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"\u003cR11\u003e","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"}],"operation_ids":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"snapshot_hashes":["4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"]},"field":"value","id":"480b8391f0a478d29264888203243c3d6a056450801236c143ad38e3c53effec","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]","localization":{"after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","attributed_ops":["4a69b598-4f26-55d7-ac67-a91b87dd0573"],"before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","edge_index":1,"level":"OPERATION"},"object":"\u003cR11\u003e","pad":null,"policy_sources":["scope"]}],"from":{"label":"R00","ordinal":0,"revision_id":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","semantic_hash":"406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340","snapshot_hash":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5"},"gaps":[],"index":1,"operations":[{"action":"fixture-edit","after_revision":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","after_snapshot":"60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6","before_revision":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","before_snapshot":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","claims":[{"after":"\"\u003e\u003cscript\u003ealert(\"x\")\u003c/script\u003e \u0026 \u2028 quote's","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"\u003cR11\u003e\",\"value\"]"}],"entry_hash":"64feadbbc9e5f63112672e8d0b62257f3ae3305ad381358cf9a280e14adac574","executor":"fixture-executor","observation":{"matches":true,"path":"observations/00.json","present":true,"sha256":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145"},"observed_result_hash":"e699bf2886a4b09cc182f1c779822902833b4b83ba889bc51a6ba47ac8793145","operation_id":"4a69b598-4f26-55d7-ac67-a91b87dd0573","previous":null,"sequence":0,"source":"trace.jsonl","usable":true,"verification_note":"operation chain and observation verified against the supplied trace head","verified":true}],"to":{"label":"R01","ordinal":1,"revision_id":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","semantic_hash":"0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2","snapshot_hash":"60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6"}}],"revisions":[{"comparable":true,"files":{"Board.epcb2":"e7f8aae3203afc23c61cf0af7189ebd8ebfe498013c1115bc319487342dd683b","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"e30e21d4492a62473406e2d812201f5c4af067e63a911ae5e78a5c7fa81c3a56"},"label":"R00","ordinal":0,"revision_id":"7050181707bb7c4dc270284a12ddb6615c20a2153fcd5c9e955ecc2d42894b07","semantic_hash":"406ee8e0b5ecba0e7017af5a4a47342068ca9bde39ac773c12d1a4083abd8340","snapshot_hash":"4b19a22171278314c562116319768d2e632aee0b9269db70e43c26866b6861d5","unknown":[]},{"comparable":true,"files":{"Board.epcb2":"e7f8aae3203afc23c61cf0af7189ebd8ebfe498013c1115bc319487342dd683b","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"1b92bc0b3c6a988d67653f9863da10c5afef22335c8cdbd238b128821657a28c"},"label":"R01","ordinal":1,"revision_id":"c532d8d8f0dc6f6e63b85873933196a39e28299e3bd2a1dea243e1d60160fef9","semantic_hash":"0c8dbdc9a5605f75c863ab55c1ceb0a9376236b9b3dd86768f58a787d0d881c2","snapshot_hash":"60ae4f5f917ff6ac402889a17eca04c21969f0e5e2b76da8281e484f93f7dac6","unknown":[]}]}}</script>
+<script>(function () {
+  "use strict";
+
+  var data = JSON.parse(document.getElementById("review-data").textContent);
+  var FIELD_LABELS = {
+    value: "Value",
+    supplier_part: "Supplier part",
+    device: "Device",
+    footprint_ref: "Footprint",
+    x_mil: "X (mil)",
+    y_mil: "Y (mil)",
+    angle: "Angle",
+    layer: "Layer",
+    locked: "Locked",
+    pad_net: "Pad net",
+    inventory: "Inventory"
+  };
+  var REVISION_LABELS = {};
+  data.timeline.revisions.forEach(function (revision) {
+    REVISION_LABELS[revision.revision_id] = revision.label;
+  });
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    var children = Array.prototype.slice.call(arguments, 2);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (key) {
+        var value = attrs[key];
+        if (value === null || value === undefined || value === false) return;
+        if (key === "className") { node.className = value; }
+        else if (key === "text") { node.textContent = value; }
+        else if (key === "dataset") { Object.keys(value).forEach(function (name) { node.dataset[name] = value[name]; }); }
+        else if (key === "onClick") { node.addEventListener("click", value); }
+        else if (value === true) { node.setAttribute(key, ""); }
+        else { node.setAttribute(key, String(value)); }
+      });
+    }
+    flatten(children).forEach(function (child) {
+      if (child === null || child === undefined || child === false) return;
+      node.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+    });
+    return node;
+  }
+
+  function flatten(items) {
+    var output = [];
+    items.forEach(function (item) {
+      if (Array.isArray(item)) { output = output.concat(flatten(item)); }
+      else { output.push(item); }
+    });
+    return output;
+  }
+
+  function clear(node) {
+    while (node.firstChild) { node.removeChild(node.firstChild); }
+    return node;
+  }
+
+  function text(value, fallback) {
+    if (value === null || value === undefined || value === "") { return fallback === undefined ? "—" : fallback; }
+    return String(value);
+  }
+
+  function valueText(value) {
+    if (value === null || value === undefined) { return "—"; }
+    if (value === true) { return "true"; }
+    if (value === false) { return "false"; }
+    return String(value);
+  }
+
+  function code(value) {
+    return el("code", { className: "mono" }, valueText(value));
+  }
+
+  function plural(count, singular, pluralForm) {
+    return count + " " + (count === 1 ? singular : (pluralForm || singular + "s"));
+  }
+
+  function booleanText(value) {
+    if (value === null || value === undefined) { return el("span", { className: "muted" }, "not available"); }
+    return el("span", { className: "badge " + (value ? "status-pass" : "status-neutral") }, value ? "yes" : "no");
+  }
+
+  function shortHash(value) {
+    return value ? String(value).slice(0, 12) + "…" : "not available";
+  }
+
+  function hashChip(value) {
+    if (!value) { return el("span", { className: "muted" }, "not available"); }
+    var fallback = shortHash(value);
+    var label = el("code", { className: "mono hash-value" }, fallback);
+    var copy = el("button", { type: "button", className: "link-button", dataset: { copy: value }, text: "copy", title: "Copy full value" });
+    var reveal = el("button", { type: "button", className: "link-button", dataset: { reveal: value }, text: "show", title: "Show full value" });
+    return el("span", { className: "hash" }, label, copy, reveal);
+  }
+
+  function hashLine(label, value) {
+    return el("div", { className: "small" }, el("span", { className: "muted" }, label + " "), hashChip(value));
+  }
+
+  function badgeFor(value, map, fallback) {
+    var className = map[value] || fallback || "status-neutral";
+    return el("span", { className: "badge " + className }, value === null || value === undefined ? "UNKNOWN" : String(value));
+  }
+
+  function statusBadge(value) {
+    return badgeFor(value, { PASS: "status-pass", BLOCK: "status-block", UNKNOWN: "status-unknown" });
+  }
+
+  function fulfillmentBadge(value) {
+    return badgeFor(value, {
+      FULFILLED: "status-pass", UNFULFILLED: "status-block", UNKNOWN: "status-unknown",
+      NOT_DECLARED: "status-neutral", SATISFIED: "status-pass", UNSATISFIED: "status-block"
+    });
+  }
+
+  function scopeBadge(value) {
+    return badgeFor(value, { TRUSTED: "status-pass", UNTRUSTED: "status-block", NOT_SUPPLIED: "status-unknown" });
+  }
+
+  function traceBadge(value) {
+    return badgeFor(value, { VERIFIED: "status-pass", UNVERIFIED: "status-unknown", NOT_SUPPLIED: "status-unknown" });
+  }
+
+  function relationshipBadge(value) {
+    return badgeFor(value, {
+      MATCH: "status-pass", SAVE_NOISE: "status-pass", SEMANTIC_DRIFT: "status-block",
+      UNVERIFIABLE: "status-unknown", NOT_AVAILABLE: "status-unknown"
+    });
+  }
+
+  function authBadge(value) {
+    return badgeFor(value, { APPROVED: "auth-approved", UNAUTHORIZED: "auth-unauthorized", UNKNOWN: "auth-unknown" });
+  }
+
+  function levelBadge(value) {
+    return badgeFor(value, { OPERATION: "level-operation", INTERVAL: "level-interval", UNKNOWN: "level-unknown" });
+  }
+
+  function severityBadge(value) {
+    return badgeFor(value, { BLOCKING: "severity-blocking", DEGRADED: "severity-degraded", INFO: "severity-info" });
+  }
+
+  function trustBadge(value) {
+    return badgeFor(value, {
+      OWNER_PIN: "status-pass", LOCAL_WORKSPACE: "status-neutral",
+      UNTRUSTED_HINT: "status-unknown", CALLER_SUPPLIED: "status-neutral"
+    });
+  }
+
+  function receiptBadge(value) {
+    return badgeFor(value, {
+      MATCH: "receipt-match", MISMATCH: "receipt-mismatch", MISSING: "receipt-missing",
+      INVALID: "receipt-invalid", NOT_CHECKED: "receipt-not_checked"
+    });
+  }
+
+  function kv(label) {
+    var children = Array.prototype.slice.call(arguments, 1);
+    var value = el("span", { className: "kv-value" });
+    flatten(children).forEach(function (child) {
+      if (child === null || child === undefined || child === false) return;
+      value.appendChild(child instanceof Node ? child : document.createTextNode(String(child)));
+    });
+    return el("div", { className: "kv" }, el("span", { className: "kv-label" }, label), value);
+  }
+
+  function empty(message) {
+    return el("p", { className: "empty" }, message);
+  }
+
+  function table(headers, rows) {
+    var head = el("thead", {}, el("tr", {}, headers.map(function (header) { return el("th", {}, header); })));
+    var body = el("tbody", {}, rows);
+    return el("div", { className: "table-wrap" }, el("table", {}, head, body));
+  }
+
+  function bulletList(items) {
+    return el("ul", { className: "small" }, items.map(function (item) { return el("li", {}, item); }));
+  }
+
+  function revLabel(revisionId) {
+    return REVISION_LABELS[revisionId] || (revisionId ? shortHash(revisionId) : "—");
+  }
+
+  function splitKey(key) {
+    try {
+      var parts = JSON.parse(key);
+      if (Array.isArray(parts) && parts.length === 3) {
+        if (parts[2] === "pad_net") {
+          try {
+            var pad = JSON.parse(parts[1]);
+            if (Array.isArray(pad) && pad.length === 3 && pad[0] === "pad") {
+              return { document: parts[0], object: pad[1], field: parts[2], designator: pad[1], pad: pad[2] };
+            }
+          } catch (ignored) {}
+        }
+        return { document: parts[0], object: parts[1], field: parts[2], designator: parts[1], pad: null };
+      }
+    } catch (ignored) {}
+    return { document: null, object: null, field: null, designator: null, pad: null };
+  }
+
+  function fieldLabel(field) {
+    return FIELD_LABELS[field] || text(field);
+  }
+
+  function designatorLabel(change) {
+    var designator = change.designator || change.object || "—";
+    return change.pad ? designator + " · pad " + change.pad : designator;
+  }
+
+  function deltaLabel(delta) {
+    var parts = splitKey(delta.key);
+    return (parts.designator || "?") + " · " + fieldLabel(parts.field) + ": " + valueText(delta.before) + " → " + valueText(delta.after);
+  }
+
+  function deltaTable(deltas) {
+    if (!deltas || !deltas.length) { return empty("No changes."); }
+    var rows = deltas.map(function (delta) {
+      var parts = splitKey(delta.key);
+      return el("tr", {},
+        el("td", {}, parts.designator || "—"),
+        el("td", {}, fieldLabel(parts.field)),
+        el("td", {}, valueText(delta.before)),
+        el("td", {}, valueText(delta.after)));
+    });
+    return table(["Designator", "Field", "Before", "After"], rows);
+  }
+
+  function searchableChange(change) {
+    var level = change.localization ? change.localization.level : "";
+    var ops = change.localization ? change.localization.attributed_ops.join(" ") : "";
+    return [change.designator, change.object, change.field, change.key, change.before, change.after,
+      change.authorization, change.authorization_basis, level, ops].join(" ").toLowerCase();
+  }
+
+  function searchableOperation(operation) {
+    return [operation.action, operation.operation_id, operation.executor,
+      operation.verification_note, operation.sequence].join(" ").toLowerCase();
+  }
+
+  function evidenceDetails(change) {
+    var details = el("details", {});
+    details.appendChild(el("summary", {}, change.evidence.operation_ids.length + " op / " + change.evidence.snapshot_hashes.length + " snapshot"));
+    details.appendChild(kv("Identity", code(change.key)));
+    details.appendChild(kv("Change id", hashChip(change.id)));
+    if (change.localization) {
+      details.appendChild(kv("Attribution", levelBadge(change.localization.level),
+        " " + revLabel(change.localization.before_revision) + " → " + revLabel(change.localization.after_revision)));
+      details.appendChild(kv("Attributed operations", change.localization.attributed_ops.length
+        ? change.localization.attributed_ops.join(", ") : "none"));
+    }
+    details.appendChild(kv("Snapshot hashes", change.evidence.snapshot_hashes.length
+      ? change.evidence.snapshot_hashes.map(function (value) { return el("div", {}, hashChip(value)); })
+      : "none"));
+    if (change.evidence.observation_refs.length) {
+      var refs = el("div", {});
+      change.evidence.observation_refs.forEach(function (ref) {
+        refs.appendChild(el("div", { className: "small" }, code(ref.path), " · ",
+          ref.present ? (ref.matches ? "hash match" : "hash mismatch") : "missing"));
+      });
+      details.appendChild(kv("Observation refs", refs));
+    } else {
+      details.appendChild(kv("Observation refs", "none"));
+    }
+    return details;
+  }
+
+  function changeTable(changes, options) {
+    options = options || {};
+    if (!changes.length) { return empty(options.emptyMessage || "No changes."); }
+    var headers = ["Designator", "Field", "Before", "After", "Authorization", "Localization", "Evidence"];
+    if (options.fulfillment) { headers.push("Requirement"); }
+    var rows = changes.map(function (change) {
+      var cells = [
+        el("td", {}, designatorLabel(change)),
+        el("td", {}, fieldLabel(change.field)),
+        el("td", {}, valueText(change.before)),
+        el("td", {}, valueText(change.after)),
+        el("td", {}, authBadge(change.authorization)),
+        el("td", {}, change.localization ? levelBadge(change.localization.level) : el("span", { className: "muted" }, "none")),
+        el("td", {}, evidenceDetails(change))
+      ];
+      if (options.fulfillment) {
+        cells.push(el("td", {}, change.fulfillment ? fulfillmentBadge(change.fulfillment.status) : el("span", { className: "muted" }, "—")));
+      }
+      return el("tr", {}, cells);
+    });
+    return table(headers, rows);
+  }
+
+  function gapList(gaps) {
+    if (!gaps.length) { return empty("No evidence gaps were reported by the Core Engine."); }
+    var list = el("div", { className: "gap-list" });
+    gaps.forEach(function (gap) {
+      list.appendChild(el("div", { className: "gap-item severity-" + gap.severity.toLowerCase() },
+        el("div", { className: "gap-head" },
+          severityBadge(gap.severity),
+          el("span", { className: "gap-code" }, gap.code),
+          el("span", { className: "gap-source" }, gap.source)),
+        el("div", {}, gap.detail)));
+    });
+    return list;
+  }
+
+  function operationDetails(operation) {
+    var details = el("details", { className: "operation" });
+    details.appendChild(el("summary", {},
+      "#" + operation.sequence + " · " + operation.action + " · " +
+      (operation.verified ? "verified" : "unverified") + " · " +
+      (operation.usable ? "usable" : "unusable")));
+    details.appendChild(kv("Operation id", hashChip(operation.operation_id)));
+    details.appendChild(kv("Executor", operation.executor));
+    details.appendChild(kv("Revision edge", revLabel(operation.before_revision) + " → " + revLabel(operation.after_revision)));
+    details.appendChild(kv("Snapshots", hashChip(operation.before_snapshot), " → ", hashChip(operation.after_snapshot)));
+    details.appendChild(kv("Entry hash", hashChip(operation.entry_hash)));
+    details.appendChild(kv("Observation",
+      operation.observation.present ? hashChip(operation.observation.sha256) : el("span", { className: "badge status-unknown" }, "missing"),
+      " " + operation.observation.path));
+    details.appendChild(kv("Verification", operation.verification_note));
+    if (operation.claims.length) {
+      var claims = el("div", { className: "small" });
+      operation.claims.forEach(function (claim) { claims.appendChild(el("div", {}, deltaLabel(claim))); });
+      details.appendChild(kv("Claims", claims));
+    } else {
+      details.appendChild(kv("Claims", "none"));
+    }
+    return details;
+  }
+
+  function verdictCard(label, status, detail) {
+    return el("div", { className: "verdict-card" },
+      el("span", { className: "verdict-label" }, label),
+      el("div", { className: "verdict-status" }, statusBadge(status)),
+      detail ? el("div", { className: "verdict-detail" }, detail) : null);
+  }
+
+  function renderHeader() {
+    $("generated-at").textContent = data.generated_at;
+    $("review-title").textContent = data.task.task_id + " · " + data.run.run_id;
+    $("review-meta").textContent = "Project " + data.task.project_id +
+      " · executor " + data.run.executor +
+      " · " + plural(data.timeline.revisions.length, "revision") +
+      " · " + plural(data.timeline.edges.length, "revision edge");
+    var row = clear($("verdict-row"));
+    row.appendChild(verdictCard("Overall (historical)", data.overview.overall.status,
+      data.overview.overall.reasons.join(", ")));
+    row.appendChild(verdictCard("Current", data.overview.current.status, "baseline to final revision"));
+    row.appendChild(verdictCard("Historical", data.overview.history.status, "all revision edges"));
+    row.appendChild(verdictCard("Working project", data.overview.working_project.overall.status,
+      data.overview.working_project.status));
+  }
+
+  function renderQuestions() {
+    $("q-requested").textContent = data.intent.objective || "No objective recorded.";
+    $("q-executed").textContent = plural(data.timeline.revisions.length, "revision") + ", " +
+      plural(data.run.operation_count, "recorded operation") + ", " +
+      plural(data.intent_scope.final_semantic_delta.length, "final semantic change") + ".";
+    var unauthorized = data.overview.unauthorized_changes.length;
+    if (unauthorized) {
+      $("q-unauthorized").textContent = plural(unauthorized, "unauthorized change") +
+        (unauthorized === 1 ? " was" : " were") + " confirmed by the Core Engine.";
+    } else if (data.overview.working_project.status === "SEMANTIC_DRIFT") {
+      $("q-unauthorized").textContent = "No unauthorized change was confirmed in the recorded " +
+        "revisions, but the working project has drifted since the last revision.";
+    } else if (data.overview.scope_trust.state === "TRUSTED") {
+      $("q-unauthorized").textContent = data.overview.overall.evidence_complete
+        ? "No unauthorized change was confirmed."
+        : "No unauthorized change was confirmed, but the evidence is incomplete.";
+    } else {
+      $("q-unauthorized").textContent = "Cannot be determined: the approved scope is not trusted.";
+    }
+    if (unauthorized) {
+      var levels = [];
+      var revisions = [];
+      data.overview.unauthorized_changes.forEach(function (change) {
+        var level = change.localization ? change.localization.level : "UNKNOWN";
+        if (levels.indexOf(level) < 0) { levels.push(level); }
+        var label = revLabel(change.localization ? change.localization.after_revision : null);
+        if (revisions.indexOf(label) < 0) { revisions.push(label); }
+      });
+      $("q-located").textContent = "Confirmed at " + levels.join(", ") +
+        "; revision interval(s): " + revisions.join(", ") + ".";
+    } else if (data.overview.evidence_gaps.length) {
+      $("q-located").textContent = "No unauthorized change was confirmed. " +
+        data.overview.evidence_gaps.length + " evidence gap(s) remain; see Evidence gaps.";
+    } else {
+      $("q-located").textContent = "No problem was introduced in the recorded revisions.";
+    }
+  }
+
+  function renderNotices() {
+    var notices = [];
+    var overview = data.overview;
+    if (data.receipt.verification === "MISMATCH") {
+      notices.push(["BLOCKING", "Stored receipt mismatch",
+        "The stored receipt does not match a receipt recomputed from the recorded revisions and supplied owner pins. The verdicts below are recomputed from evidence; the stored claim is not trusted."]);
+    } else if (data.receipt.verification === "INVALID") {
+      notices.push(["BLOCKING", "Stored receipt invalid",
+        "The stored receipt cannot be parsed. The verdicts below are recomputed from evidence."]);
+    } else if (data.receipt.verification === "MISSING") {
+      notices.push(["INFO", "Stored receipt missing",
+        "No stored receipt exists for this run. The report recomputes one from the recorded revisions and supplied owner pins."]);
+    }
+    if (overview.scope_trust.state !== "TRUSTED") {
+      notices.push(["BLOCKING", "Untrusted approved scope",
+        overview.scope_trust.problem || "No independently pinned approved scope is available."]);
+    }
+    if (overview.trace_trust.state === "UNVERIFIED") {
+      notices.push(["DEGRADED", "Operation trace not verified",
+        "Operation evidence does not verify against the supplied trace head; change attribution may remain at INTERVAL."]);
+    } else if (overview.trace_trust.state === "NOT_SUPPLIED") {
+      notices.push(["DEGRADED", "Operation trace not supplied",
+        "No externally pinned operation trace is available; change attribution may remain at INTERVAL."]);
+    }
+    if (overview.working_project.status === "SEMANTIC_DRIFT") {
+      notices.push(["BLOCKING", "Working project drift",
+        "The working project differs semantically from the last recorded revision. The historical receipt is unchanged; the working verdict reflects the later state."]);
+    }
+    var root = clear($("global-notices"));
+    if (!notices.length) {
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
+    notices.forEach(function (notice) {
+      root.appendChild(el("div", { className: "notice notice-" + notice[0].toLowerCase() },
+        severityBadge(notice[0]),
+        el("strong", {}, notice[1]),
+        el("span", {}, notice[2])));
+    });
+  }
+
+  function scopeTrustBlock(scope) {
+    var block = el("div", {});
+    block.appendChild(kv("State", scopeBadge(scope.state), scope.problem ? " " + scope.problem : ""));
+    block.appendChild(kv("Scope supplied", booleanText(scope.scope_supplied)));
+    block.appendChild(kv("Pinned digest", hashChip(scope.pinned_scope_hash)));
+    block.appendChild(kv("Local digest", hashChip(scope.scope_hash)));
+    block.appendChild(kv("Pin matches", booleanText(scope.pin_matches)));
+    block.appendChild(kv("Approver", text(scope.approver)));
+    block.appendChild(kv("Approver separated", booleanText(scope.approver_separated)));
+    block.appendChild(kv("Intent bound", booleanText(scope.intent_bound)));
+    block.appendChild(kv("Baseline bound", booleanText(scope.baseline_bound)));
+    block.appendChild(kv("Requirements", scopeBadge(scope.requirements.state),
+      scope.requirements.problem ? " " + scope.requirements.problem : ""));
+    return block;
+  }
+
+  function traceTrustBlock(trace) {
+    var block = el("div", {});
+    block.appendChild(kv("State", traceBadge(trace.state), trace.problem ? " " + trace.problem : ""));
+    block.appendChild(kv("External head", hashChip(trace.expected_head)));
+    block.appendChild(kv("Recorded hint", hashChip(trace.recorded_head_hint)));
+    block.appendChild(kv("Registry", trace.registry_supplied
+      ? (trace.registry_entries + " operation id(s)") : "not supplied"));
+    block.appendChild(kv("Operations", trace.operations + " recorded / " + trace.usable_operations + " usable"));
+    block.appendChild(kv("Edges", trace.verified_edges + " verified / " + trace.required_edges + " required"));
+    block.appendChild(kv("Observation problems", trace.observation_problems.length
+      ? bulletList(trace.observation_problems) : "none"));
+    return block;
+  }
+
+  function renderOverview() {
+    var overview = data.overview;
+    var verdicts = clear($("overview-verdicts"));
+    verdicts.appendChild(kv("Overall", statusBadge(overview.overall.status), " " + overview.overall.reasons.join(", ")));
+    verdicts.appendChild(kv("Current", statusBadge(overview.current.status),
+      " " + overview.current.violations.length + " violation(s), " + overview.current.unknown.length + " unknown item(s)"));
+    verdicts.appendChild(kv("Historical", statusBadge(overview.history.status),
+      " " + overview.history.violations.length + " violation(s), " + overview.history.unknown.length + " unknown item(s)"));
+    verdicts.appendChild(kv("Evidence complete", booleanText(overview.overall.evidence_complete)));
+    verdicts.appendChild(kv("Scope verified", booleanText(overview.overall.scope_verified)));
+    verdicts.appendChild(kv("Trace verified", booleanText(overview.overall.trace_verified)));
+    verdicts.appendChild(kv("Fulfillment", fulfillmentBadge(overview.task_fulfillment.status)));
+
+    var trust = clear($("overview-trust"));
+    trust.appendChild(el("h3", {}, "Approved scope"));
+    trust.appendChild(scopeTrustBlock(overview.scope_trust));
+    trust.appendChild(el("h3", {}, "Operation trace"));
+    trust.appendChild(traceTrustBlock(overview.trace_trust));
+
+    var fulfillment = clear($("overview-fulfillment"));
+    fulfillment.appendChild(kv("Status", fulfillmentBadge(overview.task_fulfillment.status)));
+    if (overview.task_fulfillment.required.length) {
+      var rows = overview.task_fulfillment.required.map(function (outcome) {
+        return el("tr", {},
+          el("td", {}, deltaLabel(outcome.change)),
+          el("td", {}, fulfillmentBadge(outcome.status)),
+          el("td", {}, valueText(outcome.observed)));
+      });
+      fulfillment.appendChild(table(["Required change", "Status", "Observed"], rows));
+    } else {
+      fulfillment.appendChild(empty("No required changes were declared for this task."));
+    }
+    if (overview.task_fulfillment.unknown.length) {
+      fulfillment.appendChild(kv("Unknown", bulletList(overview.task_fulfillment.unknown)));
+    }
+
+    var working = clear($("overview-working"));
+    working.appendChild(kv("Relationship", relationshipBadge(overview.working_project.status),
+      " " + overview.working_project.note));
+    working.appendChild(kv("Historical receipt", statusBadge(overview.overall.status),
+      " does not include later working-project drift"));
+    working.appendChild(kv("Working verdict", statusBadge(overview.working_project.overall.status)));
+    working.appendChild(kv("Reference revision", revLabel(overview.working_project.reference_revision_id)));
+    working.appendChild(kv("Reference snapshot", hashChip(overview.working_project.reference_snapshot)));
+    working.appendChild(kv("Working snapshot", hashChip(overview.working_project.working_snapshot)));
+    if (overview.working_project.verdict.violations.length) {
+      working.appendChild(el("h3", {}, "Unrecorded changes in the working project"));
+      working.appendChild(deltaTable(overview.working_project.verdict.violations));
+    }
+    if (overview.working_project.unknown.length) {
+      working.appendChild(kv("Unknown", bulletList(overview.working_project.unknown)));
+    }
+
+    var unauthorized = clear($("overview-unauthorized"));
+    if (overview.unauthorized_changes.length) {
+      unauthorized.appendChild(changeTable(overview.unauthorized_changes));
+    } else if (overview.scope_trust.state === "TRUSTED") {
+      unauthorized.appendChild(empty("No unauthorized change was confirmed in the recorded revisions."));
+    } else {
+      unauthorized.appendChild(empty("No unauthorized change can be confirmed because the approved scope is not trusted."));
+    }
+
+    var gaps = clear($("overview-gaps"));
+    gaps.appendChild(gapList(overview.evidence_gaps));
+
+    var run = clear($("overview-run"));
+    run.appendChild(kv("Task", data.task.task_id));
+    run.appendChild(kv("Run", data.run.run_id));
+    run.appendChild(kv("Project", data.task.project_id));
+    run.appendChild(kv("Executor", data.run.executor));
+    run.appendChild(kv("Created", data.run.created_at));
+    run.appendChild(kv("Revisions", String(data.run.revision_count)));
+    run.appendChild(kv("Operations", String(data.run.operation_count)));
+    run.appendChild(kv("Generated", data.generated_at));
+    run.appendChild(kv("Task path", code(data.source.task_path)));
+    run.appendChild(kv("Run path", code(data.source.run_path)));
+    run.appendChild(kv("Pins", data.source.pins_path ? code(data.source.pins_path) : "none supplied"));
+    run.appendChild(kv("Receipt", data.source.receipt_path ? code(data.source.receipt_path) : "none"));
+  }
+
+  function renderIntent() {
+    var intent = data.intent_scope;
+    var objective = clear($("intent-objective"));
+    objective.appendChild(kv("Task", data.task.task_id));
+    objective.appendChild(kv("Project", data.task.project_id));
+    objective.appendChild(kv("Objective", data.intent.objective));
+    objective.appendChild(kv("Executor", data.task.executor));
+    objective.appendChild(kv("Acceptance fields", data.intent.acceptance_fields.join(", ")));
+    objective.appendChild(kv("Intent hash", hashChip(data.intent.intent_hash)));
+
+    var scope = clear($("intent-scope-trust"));
+    scope.appendChild(kv("Approved scope", scopeBadge(intent.approved_scope.state),
+      intent.approved_scope.problem ? " " + intent.approved_scope.problem : ""));
+    scope.appendChild(kv("Pin matches", booleanText(intent.approved_scope.pin_matches)));
+    scope.appendChild(kv("Required changes", scopeBadge(intent.required_changes.state),
+      intent.required_changes.problem ? " " + intent.required_changes.problem : ""));
+    scope.appendChild(kv("Requirements pin matches", booleanText(intent.required_changes.pin_matches)));
+    scope.appendChild(kv("Approver", text(intent.approved_scope.approver)));
+
+    clear($("intent-approved")).appendChild(changeTable(intent.approved_scope.changes, {
+      emptyMessage: intent.approved_scope.available
+        ? "The approved scope contains no changes." : "No approved scope is available."
+    }));
+    clear($("intent-required")).appendChild(changeTable(intent.required_changes.changes, {
+      fulfillment: true,
+      emptyMessage: intent.required_changes.declared
+        ? "No required changes were declared." : "This task declares no required changes."
+    }));
+    clear($("intent-final")).appendChild(changeTable(intent.final_semantic_delta, {
+      emptyMessage: "No semantic delta exists between the baseline and final revision."
+    }));
+
+    var unfulfilled = clear($("intent-unfulfilled"));
+    if (intent.unfulfilled_requirements.length) {
+      unfulfilled.appendChild(table(["Requirement", "Status", "Observed"],
+        intent.unfulfilled_requirements.map(function (item) {
+          return el("tr", {},
+            el("td", {}, deltaLabel(item.change)),
+            el("td", {}, fulfillmentBadge(item.status)),
+            el("td", {}, valueText(item.observed)));
+        })));
+    } else {
+      unfulfilled.appendChild(empty("All declared requirements are satisfied."));
+    }
+
+    var unauthorized = clear($("intent-unauthorized"));
+    if (intent.unauthorized_changes.length) {
+      unauthorized.appendChild(changeTable(intent.unauthorized_changes));
+    } else {
+      unauthorized.appendChild(empty("No unauthorized change was confirmed in the recorded revisions."));
+    }
+  }
+
+  var timelineState = { level: "ALL", query: "" };
+
+  function renderTimelineRevisions() {
+    var container = clear($("timeline-revisions"));
+    var list = el("div", { className: "rev-list" });
+    data.timeline.revisions.forEach(function (revision) {
+      list.appendChild(el("article", { className: "rev" },
+        el("div", { className: "rev-title" }, revision.label + " · " + (revision.comparable ? "comparable" : "not comparable")),
+        el("div", { className: "small muted" }, Object.keys(revision.files).length + " native file(s)"),
+        hashLine("revision", revision.revision_id),
+        hashLine("snapshot", revision.snapshot_hash),
+        hashLine("semantic", revision.semantic_hash),
+        revision.unknown.length ? el("div", { className: "small" }, "Unknown: " + revision.unknown.join("; ")) : null));
+    });
+    container.appendChild(list);
+  }
+
+  function renderTimeline() {
+    renderTimelineRevisions();
+    var root = clear($("timeline-edges"));
+    var query = timelineState.query.trim().toLowerCase();
+    data.timeline.edges.forEach(function (edge) {
+      var changes = edge.changes.filter(function (change) {
+        if (timelineState.level !== "ALL" && (!change.localization || change.localization.level !== timelineState.level)) {
+          return false;
+        }
+        if (!query) { return true; }
+        return searchableChange(change).indexOf(query) >= 0 ||
+          edge.operations.some(function (operation) { return searchableOperation(operation).indexOf(query) >= 0; });
+      });
+      var article = el("article", { className: "edge" });
+      article.appendChild(el("div", { className: "edge-head" },
+        el("div", {},
+          el("div", { className: "edge-title" }, edge.from.label + " → " + edge.to.label),
+          el("div", { className: "small muted" }, plural(edge.changes.length, "change") + " · " + plural(edge.operations.length, "operation"))),
+        el("div", { className: "edge-badges" },
+          el("span", { className: "badge status-neutral" }, "edge " + edge.index),
+          edge.operations.some(function (operation) { return operation.verified; })
+            ? el("span", { className: "badge status-pass" }, "trace verified")
+            : el("span", { className: "badge status-unknown" }, "trace not verified"),
+          edge.gaps.length
+            ? el("span", { className: "badge status-unknown" }, edge.gaps.length + " gap(s)")
+            : el("span", { className: "badge status-pass" }, "no edge gaps"))));
+      var body = el("div", { className: "edge-body" });
+      body.appendChild(el("h3", {}, "Changes"));
+      body.appendChild(changes.length
+        ? changeTable(changes)
+        : empty(query || timelineState.level !== "ALL"
+          ? "No changes on this edge match the filter."
+          : "No semantic change was observed on this edge."));
+      body.appendChild(el("h3", {}, "Operation evidence"));
+      if (edge.operations.length) {
+        edge.operations.forEach(function (operation) { body.appendChild(operationDetails(operation)); });
+      } else {
+        body.appendChild(empty("No operation record is anchored to this revision edge."));
+      }
+      if (edge.gaps.length) {
+        body.appendChild(el("h3", {}, "Edge evidence gaps"));
+        body.appendChild(gapList(edge.gaps));
+      }
+      article.appendChild(body);
+      root.appendChild(article);
+    });
+  }
+
+  var changeState = { authorization: "ALL", field: "ALL", query: "" };
+
+  function renderChangeInspector() {
+    var filtered = data.changes.filter(function (change) {
+      if (changeState.authorization !== "ALL" && change.authorization !== changeState.authorization) { return false; }
+      if (changeState.field !== "ALL" && change.field !== changeState.field) { return false; }
+      if (!changeState.query) { return true; }
+      return searchableChange(change).indexOf(changeState.query.toLowerCase()) >= 0;
+    });
+    $("change-count").textContent = filtered.length + " of " + plural(data.changes.length, "change");
+    clear($("change-list")).appendChild(changeTable(filtered, {
+      emptyMessage: "No semantic changes match the filter."
+    }));
+  }
+
+  function renderReceipt() {
+    var receipt = data.receipt;
+    var verification = clear($("receipt-verification"));
+    verification.appendChild(kv("Verification", receiptBadge(receipt.verification), " " + receipt.verification_detail));
+    verification.appendChild(kv("Stored receipt", receipt.stored.available
+      ? receipt.stored.path + " (" + receipt.stored.size + " bytes)" : "not available"));
+    verification.appendChild(kv("Selection note", receipt.verification_note || "—"));
+    verification.appendChild(kv("Scope", receipt.note));
+
+    var hashes = clear($("receipt-hashes"));
+    hashes.appendChild(kv("Stored SHA-256", hashChip(receipt.stored.sha256)));
+    hashes.appendChild(kv("Recomputed SHA-256", hashChip(receipt.recomputed.sha256)));
+    hashes.appendChild(kv("Equal", booleanText(receipt.stored.sha256
+      ? receipt.stored.sha256 === receipt.recomputed.sha256 : null)));
+
+    var anchors = clear($("receipt-anchors"));
+    anchors.appendChild(kv("Scope hash", hashChip(receipt.anchors.scope_hash)));
+    anchors.appendChild(kv("Pinned scope", hashChip(receipt.anchors.pinned_scope_hash)));
+    anchors.appendChild(kv("Requirements hash", hashChip(receipt.anchors.requirements_hash)));
+    anchors.appendChild(kv("Pinned requirements", hashChip(receipt.anchors.pinned_requirements_hash)));
+    anchors.appendChild(kv("Trace head", hashChip(receipt.anchors.trace_head)));
+    anchors.appendChild(kv("Pinned trace head", hashChip(receipt.anchors.pinned_trace_head)));
+    anchors.appendChild(kv("Trace anchor", hashChip(receipt.anchors.trace_anchor)));
+    anchors.appendChild(kv("Trace verified", booleanText(receipt.anchors.trace_verified)));
+
+    var recheck = clear($("receipt-recheck"));
+    if (receipt.independent_recheck) {
+      recheck.appendChild(el("p", { className: "small muted" },
+        "Run this command in a checkout of the same revision to recompute the stored receipt from its evidence."));
+      recheck.appendChild(el("pre", { className: "command" }, receipt.independent_recheck.display));
+      recheck.appendChild(el("button", {
+        type: "button", className: "link-button",
+        dataset: { copy: receipt.independent_recheck.display }, text: "copy command"
+      }));
+    } else {
+      recheck.appendChild(empty("No stored receipt is available for an independent recheck."));
+    }
+
+    var sources = clear($("receipt-sources"));
+    sources.appendChild(table(["Source", "Kind", "Trust", "Present", "SHA-256", "Note"],
+      data.evidence.sources.map(function (source) {
+        return el("tr", {},
+          el("td", {}, code(source.id)),
+          el("td", {}, source.kind),
+          el("td", {}, trustBadge(source.trust)),
+          el("td", {}, booleanText(source.present)),
+          el("td", {}, hashChip(source.sha256)),
+          el("td", { className: "small" }, source.note || "—"));
+      })));
+
+    var limitations = clear($("receipt-limitations"));
+    limitations.appendChild(bulletList(data.limitations));
+
+    $("receipt-raw").textContent = JSON.stringify(data, null, 2);
+    $("receipt-stored-raw").textContent = receipt.stored.document
+      ? JSON.stringify(receipt.stored.document, null, 2) : "not available";
+    $("receipt-recomputed-raw").textContent = JSON.stringify(receipt.recomputed.document, null, 2);
+  }
+
+  function renderFooter() {
+    $("footer-schema").textContent = data.schema + " · " + data.generator.name + " " +
+      data.generator.version + " · generated " + data.generated_at;
+  }
+
+  function setupTabs() {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+    function activate(name) {
+      buttons.forEach(function (button) {
+        var active = button.dataset.tab === name;
+        button.setAttribute("aria-selected", active ? "true" : "false");
+        button.tabIndex = active ? 0 : -1;
+      });
+      document.querySelectorAll("[data-panel]").forEach(function (panel) {
+        panel.hidden = panel.dataset.panel !== name;
+      });
+    }
+    buttons.forEach(function (button, index) {
+      button.addEventListener("click", function () { activate(button.dataset.tab); });
+      button.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") { return; }
+        event.preventDefault();
+        var direction = event.key === "ArrowRight" ? 1 : -1;
+        var next = (index + direction + buttons.length) % buttons.length;
+        buttons[next].focus();
+        activate(buttons[next].dataset.tab);
+      });
+    });
+    activate("overview");
+  }
+
+  function setupFilters() {
+    $("timeline-level").addEventListener("change", function (event) {
+      timelineState.level = event.target.value;
+      renderTimeline();
+    });
+    $("timeline-search").addEventListener("input", function (event) {
+      timelineState.query = event.target.value;
+      renderTimeline();
+    });
+    $("change-authorization").addEventListener("change", function (event) {
+      changeState.authorization = event.target.value;
+      renderChangeInspector();
+    });
+    $("change-field").addEventListener("change", function (event) {
+      changeState.field = event.target.value;
+      renderChangeInspector();
+    });
+    $("change-search").addEventListener("input", function (event) {
+      changeState.query = event.target.value;
+      renderChangeInspector();
+    });
+
+    var fields = [];
+    data.changes.forEach(function (change) {
+      if (change.field && fields.indexOf(change.field) < 0) { fields.push(change.field); }
+    });
+    data.intent_scope.final_semantic_delta.forEach(function (change) {
+      if (change.field && fields.indexOf(change.field) < 0) { fields.push(change.field); }
+    });
+    fields.sort();
+    fields.forEach(function (field) {
+      $("change-field").appendChild(el("option", { value: field }, fieldLabel(field)));
+    });
+  }
+
+  function setupCopyAndReveal() {
+    document.addEventListener("click", function (event) {
+      var reveal = event.target.closest("button[data-reveal]");
+      if (reveal) {
+        var value = reveal.dataset.reveal;
+        var label = reveal.parentElement.querySelector(".hash-value");
+        if (!label) { return; }
+        var showing = label.dataset.full === "true";
+        label.textContent = showing ? shortHash(value) : value;
+        label.dataset.full = showing ? "false" : "true";
+        reveal.textContent = showing ? "show" : "hide";
+        return;
+      }
+      var copy = event.target.closest("button[data-copy]");
+      if (copy) {
+        copyValue(copy.dataset.copy, copy);
+      }
+    });
+  }
+
+  function copyValue(value, button) {
+    var original = button.textContent;
+    function done(label) {
+      button.textContent = label;
+      window.setTimeout(function () { button.textContent = original; }, 1200);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(value).then(function () { done("copied"); },
+        function () { fallbackCopy(value, done); });
+    } else {
+      fallbackCopy(value, done);
+    }
+  }
+
+  function fallbackCopy(value, done) {
+    var area = document.createElement("textarea");
+    area.value = value;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand("copy");
+      done("copied");
+    } catch (ignored) {
+      done("copy failed");
+    }
+    document.body.removeChild(area);
+  }
+
+  renderHeader();
+  renderQuestions();
+  renderNotices();
+  renderOverview();
+  renderIntent();
+  renderTimeline();
+  renderChangeInspector();
+  renderReceipt();
+  renderFooter();
+  setupTabs();
+  setupFilters();
+  setupCopyAndReveal();
+})();
+</script>
+</body>
+</html>
