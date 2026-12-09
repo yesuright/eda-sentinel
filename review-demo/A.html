@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -208,6 +208,8 @@ code, .mono {
 }
 
 .masthead-tools { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.display-controls { display: inline-flex; align-items: center; gap: 0.4rem; }
+#language-select { appearance: auto; }
 
 .snapshot-note {
   display: flex;
@@ -1153,7 +1155,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">跳到复核正文</a>
+<a class="skip-link" href="#main" data-i18n="Skip to review content">Skip to review content</a>
 
 <header class="masthead">
   <div class="brand">
@@ -1164,20 +1166,26 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       <circle cx="16.8" cy="12.2" r="1.7" fill="currentColor"/>
     </svg>
     <span class="brand-name">EDA Sentinel</span>
-    <span class="brand-tagline">Agent-Centric EDA Flight Recorder</span>
+    <span class="brand-tagline" data-i18n="Agent-Centric EDA Flight Recorder">Agent-Centric EDA Flight Recorder</span>
   </div>
   <div class="masthead-tools">
     <p class="snapshot-note">
       <span class="snapshot-dot" aria-hidden="true"></span>
-      <span>静态快照 Static snapshot · 生成于 <span id="generated-at">…</span> · 生成后不持续监控工程</span>
+      <span id="snapshot-text"></span>
     </p>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">主题 Theme</button>
+    <div class="display-controls">
+      <select id="language-select" class="theme-toggle" aria-label="Language" data-i18n-label="Language">
+        <option value="en" lang="en">English</option>
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+      </select>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Theme</button>
+    </div>
   </div>
 </header>
 
 <main id="main" class="shell">
   <section class="identity" aria-labelledby="review-title">
-    <p class="eyebrow">设计复核 · Design Review</p>
+    <p class="eyebrow" data-i18n="Design Review">Design Review</p>
     <h1 id="review-title">Review</h1>
     <p class="lead" id="review-objective"></p>
     <ul class="meta" id="review-meta"></ul>
@@ -1185,88 +1193,88 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
 
   <div id="global-notices" class="notices" hidden></div>
 
-  <section class="gateboard" id="verdict-row" aria-label="三个独立判定 Three independent verdicts"></section>
-  <section class="signals" id="signal-row" aria-label="关键信号 Key signals"></section>
+  <section class="gateboard" id="verdict-row" aria-label="Three independent verdicts" data-i18n-label="Three independent verdicts"></section>
+  <section class="signals" id="signal-row" aria-label="Key signals" data-i18n-label="Key signals"></section>
 
-  <section class="questions" aria-label="四个核心问题 Four core questions">
+  <section class="questions" aria-label="Four core questions" data-i18n-label="Four core questions">
     <article class="qcard">
       <span class="q-index">Q1</span>
-      <h2>AI 被要求做什么？<span class="en">What was the AI asked to do?</span></h2>
+      <h2 data-i18n="What was the AI asked to do?">What was the AI asked to do?</h2>
       <p id="q-requested"></p>
-      <button type="button" class="goto" data-goto="intent">查看 Intent &amp; Scope</button>
+      <button type="button" class="goto" data-goto="intent" data-i18n="View Intent &amp; Scope">View Intent &amp; Scope</button>
     </article>
     <article class="qcard">
       <span class="q-index">Q2</span>
-      <h2>AI 实际执行了什么？<span class="en">What did it actually execute?</span></h2>
+      <h2 data-i18n="What did it actually execute?">What did it actually execute?</h2>
       <p id="q-executed"></p>
-      <button type="button" class="goto" data-goto="timeline">查看 Flight Timeline</button>
+      <button type="button" class="goto" data-goto="timeline" data-i18n="View Flight Timeline">View Flight Timeline</button>
     </article>
     <article class="qcard">
       <span class="q-index">Q3</span>
-      <h2>是否存在越权修改？<span class="en">Was there an unauthorized change?</span></h2>
+      <h2 data-i18n="Was there an unauthorized change?">Was there an unauthorized change?</h2>
       <p id="q-unauthorized"></p>
-      <button type="button" class="goto" data-goto="changes" data-filter-auth="UNAUTHORIZED">筛选 UNAUTHORIZED</button>
+      <button type="button" class="goto" data-goto="changes" data-filter-auth="UNAUTHORIZED" data-i18n="Filter unauthorized changes">Filter unauthorized changes</button>
     </article>
     <article class="qcard">
       <span class="q-index">Q4</span>
-      <h2>问题在哪一步引入？<span class="en">Where was the problem introduced?</span></h2>
+      <h2 data-i18n="Where was the problem introduced?">Where was the problem introduced?</h2>
       <p id="q-located"></p>
-      <button type="button" class="goto" data-goto="timeline">查看 Flight Timeline</button>
+      <button type="button" class="goto" data-goto="timeline" data-i18n="View Flight Timeline">View Flight Timeline</button>
     </article>
   </section>
 
-  <nav class="tabs" role="tablist" aria-label="复核区块 Review sections">
+  <nav class="tabs" role="tablist" aria-label="Review sections" data-i18n-label="Review sections">
     <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
-      <span>Overview 总览</span><span class="tab-meta" data-tabmeta="overview"></span>
+      <span data-i18n="Overview">Overview</span><span class="tab-meta" data-tabmeta="overview"></span>
     </button>
     <button type="button" role="tab" id="tab-intent" data-tab="intent" aria-selected="false" aria-controls="panel-intent">
-      <span>Intent &amp; Scope 意图与范围</span><span class="tab-meta" data-tabmeta="intent"></span>
+      <span data-i18n="Intent &amp; Scope">Intent &amp; Scope</span><span class="tab-meta" data-tabmeta="intent"></span>
     </button>
     <button type="button" role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false" aria-controls="panel-timeline">
-      <span>Flight Timeline 飞行时间线</span><span class="tab-meta" data-tabmeta="timeline"></span>
+      <span data-i18n="Flight Timeline">Flight Timeline</span><span class="tab-meta" data-tabmeta="timeline"></span>
     </button>
     <button type="button" role="tab" id="tab-changes" data-tab="changes" aria-selected="false" aria-controls="panel-changes">
-      <span>Semantic Changes 语义变更</span><span class="tab-meta" data-tabmeta="changes"></span>
+      <span data-i18n="Semantic Changes">Semantic Changes</span><span class="tab-meta" data-tabmeta="changes"></span>
     </button>
     <button type="button" role="tab" id="tab-receipt" data-tab="receipt" aria-selected="false" aria-controls="panel-receipt">
-      <span>Design Receipt 设计回执</span><span class="tab-meta" data-tabmeta="receipt"></span>
+      <span data-i18n="Design Receipt">Design Receipt</span><span class="tab-meta" data-tabmeta="receipt"></span>
     </button>
   </nav>
 
   <section class="panel" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
     <div class="blocks">
       <section class="block">
-        <div class="block-head"><h2 class="block-title">判定明细<span class="en">Verdict detail</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Verdict detail">Verdict detail</h2></div>
         <div class="block-body" id="overview-verdicts"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">任务达成<span class="en">Task fulfillment</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Task fulfillment">Task fulfillment</h2></div>
         <div class="block-body" id="overview-fulfillment"></div>
       </section>
       <section class="block block--full">
-        <div class="block-head"><h2 class="block-title">信任锚点<span class="en">Trust anchors</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Trust anchors">Trust anchors</h2></div>
         <div class="block-body" id="overview-trust"></div>
       </section>
       <section class="block block--full">
-        <div class="block-head"><h2 class="block-title">生成时的工作工程<span class="en">Working project at generation time</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Working project at generation time">Working project at generation time</h2></div>
         <div class="block-body" id="overview-working"></div>
       </section>
       <section class="block block--full" id="overview-unauthorized-block">
         <div class="block-head">
-          <h2 class="block-title">越权修改<span class="en">Unauthorized changes</span></h2>
+          <h2 class="block-title" data-i18n="Unauthorized changes">Unauthorized changes</h2>
           <span class="block-meta" id="overview-unauthorized-meta"></span>
         </div>
         <div class="block-body" id="overview-unauthorized"></div>
       </section>
       <section class="block block--full" id="overview-gaps-block">
         <div class="block-head">
-          <h2 class="block-title">证据缺口<span class="en">Evidence gaps</span></h2>
+          <h2 class="block-title" data-i18n="Evidence gaps">Evidence gaps</h2>
           <span class="block-meta" id="overview-gaps-meta"></span>
         </div>
         <div class="block-body" id="overview-gaps"></div>
       </section>
       <section class="block block--full">
-        <div class="block-head"><h2 class="block-title">任务与证据路径<span class="en">Run &amp; source</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Run &amp; source">Run &amp; source</h2></div>
         <div class="block-body" id="overview-run"></div>
       </section>
     </div>
@@ -1275,81 +1283,81 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   <section class="panel" id="panel-intent" data-panel="intent" role="tabpanel" aria-labelledby="tab-intent" hidden>
     <div class="blocks">
       <section class="block">
-        <div class="block-head"><h2 class="block-title">设计意图<span class="en">Design intent</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Design intent">Design intent</h2></div>
         <div class="block-body" id="intent-objective"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">批准范围可信度<span class="en">Approved scope trust</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Approved scope trust">Approved scope trust</h2></div>
         <div class="block-body" id="intent-scope-trust"></div>
       </section>
       <section class="block block--full">
         <div class="block-head">
-          <h2 class="block-title">Owner 批准的变更<span class="en">Owner-approved changes</span></h2>
+          <h2 class="block-title" data-i18n="Owner-approved changes">Owner-approved changes</h2>
           <span class="block-meta" id="intent-approved-meta"></span>
         </div>
         <div class="block-body" id="intent-approved"></div>
       </section>
       <section class="block block--full">
         <div class="block-head">
-          <h2 class="block-title">要求变更<span class="en">Required changes</span></h2>
+          <h2 class="block-title" data-i18n="Required changes">Required changes</h2>
           <span class="block-meta" id="intent-required-meta"></span>
         </div>
         <div class="block-body" id="intent-required"></div>
       </section>
       <section class="block block--full">
         <div class="block-head">
-          <h2 class="block-title">语义增量：Baseline → 最终 Revision<span class="en">Semantic delta</span></h2>
+          <h2 class="block-title" data-i18n="Semantic delta: baseline → final revision">Semantic delta: baseline → final revision</h2>
           <span class="block-meta" id="intent-final-meta"></span>
         </div>
         <div class="block-body" id="intent-final"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">未完成的要求<span class="en">Unfulfilled requirements</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Unfulfilled requirements">Unfulfilled requirements</h2></div>
         <div class="block-body" id="intent-unfulfilled"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">越权修改<span class="en">Unauthorized changes</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Unauthorized changes">Unauthorized changes</h2></div>
         <div class="block-body" id="intent-unauthorized"></div>
       </section>
     </div>
   </section>
 
   <section class="panel" id="panel-timeline" data-panel="timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
-    <div class="toolbar" role="group" aria-label="时间线筛选 Timeline filters">
-      <span class="toolbar-label" id="timeline-level-label">归因 Attribution</span>
+    <div class="toolbar" role="group" aria-label="Timeline filters" data-i18n-label="Timeline filters">
+      <span class="toolbar-label" id="timeline-level-label" data-i18n="Attribution">Attribution</span>
       <div class="seg" id="timeline-level" role="group" aria-labelledby="timeline-level-label">
-        <button type="button" data-level="ALL" aria-pressed="true">全部 All</button>
+        <button type="button" data-level="ALL" aria-pressed="true" data-i18n="All">All</button>
         <button type="button" data-level="OPERATION" aria-pressed="false">OPERATION</button>
         <button type="button" data-level="INTERVAL" aria-pressed="false">INTERVAL</button>
         <button type="button" data-level="UNKNOWN" aria-pressed="false">UNKNOWN</button>
       </div>
-      <label class="toolbar-label" for="timeline-search">搜索 Search</label>
-      <input id="timeline-search" type="search" placeholder="designator、field、operation…">
-      <button type="button" class="link-button" id="timeline-reset">清除筛选</button>
+      <label class="toolbar-label" for="timeline-search" data-i18n="Search">Search</label>
+      <input id="timeline-search" type="search" placeholder="Designator, field, operation…" data-i18n-placeholder="Designator, field, operation…">
+      <button type="button" class="link-button" id="timeline-reset" data-i18n="Clear filters">Clear filters</button>
       <span class="toolbar-count" id="timeline-count"></span>
     </div>
-    <section class="tape-wrap" aria-label="Revision 序列">
+    <section class="tape-wrap" aria-label="Revision sequence" data-i18n-label="Revision sequence">
       <div id="timeline-revisions"></div>
     </section>
     <div id="timeline-edges"></div>
   </section>
 
   <section class="panel" id="panel-changes" data-panel="changes" role="tabpanel" aria-labelledby="tab-changes" hidden>
-    <div class="toolbar" role="group" aria-label="变更筛选 Change filters">
-      <span class="toolbar-label" id="change-authorization-label">授权 Authorization</span>
+    <div class="toolbar" role="group" aria-label="Change filters" data-i18n-label="Change filters">
+      <span class="toolbar-label" id="change-authorization-label" data-i18n="Authorization">Authorization</span>
       <div class="seg" id="change-authorization" role="group" aria-labelledby="change-authorization-label">
-        <button type="button" data-auth="ALL" aria-pressed="true">全部 All</button>
+        <button type="button" data-auth="ALL" aria-pressed="true" data-i18n="All">All</button>
         <button type="button" data-auth="APPROVED" aria-pressed="false">APPROVED</button>
         <button type="button" data-auth="UNAUTHORIZED" aria-pressed="false">UNAUTHORIZED</button>
         <button type="button" data-auth="UNKNOWN" aria-pressed="false">UNKNOWN</button>
       </div>
-      <label class="toolbar-label" for="change-field">字段 Field</label>
+      <label class="toolbar-label" for="change-field" data-i18n="Field">Field</label>
       <select id="change-field">
-        <option value="ALL">全部字段 All fields</option>
+        <option value="ALL" data-i18n="All fields">All fields</option>
       </select>
-      <label class="toolbar-label" for="change-search">搜索 Search</label>
-      <input id="change-search" type="search" placeholder="designator、value、identity…">
-      <button type="button" class="link-button" id="change-reset">清除筛选</button>
+      <label class="toolbar-label" for="change-search" data-i18n="Search">Search</label>
+      <input id="change-search" type="search" placeholder="Designator, value, identity…" data-i18n-placeholder="Designator, value, identity…">
+      <button type="button" class="link-button" id="change-reset" data-i18n="Clear filters">Clear filters</button>
       <span class="toolbar-count" id="change-count"></span>
     </div>
     <section class="block block--full">
@@ -1361,61 +1369,61 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     <div class="blocks">
       <section class="block block--full">
         <div class="block-head">
-          <h2 class="block-title">回执校验<span class="en">Receipt verification</span></h2>
+          <h2 class="block-title" data-i18n="Receipt verification">Receipt verification</h2>
           <span class="block-meta" id="receipt-verification-meta"></span>
         </div>
         <div class="block-body" id="receipt-verification"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">Stored 与 Recomputed 对比<span class="en">Byte comparison</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Byte comparison">Byte comparison</h2></div>
         <div class="block-body" id="receipt-hashes"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">锚点<span class="en">Anchors</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Anchors">Anchors</h2></div>
         <div class="block-body" id="receipt-anchors"></div>
       </section>
       <section class="block block--full">
-        <div class="block-head"><h2 class="block-title">独立复验<span class="en">Independent recheck</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Independent recheck">Independent recheck</h2></div>
         <div class="block-body" id="receipt-recheck"></div>
       </section>
       <section class="block block--full">
         <div class="block-head">
-          <h2 class="block-title">证据来源<span class="en">Evidence sources</span></h2>
+          <h2 class="block-title" data-i18n="Evidence sources">Evidence sources</h2>
           <span class="block-meta" id="receipt-sources-meta"></span>
         </div>
         <div class="block-body" id="receipt-sources"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">Owner pins 来源<span class="en">Owner pins origin</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Owner pins origin">Owner pins origin</h2></div>
         <div class="block-body" id="receipt-pins"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">覆盖范围与报告输入<span class="en">Coverage &amp; report inputs</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Coverage &amp; report inputs">Coverage &amp; report inputs</h2></div>
         <div class="block-body" id="receipt-inputs"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">限制说明<span class="en">Limitations</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Limitations">Limitations</h2></div>
         <div class="block-body" id="receipt-limitations"></div>
       </section>
       <section class="block">
-        <div class="block-head"><h2 class="block-title">原始数据<span class="en">Raw data</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Raw data">Raw data</h2></div>
         <div class="block-body">
           <details class="raw-viewer">
-            <summary>内嵌 Review JSON · Embedded review JSON</summary>
+            <summary data-i18n="Embedded review JSON">Embedded review JSON</summary>
             <pre id="receipt-raw" class="raw"></pre>
           </details>
           <details class="raw-viewer">
-            <summary>Stored receipt JSON（外部声明）</summary>
+            <summary data-i18n="Stored receipt JSON (external claim)">Stored receipt JSON (external claim)</summary>
             <pre id="receipt-stored-raw" class="raw"></pre>
           </details>
           <details class="raw-viewer">
-            <summary>Recomputed receipt JSON（本次复算）</summary>
+            <summary data-i18n="Recomputed receipt JSON (this check)">Recomputed receipt JSON (this check)</summary>
             <pre id="receipt-recomputed-raw" class="raw"></pre>
           </details>
         </div>
       </section>
       <section class="block block--full">
-        <div class="block-head"><h2 class="block-title">信任词汇表<span class="en">Trust vocabulary</span></h2></div>
+        <div class="block-head"><h2 class="block-title" data-i18n="Trust vocabulary">Trust vocabulary</h2></div>
         <div class="block-body" id="receipt-legend"></div>
       </section>
     </div>
@@ -1423,19 +1431,71 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
 </main>
 
 <footer class="footer">
-  <p>本报告由 EDA Sentinel 生成的离线静态复核。Authorization、达成度与判定均由 Core Engine 复算，本页面只做渲染。</p>
+  <p data-i18n="EDA Sentinel generated this offline snapshot. The Core Engine recomputes authorization, fulfillment, and verdicts. This page renders the results.">EDA Sentinel generated this offline snapshot. The Core Engine recomputes authorization, fulfillment, and verdicts. This page renders the results.</p>
   <p class="muted" id="footer-schema"></p>
 </footer>
 
 <noscript>
-  <p class="noscript">本报告需要 JavaScript 渲染内嵌数据，不发起任何网络请求。</p>
+  <p class="noscript" lang="en">JavaScript is needed to display the embedded report. The report makes no network requests.</p>
+  <p class="noscript" lang="zh-CN">本报告需要 JavaScript 显示内嵌内容。报告不发起网络请求。</p>
 </noscript>
 
-<script type="application/json" id="review-data">{"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"evidence":{"coverage":{"adapter":"easyeda-pro/eprj3-v1","boundary":"single SCH_PAGE and PCB; declared native fields and document inventory","fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"]},"pins":{"invalid":[],"origin":"fixture-simulated-owner","path":"demos/A-approved-modification/owner-pins/pins.json","registry_path":"demos/A-approved-modification/owner-pins/registry.json","schema":"eda-sentinel.owner-pins/1","sha256":"80a7a09360b2fc254cf96f021ea4404430722fa51bed22124f8e01418c4f51fa","supplied":true},"read_only":true,"report_inputs":{"pins_source":"FILE","receipt_origin":"AUTO","run_explicit":false,"working_project_included":true},"sources":[{"id":"task.json","kind":"task_manifest","note":null,"path":"demos/A-approved-modification/task/task.json","present":true,"sha256":"f1f02ff5ca2b22967d8dc265b66d6a25e57d5a40519133b3f6508e3977ae8ba6","trust":"LOCAL_WORKSPACE"},{"id":"intent.json","kind":"design_intent","note":null,"path":"demos/A-approved-modification/task/intent.json","present":true,"sha256":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","trust":"LOCAL_WORKSPACE"},{"id":"baseline.snapshot.json","kind":"baseline_snapshot","note":null,"path":"demos/A-approved-modification/task/baseline.snapshot.json","present":true,"sha256":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.json","kind":"approved_scope","note":null,"path":"demos/A-approved-modification/task/approval/scope.json","present":true,"sha256":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.sha256","kind":"scope_digest_hint","note":null,"path":"demos/A-approved-modification/task/approval/scope.sha256","present":true,"sha256":"468f69176a6648a439568e1e662c45c372c09ad8bf7f2c071631f6b31bc86f8a","trust":"UNTRUSTED_HINT"},{"id":"approval/requirements.json","kind":"task_requirements","note":null,"path":"demos/A-approved-modification/task/approval/requirements.json","present":true,"sha256":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","trust":"LOCAL_WORKSPACE"},{"id":"approval/requirements.sha256","kind":"requirements_digest_hint","note":null,"path":"demos/A-approved-modification/task/approval/requirements.sha256","present":true,"sha256":"fcc26d9c1a9a290209e25493b9900bfceb85cb1a924161f43221db4d805babf4","trust":"UNTRUSTED_HINT"},{"id":"approval/pins.json","kind":"workspace_pin_hint","note":"workspace-local pins are not an external trust anchor","path":"demos/A-approved-modification/task/approval/pins.json","present":true,"sha256":"65e7073759f875e5f4091b12f634a49ec325b047de05ed4cbde6c827987b283e","trust":"UNTRUSTED_HINT"},{"id":"run.json","kind":"run_manifest","note":null,"path":"demos/A-approved-modification/task/runs/run-01/run.json","present":true,"sha256":"91e1969b9922ea159965b592516b64b8de49a05f9c59f193976e6c1768501b37","trust":"LOCAL_WORKSPACE"},{"id":"revisions.json","kind":"revision_index","note":null,"path":"demos/A-approved-modification/task/runs/run-01/revisions.json","present":true,"sha256":"aa39ad78ee5d23955561ad87c2aafe42776fb7e126402debac2c82f31ae2d546","trust":"LOCAL_WORKSPACE"},{"id":"trace.jsonl","kind":"operation_trace","note":null,"path":"demos/A-approved-modification/task/runs/run-01/trace.jsonl","present":true,"sha256":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trust":"LOCAL_WORKSPACE"},{"id":"trace.head","kind":"trace_head_hint","note":"recorder hint; the external pin is the trusted head","path":"demos/A-approved-modification/task/runs/run-01/trace.head","present":true,"sha256":"0fb210e211a21e19ac2d937d232c1cd7a8c8c01066edc27bdd9227cb5866ea55","trust":"UNTRUSTED_HINT"},{"id":"observations/00.json","kind":"operation_observation","note":null,"path":"demos/A-approved-modification/task/runs/run-01/observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3","trust":"LOCAL_WORKSPACE"},{"id":"receipts/run-01.receipt.json","kind":"stored_receipt","note":null,"path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","present":true,"sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","trust":"LOCAL_WORKSPACE"},{"id":"owner-pins","kind":"owner_pins","note":"pin origin: fixture-simulated-owner","path":"demos/A-approved-modification/owner-pins/pins.json","present":true,"sha256":"80a7a09360b2fc254cf96f021ea4404430722fa51bed22124f8e01418c4f51fa","trust":"OWNER_PIN"},{"id":"operation-registry","kind":"operation_registry","note":null,"path":"demos/A-approved-modification/owner-pins/registry.json","present":true,"sha256":"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570","trust":"OWNER_PIN"}]},"generated_at":"2026-12-09T07:41:51Z","generator":{"name":"eda-sentinel","version":"2.2.0"},"intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"intent_scope":{"approved_scope":{"approver":"fixture-owner","available":true,"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"pin_matches":true,"pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","problem":null,"scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","state":"TRUSTED","trusted":true},"design_intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"final_semantic_delta":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"required_changes":{"approver":"fixture-owner","changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","fulfillment":{"observed":"12k","status":"SATISFIED"},"id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"declared":true,"pin_matches":true,"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","problem":null,"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","state":"TRUSTED"},"summary":{"approved_changes":1,"final_changes":1,"required_changes":1,"satisfied_requirements":1,"unauthorized_changes":0},"unauthorized_changes":[],"unfulfilled_requirements":[]},"limitations":["This report is a static snapshot generated at 2026-12-09T07:41:51Z; it does not monitor the working project after generation.","Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.","Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.","The report is self-contained and makes no network requests.","Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.","Public demonstration owner pins are simulated fixtures and are not a real approval authority."],"overview":{"current":{"status":"PASS","unknown":[],"violations":[]},"evidence_gaps":[],"history":{"status":"PASS","unknown":[],"violations":[]},"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"scope_trust":{"approver":"fixture-owner","approver_separated":true,"baseline_bound":true,"intent_bound":true,"pin_matches":true,"pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","problem":null,"requirements":{"approver":"fixture-owner","declared":true,"pin_matches":true,"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","problem":null,"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","state":"TRUSTED"},"scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","scope_supplied":true,"state":"TRUSTED"},"task_fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"trace_trust":{"expected_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","head_supplied":true,"observation_problems":[],"operations":1,"problem":null,"recorded_head_hint":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","recorded_head_record":{"head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","operations":1,"origin":"recorder-hint"},"registry_entries":0,"registry_error":null,"registry_supplied":true,"required_edges":1,"state":"VERIFIED","usable_operations":1,"verified_edges":1},"unauthorized_changes":[],"working_project":{"note":"working project byte-matches the last recorded revision","overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"reference_revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","reference_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","semantic_drift":false,"status":"MATCH","unknown":[],"verdict":{"status":"PASS","unknown":[],"violations":[]},"working_semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","working_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"}},"receipt":{"anchors":{"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","pinned_trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"independent_recheck":{"argv":["python","-m","eda_sentinel","receipt","check","--task","demos/A-approved-modification/task","--run","demos/A-approved-modification/task/runs/run-01","--receipt","demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","--scope-sha256","8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","--requirements-sha256","bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","--trace-head","941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","--operation-registry","demos/A-approved-modification/owner-pins/registry.json"],"display":"python -m eda_sentinel receipt check --task demos/A-approved-modification/task --run demos/A-approved-modification/task/runs/run-01 --receipt demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json --scope-sha256 8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf --requirements-sha256 bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226 --trace-head 941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73 --operation-registry demos/A-approved-modification/owner-pins/registry.json"},"note":"Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.","recomputed":{"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","localization":[{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","revision_ids":["08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28"],"run_hash":"cae579680bdb7bfd4e6a8c68fc18f03daf8931e37a0eb7683f35bf5041372071","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","semantic_hashes":["321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"],"task_id":"DEMO-A","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","size":1936},"stored":{"available":true,"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","localization":[{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","revision_ids":["08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28"],"run_hash":"cae579680bdb7bfd4e6a8c68fc18f03daf8931e37a0eb7683f35bf5041372071","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","semantic_hashes":["321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"],"task_id":"DEMO-A","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"parse_error":null,"path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","size":1936},"verification":"MATCH","verification_detail":"the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins","verification_note":null},"run":{"created_at":"2026-12-08T23:51:46Z","executor":"fixture-executor","operation_count":1,"project_id":"FIXTURE","revision_count":2,"run_id":"run-01","task_id":"DEMO-A","trace_head_hint":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73"},"schema":"eda-sentinel.review/1","source":{"pin_origin":"fixture-simulated-owner","pins_path":"demos/A-approved-modification/owner-pins/pins.json","receipt_origin":"AUTO","receipt_path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","registry_path":"demos/A-approved-modification/owner-pins/registry.json","run_path":"demos/A-approved-modification/task/runs/run-01","task_path":"demos/A-approved-modification/task"},"task":{"baseline_comparable":true,"baseline_files":["Board.epcb2","Fixture.eprj3","Page.esch2"],"baseline_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","baseline_matches":true,"baseline_semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","baseline_snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","baseline_unknown":[],"created_at":"2026-12-08T23:51:46Z","executor":"fixture-executor","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"timeline":{"edges":[{"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"from":{"label":"R00","ordinal":0,"revision_id":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45"},"gaps":[],"index":1,"operations":[{"action":"fixture-edit","after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","after_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","before_snapshot":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","claims":[{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"}],"entry_hash":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","executor":"fixture-executor","observation":{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"},"observed_result_hash":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3","operation_id":"612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9","previous":null,"sequence":0,"source":"trace.jsonl","usable":true,"verification_note":"operation chain and observation verified against the supplied trace head","verified":true}],"to":{"label":"R01","ordinal":1,"revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","snapshot_hash":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"}}],"revisions":[{"comparable":true,"files":{"Board.epcb2":"67f4433cc5ae582402aa8700c84d32fcf16dc16b6792bbbeb7824ea8078b0fe1","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"51000cac7eae43181a2706f786ab745d2cdecbd4d8bee73dff88bfacdb88934b"},"label":"R00","ordinal":0,"revision_id":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","unknown":[]},{"comparable":true,"files":{"Board.epcb2":"67f4433cc5ae582402aa8700c84d32fcf16dc16b6792bbbeb7824ea8078b0fe1","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"3906e3ee2def91ef52896c69c6447147a6a30c36113e91d55f8bdcd2f9a59708"},"label":"R01","ordinal":1,"revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","snapshot_hash":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","unknown":[]}]}}</script>
-<script>(function () {
+<script type="application/json" id="review-data">{"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"evidence":{"coverage":{"adapter":"easyeda-pro/eprj3-v1","boundary":"single SCH_PAGE and PCB; declared native fields and document inventory","fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"]},"pins":{"invalid":[],"origin":"fixture-simulated-owner","path":"demos/A-approved-modification/owner-pins/pins.json","registry_path":"demos/A-approved-modification/owner-pins/registry.json","schema":"eda-sentinel.owner-pins/1","sha256":"80a7a09360b2fc254cf96f021ea4404430722fa51bed22124f8e01418c4f51fa","supplied":true},"read_only":true,"report_inputs":{"pins_source":"FILE","receipt_origin":"AUTO","run_explicit":false,"working_project_included":true},"sources":[{"id":"task.json","kind":"task_manifest","note":null,"path":"demos/A-approved-modification/task/task.json","present":true,"sha256":"f1f02ff5ca2b22967d8dc265b66d6a25e57d5a40519133b3f6508e3977ae8ba6","trust":"LOCAL_WORKSPACE"},{"id":"intent.json","kind":"design_intent","note":null,"path":"demos/A-approved-modification/task/intent.json","present":true,"sha256":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","trust":"LOCAL_WORKSPACE"},{"id":"baseline.snapshot.json","kind":"baseline_snapshot","note":null,"path":"demos/A-approved-modification/task/baseline.snapshot.json","present":true,"sha256":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.json","kind":"approved_scope","note":null,"path":"demos/A-approved-modification/task/approval/scope.json","present":true,"sha256":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","trust":"LOCAL_WORKSPACE"},{"id":"approval/scope.sha256","kind":"scope_digest_hint","note":null,"path":"demos/A-approved-modification/task/approval/scope.sha256","present":true,"sha256":"468f69176a6648a439568e1e662c45c372c09ad8bf7f2c071631f6b31bc86f8a","trust":"UNTRUSTED_HINT"},{"id":"approval/requirements.json","kind":"task_requirements","note":null,"path":"demos/A-approved-modification/task/approval/requirements.json","present":true,"sha256":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","trust":"LOCAL_WORKSPACE"},{"id":"approval/requirements.sha256","kind":"requirements_digest_hint","note":null,"path":"demos/A-approved-modification/task/approval/requirements.sha256","present":true,"sha256":"fcc26d9c1a9a290209e25493b9900bfceb85cb1a924161f43221db4d805babf4","trust":"UNTRUSTED_HINT"},{"id":"approval/pins.json","kind":"workspace_pin_hint","note":"workspace-local pins are not an external trust anchor","path":"demos/A-approved-modification/task/approval/pins.json","present":true,"sha256":"65e7073759f875e5f4091b12f634a49ec325b047de05ed4cbde6c827987b283e","trust":"UNTRUSTED_HINT"},{"id":"run.json","kind":"run_manifest","note":null,"path":"demos/A-approved-modification/task/runs/run-01/run.json","present":true,"sha256":"91e1969b9922ea159965b592516b64b8de49a05f9c59f193976e6c1768501b37","trust":"LOCAL_WORKSPACE"},{"id":"revisions.json","kind":"revision_index","note":null,"path":"demos/A-approved-modification/task/runs/run-01/revisions.json","present":true,"sha256":"aa39ad78ee5d23955561ad87c2aafe42776fb7e126402debac2c82f31ae2d546","trust":"LOCAL_WORKSPACE"},{"id":"trace.jsonl","kind":"operation_trace","note":null,"path":"demos/A-approved-modification/task/runs/run-01/trace.jsonl","present":true,"sha256":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trust":"LOCAL_WORKSPACE"},{"id":"trace.head","kind":"trace_head_hint","note":"recorder hint; the external pin is the trusted head","path":"demos/A-approved-modification/task/runs/run-01/trace.head","present":true,"sha256":"0fb210e211a21e19ac2d937d232c1cd7a8c8c01066edc27bdd9227cb5866ea55","trust":"UNTRUSTED_HINT"},{"id":"observations/00.json","kind":"operation_observation","note":null,"path":"demos/A-approved-modification/task/runs/run-01/observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3","trust":"LOCAL_WORKSPACE"},{"id":"receipts/run-01.receipt.json","kind":"stored_receipt","note":null,"path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","present":true,"sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","trust":"LOCAL_WORKSPACE"},{"id":"owner-pins","kind":"owner_pins","note":"pin origin: fixture-simulated-owner","path":"demos/A-approved-modification/owner-pins/pins.json","present":true,"sha256":"80a7a09360b2fc254cf96f021ea4404430722fa51bed22124f8e01418c4f51fa","trust":"OWNER_PIN"},{"id":"operation-registry","kind":"operation_registry","note":null,"path":"demos/A-approved-modification/owner-pins/registry.json","present":true,"sha256":"37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570","trust":"OWNER_PIN"}]},"generated_at":"2026-12-09T12:14:44Z","generator":{"name":"eda-sentinel","version":"2.2.0"},"intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"intent_scope":{"approved_scope":{"approver":"fixture-owner","available":true,"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"pin_matches":true,"pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","problem":null,"scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","state":"TRUSTED","trusted":true},"design_intent":{"acceptance_fields":["value","supplier_part","device","footprint_ref","x_mil","y_mil","angle","layer","locked","pad_net","inventory"],"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"final_semantic_delta":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"required_changes":{"approver":"fixture-owner","changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","fulfillment":{"observed":"12k","status":"SATISFIED"},"id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"declared":true,"pin_matches":true,"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","problem":null,"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","state":"TRUSTED"},"summary":{"approved_changes":1,"final_changes":1,"required_changes":1,"satisfied_requirements":1,"unauthorized_changes":0},"unauthorized_changes":[],"unfulfilled_requirements":[]},"limitations":["This report is a static snapshot generated at 2026-12-09T12:14:44Z; it does not monitor the working project after generation.","Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.","Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.","The report is self-contained and makes no network requests.","Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.","Public demonstration owner pins are simulated fixtures and are not a real approval authority."],"overview":{"current":{"status":"PASS","unknown":[],"violations":[]},"evidence_gaps":[],"history":{"status":"PASS","unknown":[],"violations":[]},"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"scope_trust":{"approver":"fixture-owner","approver_separated":true,"baseline_bound":true,"intent_bound":true,"pin_matches":true,"pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","problem":null,"requirements":{"approver":"fixture-owner","declared":true,"pin_matches":true,"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","problem":null,"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","state":"TRUSTED"},"scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","scope_supplied":true,"state":"TRUSTED"},"task_fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"trace_trust":{"expected_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","head_supplied":true,"observation_problems":[],"operations":1,"problem":null,"recorded_head_hint":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","recorded_head_record":{"head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","operations":1,"origin":"recorder-hint"},"registry_entries":0,"registry_error":null,"registry_supplied":true,"required_edges":1,"state":"VERIFIED","usable_operations":1,"verified_edges":1},"unauthorized_changes":[],"working_project":{"note":"working project byte-matches the last recorded revision","overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"reference_revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","reference_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","semantic_drift":false,"status":"MATCH","unknown":[],"verdict":{"status":"PASS","unknown":[],"violations":[]},"working_semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","working_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"}},"receipt":{"anchors":{"pinned_requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","pinned_scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","pinned_trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"independent_recheck":{"argv":["python","-m","eda_sentinel","receipt","check","--task","demos/A-approved-modification/task","--run","demos/A-approved-modification/task/runs/run-01","--receipt","demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","--scope-sha256","8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","--requirements-sha256","bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","--trace-head","941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","--operation-registry","demos/A-approved-modification/owner-pins/registry.json"],"display":"python -m eda_sentinel receipt check --task demos/A-approved-modification/task --run demos/A-approved-modification/task/runs/run-01 --receipt demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json --scope-sha256 8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf --requirements-sha256 bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226 --trace-head 941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73 --operation-registry demos/A-approved-modification/owner-pins/registry.json"},"note":"Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.","recomputed":{"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","localization":[{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","revision_ids":["08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28"],"run_hash":"cae579680bdb7bfd4e6a8c68fc18f03daf8931e37a0eb7683f35bf5041372071","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","semantic_hashes":["321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"],"task_id":"DEMO-A","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","size":1936},"stored":{"available":true,"document":{"attribution":[],"current":{"status":"PASS","unknown":[],"violations":[]},"fulfillment":{"required":[{"change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"observed":"12k","status":"SATISFIED"}],"status":"FULFILLED","unknown":[]},"history":{"status":"PASS","unknown":[],"violations":[]},"intent_hash":"dea0da33a022224aa3cad5c8a7ea08d50853c58cca37982a2008194d93aa3dad","localization":[{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","change":{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"},"level":"OPERATION"}],"overall":{"current_status":"PASS","evidence_complete":true,"exit_code":0,"history_status":"PASS","reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],"scope_verified":true,"status":"PASS","trace_verified":true},"requirements_hash":"bd2643d251abce11e833d2d63a4761715da1f7bea3c993919b95ba23d0ff8226","revision_ids":["08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28"],"run_hash":"cae579680bdb7bfd4e6a8c68fc18f03daf8931e37a0eb7683f35bf5041372071","run_id":"run-01","schema":"eda-sentinel.receipt/2","scope_hash":"8acc13c2308a7cc5dfec42c18c9a7e71c58fc7bc48aa18b0ba9cc0dd8c6947bf","semantic_hashes":["321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"],"task_id":"DEMO-A","trace_anchor":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_head":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","trace_verified":true},"parse_error":null,"path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","sha256":"25d9957172f548cba153e8c4e6afcd9192544d4bd1346d3227134cdb35a9daee","size":1936},"verification":"MATCH","verification_detail":"the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins","verification_note":null},"run":{"created_at":"2026-12-08T23:51:46Z","executor":"fixture-executor","operation_count":1,"project_id":"FIXTURE","revision_count":2,"run_id":"run-01","task_id":"DEMO-A","trace_head_hint":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73"},"schema":"eda-sentinel.review/1","source":{"pin_origin":"fixture-simulated-owner","pins_path":"demos/A-approved-modification/owner-pins/pins.json","receipt_origin":"AUTO","receipt_path":"demos/A-approved-modification/task/runs/run-01/receipts/run-01.receipt.json","registry_path":"demos/A-approved-modification/owner-pins/registry.json","run_path":"demos/A-approved-modification/task/runs/run-01","task_path":"demos/A-approved-modification/task"},"task":{"baseline_comparable":true,"baseline_files":["Board.epcb2","Fixture.eprj3","Page.esch2"],"baseline_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","baseline_matches":true,"baseline_semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","baseline_snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","baseline_unknown":[],"created_at":"2026-12-08T23:51:46Z","executor":"fixture-executor","objective":"Approved change with complete evidence","project_id":"FIXTURE","task_id":"DEMO-A"},"timeline":{"edges":[{"changes":[{"after":"12k","authorization":"APPROVED","authorization_basis":"APPROVED_SCOPE","before":"10k","designator":"R11","document":"sch/FIXTURE-SCH_PAGE","edge_index":1,"evidence":{"observation_refs":[{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"}],"operation_ids":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"snapshot_hashes":["9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"]},"field":"value","id":"33afeb8a5b1f938db22010f96eceba51840e7b75e39887b7163712cf12ae4568","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]","localization":{"after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","attributed_ops":["612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9"],"before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","edge_index":1,"level":"OPERATION"},"object":"R11","pad":null,"policy_sources":["scope"]}],"from":{"label":"R00","ordinal":0,"revision_id":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45"},"gaps":[],"index":1,"operations":[{"action":"fixture-edit","after_revision":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","after_snapshot":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","before_revision":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","before_snapshot":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","claims":[{"after":"12k","before":"10k","key":"[\"sch/FIXTURE-SCH_PAGE\",\"R11\",\"value\"]"}],"entry_hash":"941fd86d4c81bb4879308cf912bdbe65060bf4bd4013e262808eeed4e8e7ff73","executor":"fixture-executor","observation":{"matches":true,"path":"observations/00.json","present":true,"sha256":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3"},"observed_result_hash":"51357a90ee0d316ebd45363eff2c339027f9431b06174087c657b4919e902dc3","operation_id":"612fe2b3-3bc4-5b9e-85b2-a213b6bf5ed9","previous":null,"sequence":0,"source":"trace.jsonl","usable":true,"verification_note":"operation chain and observation verified against the supplied trace head","verified":true}],"to":{"label":"R01","ordinal":1,"revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","snapshot_hash":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88"}}],"revisions":[{"comparable":true,"files":{"Board.epcb2":"67f4433cc5ae582402aa8700c84d32fcf16dc16b6792bbbeb7824ea8078b0fe1","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"51000cac7eae43181a2706f786ab745d2cdecbd4d8bee73dff88bfacdb88934b"},"label":"R00","ordinal":0,"revision_id":"08eb559955b06d151b42077fa735f4d32dd7bb35b079b2f6c7e6afc5715aabb1","semantic_hash":"321e3a681f3988d6a7a9ef59c5f9560ab35f6b0953dc4b99dec07b6789c250b6","snapshot_hash":"9a7412f3c1da54b54155c3a94c6e1ec7017db07ee38c0a79a76f75750f8a4d45","unknown":[]},{"comparable":true,"files":{"Board.epcb2":"67f4433cc5ae582402aa8700c84d32fcf16dc16b6792bbbeb7824ea8078b0fe1","Fixture.eprj3":"0d8b0790010c3164a65b86d8af1eb67e3395f2426e9f2e0311ad3d27187e58cf","Page.esch2":"3906e3ee2def91ef52896c69c6447147a6a30c36113e91d55f8bdcd2f9a59708"},"label":"R01","ordinal":1,"revision_id":"1715576bb066710bed49ff730d87e4ecb47e39b4c3273e37f95f783633f7ed28","semantic_hash":"b982c5bef9d413863f49ecf3a832cfc65d2de1c8b15be93642eab1b4a9453dff","snapshot_hash":"a93b0e2a6475cf4ba45b559b995eb39f3696b5b5070e998e2085bcdda365ad88","unknown":[]}]}}</script>
+<script>const REVIEW_LOCALE = {"codes":{"APPROVED":["Approved","已授权"],"APPROVED_SCOPE":["Approved scope","符合批准范围"],"ARGS":["Command-line arguments","命令行参数"],"AUTO":["Automatically selected","自动选择"],"BASELINE_MISMATCH":["Baseline mismatch","基线不匹配"],"BLOCK":["Block","阻止"],"BLOCKING":["Blocking","阻断"],"CALLER_SUPPLIED":["Caller supplied","调用方提供"],"CORE_UNKNOWN":["Core Engine uncertainty","核心引擎报告未知项"],"DEGRADED":["Degraded","降级"],"EVIDENCE_INCOMPLETE":["Incomplete evidence","证据不完整"],"EXPLICIT":["Explicitly selected","显式选择"],"FILE":["File","文件"],"FULFILLED":["Fulfilled","已达成"],"FULFILLMENT_EVIDENCE_INCOMPLETE":["Incomplete fulfillment evidence","达成度证据不完整"],"INFO":["Informational","提示"],"INTERVAL":["Interval","区间级"],"INVALID":["Invalid","无效"],"LOCAL_WORKSPACE":["Local workspace","本地工作区"],"MATCH":["Match","匹配"],"MISMATCH":["Mismatch","不匹配"],"MISSING":["Missing","缺失"],"NONE":["None","无"],"NOT_AVAILABLE":["Not available","不可用"],"NOT_CHECKED":["Not checked","未校验"],"NOT_DECLARED":["Not declared","未声明"],"NOT_SUPPLIED":["Not supplied","未提供"],"NO_MATCHING_POLICY_RECORD":["No matching policy record","无匹配的授权记录"],"NO_VIOLATION_AND_EVIDENCE_COMPLETE":["No violations and evidence complete","无违规且证据完整"],"OBSERVATION_HASH_MISMATCH":["Observation hash mismatch","观察记录哈希不匹配"],"OBSERVATION_MISSING":["Missing observation","缺少观察记录"],"OBSERVATION_UNUSABLE":["Unusable observation","观察记录不可用"],"OPERATION":["Operation","操作级"],"OPERATION_CLAIMS_INCOMPLETE":["Incomplete operation claims","操作声明不完整"],"OPERATION_EVIDENCE_MISSING":["Missing operation evidence","缺少操作证据"],"OPERATION_EVIDENCE_UNVERIFIED":["Unverified operation evidence","操作证据未校验"],"OWNER_PIN":["Owner pin","所有者信任锚点"],"PASS":["Pass","通过"],"PIN_INVALID":["Invalid pin","信任锚点无效"],"POLICY_VIOLATION":["Policy violation","违反批准范围"],"RECEIPT_INVALID":["Invalid receipt","回执无效"],"RECEIPT_MISMATCH":["Receipt mismatch","回执不匹配"],"RECEIPT_MISSING":["Missing receipt","缺少回执"],"RECEIPT_NOT_CHECKED":["Receipt not checked","回执未校验"],"REGISTRY_UNREADABLE":["Unreadable registry","无法读取登记表"],"REQUIRED_CHANGE_UNFULFILLED":["Required change unfulfilled","要求变更未达成"],"REQUIREMENTS_NOT_DECLARED":["Requirements not declared","未声明要求"],"REQUIREMENTS_UNREADABLE":["Unreadable requirements","无法读取要求"],"REQUIREMENTS_UNTRUSTED":["Untrusted requirements","要求不可信"],"SATISFIED":["Satisfied","已满足"],"SAVE_NOISE":["Recognized save metadata","已知保存元数据差异"],"SCOPE_NOT_SUPPLIED":["Scope not supplied","未提供批准范围"],"SCOPE_NOT_TRUSTED":["Scope not trusted","批准范围不可信"],"SCOPE_UNREADABLE":["Unreadable scope","无法读取批准范围"],"SCOPE_UNTRUSTED":["Untrusted scope","批准范围不可信"],"SEMANTIC_DRIFT":["Semantic drift","语义漂移"],"SNAPSHOT_INCOMPARABLE":["Incomparable snapshot","快照不可比较"],"SNAPSHOT_MISSING":["Missing snapshot","缺少快照"],"SNAPSHOT_UNKNOWN":["Unknown snapshot data","快照数据未知"],"TRACE_CLAIMS_INCOMPLETE":["Incomplete trace claims","轨迹声明不完整"],"TRACE_EDGE_COVERAGE":["Incomplete trace edge coverage","轨迹未覆盖全部修订边"],"TRACE_MISSING":["Missing trace","缺少轨迹"],"TRACE_UNPINNED":["Trace not pinned","轨迹缺少信任锚点"],"TRACE_UNREADABLE":["Unreadable trace","无法读取轨迹"],"TRACE_UNVERIFIED":["Unverified trace","轨迹未校验"],"TRUSTED":["Trusted","可信"],"UNAUTHORIZED":["Unauthorized","越权"],"UNAUTHORIZED_CHANGE":["Unauthorized change","存在越权修改"],"UNFULFILLED":["Unfulfilled","未达成"],"UNKNOWN":["Unknown","未知"],"UNSATISFIED":["Unsatisfied","未满足"],"UNTRUSTED":["Untrusted","不可信"],"UNTRUSTED_HINT":["Untrusted hint","不可信提示值"],"UNVERIFIABLE":["Unverifiable","无法校验"],"UNVERIFIED":["Unverified","未校验"],"VERIFIED":["Verified","已校验"],"WORKING_PROJECT_DRIFT":["Working project drift","工作工程漂移"],"WORKING_PROJECT_MISSING":["Missing working project","缺少工作工程"],"WORKING_PROJECT_SAVE_NOISE":["Save metadata difference","工作工程的保存元数据差异"],"WORKING_PROJECT_UNVERIFIABLE":["Unverifiable working project","工作工程无法校验"],"approval.requirements":["Requirements approval","要求审批"],"approval.scope":["Scope approval","范围审批"],"approved_scope":["Approved scope","批准范围"],"baseline_snapshot":["Baseline snapshot","基线快照"],"core.fulfillment":["Core Engine fulfillment","核心引擎达成度"],"core.requirements":["Core Engine requirements","核心引擎要求"],"core.scope":["Core Engine scope","核心引擎范围"],"core.trace":["Core Engine trace","核心引擎轨迹"],"core.unknown":["Core Engine uncertainty","核心引擎报告未知项"],"current":["Current verdict","当前判定"],"design_intent":["Design intent","设计意图"],"history":["Historical verdict","历史判定"],"native":["Native project","原生工程"],"operation_observation":["Operation observation","操作观察记录"],"operation_registry":["Operation registry","操作登记表"],"operation_trace":["Operation trace","操作轨迹"],"owner-pins":["Owner pins","所有者信任锚点"],"owner_pins":["Owner pins","所有者信任锚点"],"requirements_digest_hint":["Requirements digest hint","要求摘要提示值"],"revision_index":["Revision index","修订索引"],"run.observations":["Run observations","运行观察记录"],"run.receipts":["Run receipts","运行回执"],"run.trace":["Run trace","运行轨迹"],"run_manifest":["Run manifest","运行清单"],"scope":["Approved scope","批准范围"],"scope_digest_hint":["Scope digest hint","范围摘要提示值"],"stored_receipt":["Stored receipt","已存回执"],"task.baseline_hash":["Task baseline hash","任务基线哈希"],"task_manifest":["Task manifest","任务清单"],"task_requirements":["Task requirements","任务要求"],"timeline":["Timeline","时间线"],"trace_head_hint":["Trace head hint","轨迹链头提示值"],"working-project":["Working project","工作工程"],"workspace_pin_hint":["Workspace pin hint","工作区锚点提示值"]},"diagnostic_patterns":[["^missing observation for sequence (\\d+)$","缺少序号 {0} 的观察记录"],["^observation hash mismatch at sequence (\\d+)$","序号 {0} 的观察记录哈希不匹配"],["^observation (.+) is missing$","缺少观察记录 {0}"],["^observation (.+) does not match the recorded operation hash$","观察记录 {0} 与操作记录的哈希不匹配"],["^verified operation claims leave (\\d+) observed change\\(s\\) undescribed and (\\d+) claimed change\\(s\\) unobserved$","已校验的操作声明遗漏了 {0} 项已观察变更，另有 {1} 项声明变更未观察到"],["^pinned value (\\S+) is not a lowercase 64-character SHA-256$","{0} 的锚定值不是 64 位小写 SHA-256"],["^revision snapshot ([a-f0-9]+) is not comparable$","修订快照 {0} 不可比较"],["^pin origin: (.+)$","信任锚点来源：{0}"],["^(\\d+) stored receipts exist; the last by name is shown\\. Pass --receipt to select one explicitly\\.$","有 {0} 份已存回执，当前显示按文件名排序的最后一份。可用 --receipt 显式选择。"],["^This report is a static snapshot generated at (.+); it does not monitor the working project after generation\\.$","本报告是生成于 {0} 的静态快照，不会持续监控工作工程。"],["^(.+): ([a-z_]+) is unobservable$","{0} 的字段 {1} 不可观察"],["^(.+): no pad-to-net records$","{0} 缺少焊盘到网络的映射记录"],["^cannot read operation registry: (.+)$","无法读取操作登记表：{0}"],["^cannot read approved scope: (.+)$","无法读取批准范围：{0}"],["^cannot read task requirements: (.+)$","无法读取任务要求：{0}"]],"diagnostics":{"Authorization, fulfillment and overall verdicts are recomputed by the EDA Sentinel Core Engine from the recorded revisions and supplied owner pins. The user interface only renders those values.":"EDA Sentinel 核心引擎使用记录的修订和所提供的所有者信任锚点复算授权、达成度与总判定，界面负责呈现结果。","Coverage is limited to the declared EasyEDA Pro fields for one schematic page and one PCB; electrical correctness, ERC/DRC and manufacturing sign-off are out of scope.":"覆盖范围限于 EasyEDA Pro 的单页原理图、单块 PCB 和已声明字段。电气正确性、ERC/DRC 与制造放行由独立流程负责。","Missing evidence is represented explicitly as null, an empty sequence or an evidence gap; the report never fills gaps with inferred values.":"缺失证据以 null、空序列或证据缺口明确表示。","Public demonstration owner pins are simulated fixtures and are not a real approval authority.":"公开演示使用模拟的所有者信任锚点，不具备真实审批效力。","Receipt verification compares stored bytes with a receipt recomputed from the same revisions and the supplied owner pins. It is a point-in-time check, not a live monitor.":"回执校验将已存字节与基于相同修订及所提供所有者信任锚点复算的回执比较。校验只针对报告生成时的证据。","The report is self-contained and makes no network requests.":"报告自包含，全程无需网络。","ambiguous designator":"位号存在歧义","an operation record exists but the trace chain does not verify for this edge":"存在操作记录，但该修订边上的轨迹链未通过校验","anchored operation evidence does not cover every revision edge":"已锚定的操作证据未覆盖所有修订边","approved change is not an exact baseline delta":"获批变更与相对基线的精确增量不符","approved scope digest mismatch":"批准范围摘要不匹配","approved scope digest unavailable":"无法取得批准范围的摘要","approved scope not supplied":"未提供批准范围","approved scope unavailable":"批准范围不可用","approver and executor are not separated":"审批人与执行者未分离","component lacks designator":"器件缺少位号","component or pad identities cannot be resolved":"无法解析器件或焊盘标识","conflicting pads share a number":"不同焊盘使用同一编号，存在冲突","conflicting records with equal ticket":"序号相同的记录互相冲突","coverage requires one folder manifest, one schematic page and one PCB":"覆盖范围要求一个文件夹清单、一页原理图和一块 PCB","document deletion":"文档被删除","document identity ambiguous":"文档标识存在歧义","duplicate approved identities":"批准范围中有重复的对象标识","duplicate required identities":"要求中有重复的对象标识","duplicate tracked attribute":"受跟踪属性重复","external native path":"原生文件路径位于工作区外","file is missing":"文件缺失","independently pinned scope unavailable or invalid":"独立信任锚点绑定的范围缺失或无效","invalid approved change":"获批的单项变更无效","invalid approved scope":"批准范围无效","invalid approved scope changes":"批准范围的变更列表无效","invalid document header":"文档头无效","invalid folder manifest":"文件夹清单无效","invalid native record":"原生记录无效","invalid pad identity":"焊盘标识无效","invalid record delimiter":"记录分隔符无效","invalid record header":"记录头无效","invalid required change":"要求的单项变更无效","invalid required changes":"要求变更的列表无效","invalid task requirements":"任务要求无效","invalid trace JSON":"轨迹 JSON 无效","invalid trace claim":"轨迹的单项变更声明无效","invalid trace claims":"轨迹的变更声明无效","invalid trace entry":"轨迹条目无效","invalid tracked record":"受跟踪记录无效","missing design document header":"缺少设计文档头","native evidence limit exceeded":"原生证据超出大小限制","no components available":"没有可用的器件","no external trace head was supplied; operation localization cannot rise above INTERVAL":"未提供外部轨迹链头，操作归因最多达到区间级（INTERVAL）","no operation record is anchored to this revision edge":"没有操作记录锚定到该修订边","no pinned scope digest was supplied, so the stored receipt cannot be recomputed as a trusted claim":"未提供独立绑定的范围摘要，无法将已存回执作为可信声明复算","no stored receipt was found for this run":"本次运行未找到已存回执","observation file is missing":"缺少观察记录文件","observation hash does not match the recorded operation":"观察记录的哈希与操作记录不匹配","operation chain and observation verified against the supplied trace head":"操作链和观察记录均已依据提供的轨迹链头校验","operation claims do not describe every observed semantic change":"操作声明未覆盖所有已观察到的语义变更","operation is excluded because another observation is unusable":"由于另一条观察记录不可用，此操作未纳入复算","operation is present but not verified against the supplied trace head":"存在操作记录，但未通过与所提供轨迹链头的校验","operation registry must be a JSON array of strings":"操作登记表必须是由字符串组成的 JSON 数组","recorded snapshot unavailable":"缺少已记录的快照","recorder hint; the external pin is the trusted head":"记录器提供的提示值。轨迹链头以外部信任锚点为准","required change is not a baseline delta":"该要求变更与相对基线的增量不符","required change is not an approved change":"该要求变更未获批准","requirements approver and executor are not separated":"要求的审批人与执行者未分离","requirements baseline digest mismatch":"要求绑定的基线摘要不匹配","requirements declare no required change":"要求中没有声明必需变更","requirements digest mismatch":"要求摘要不匹配","requirements digest unavailable":"无法取得要求摘要","requirements intent digest mismatch":"要求绑定的意图摘要不匹配","requirements scope digest mismatch":"要求绑定的范围摘要不匹配","revision edge is not comparable":"修订边两端不可比较","schematic and PCB designator inventories differ":"原理图与 PCB 的位号清单不一致","scope baseline digest mismatch":"批准范围绑定的基线摘要不匹配","scope intent digest mismatch":"批准范围绑定的意图摘要不匹配","scope is not bound to this task, baseline and coverage":"批准范围未绑定此任务、基线和覆盖范围","single SCH_PAGE and PCB; declared native fields and document inventory":"一个 SCH_PAGE 和一个 PCB，覆盖已声明的原生字段和文档清单","snapshot is not comparable":"快照不可比较","snapshots are not comparable":"快照不可比较","stored baseline native evidence no longer matches the task manifest":"已存基线的原生证据与任务清单不再匹配","stored receipt is not valid JSON":"已存回执的 JSON 无效","the operation trace does not verify against the supplied head":"操作轨迹未通过与所提供链头的校验","the recorded working project directory is not available":"记录的工作工程目录不可用","the requested receipt file does not exist":"指定的回执文件不存在","the stored receipt differs from a receipt recomputed from the same revisions and supplied owner pins":"已存回执与使用相同修订和所提供所有者信任锚点复算的回执不一致","the stored receipt is byte-identical to a receipt recomputed from the same revisions and supplied owner pins":"已存回执与使用相同修订和所提供所有者信任锚点复算的回执字节一致","the working project cannot be compared with the last recorded revision":"无法将工作工程与最后一次记录的修订比较","the working project differs only by recognized save metadata":"工作工程只存在已知的保存元数据差异","the working project differs semantically from the last recorded revision; this observation is outside the historical receipt":"工作工程与最后一次记录的修订存在语义差异。这项观察独立于历史回执","this task declares no independently registered required changes":"该任务未声明独立登记的必需变更","trace does not verify against the supplied head":"轨迹未通过与所提供链头的校验","trace exceeds the evidence budget":"轨迹超出证据大小限制","trace head hint is not a JSON object":"轨迹链头提示值不是 JSON 对象","trace head not supplied":"未提供轨迹链头","trace.jsonl contains no operation records":"trace.jsonl 没有操作记录","unexpected design document in native file":"原生文件中存在意外的设计文档","unreadable native data":"无法读取原生数据","unresolved pad parent":"无法解析焊盘所属器件","working project byte-matches the last recorded revision":"工作工程与最后一次记录的修订字节一致","working project cannot be compared with the last recorded revision":"无法将工作工程与最后一次记录的修订比较","working project differs only by recognized save metadata":"工作工程只存在已知的保存元数据差异","working project differs semantically from the last recorded revision; the historical verdict is unchanged":"工作工程与最后一次记录的修订存在语义差异，历史判定保持冻结","working project directory is not available":"工作工程目录不可用","working project does not match the last recorded snapshot":"工作工程与最后一次记录的快照不匹配","working project not available":"工作工程不可用","working project relationship is not classified":"工作工程与参照修订的关系未分类","workspace-local pins are not an external trust anchor":"工作区内的锚点提示值不具备外部信任锚点的效力"},"ui":{" · Generated {0}":" · 生成于 {0}"," · Violations: {0} · Unknown: {1}":" · 违规 {0} 项 · 未知 {1} 项"," · based on frozen revisions":" · 以冻结修订为准"," · {0} after filtering":" · 筛选后 {0} 项","A violation or inconsistency was confirmed.":"已确认存在违规或不一致。","Acceptance fields":"验收字段","Adapter":"适配器","After":"修改后","Agent-Centric EDA Flight Recorder":"面向智能体的 EDA 飞行记录器","All":"全部","All declared requirements have been fulfilled.":"所有已声明的要求均已满足。","All fields":"全部字段","Anchor":"锚点","Anchors":"锚点","Angle":"角度","Approved / required changes":"批准变更数 / 要求变更数","Approved scope":"批准范围","Approved scope available":"批准范围是否可用","Approved scope trust":"批准范围可信度","Approver":"审批人","Approver separate from executor":"审批人与执行者分离","At report generation · separate from history":"报告生成时观察 · 独立于历史回执","Attributed operations":"关联操作","Attribution":"归因","Attribution: {0}. Revision interval ends at: {1}.":"归因级别：{0}。修订区间终点：{1}。","Authorization":"授权","Authorization is undetermined when the approval source is untrusted.":"审批来源不可信，授权状态无法确定。","Available":"可用","Baseline bound":"已绑定基线","Baseline matches":"基线是否一致","Baseline snapshot":"基线快照","Before":"修改前","Boundary":"覆盖边界","Byte comparison":"已存与复算回执对照","Byte-identical":"字节一致","Cannot determine authorization because the approved scope is untrusted.":"批准范围不可信，无法判定授权。","Cannot determine whether there were unauthorized changes because the approved scope is untrusted.":"批准范围不可信，无法确认是否存在越权修改。","Change ID":"变更 ID","Change filters":"变更筛选","Change key":"变更键","Changes":"变更","Changes: {0}":"{0} 项变更","Claims":"声明","Clear filters":"清除筛选","Comparable":"可比较","Complete evidence":"证据完整","Computed":"计算值","Computed ":"计算值 ","Content explicitly supplied by the caller, such as a receipt.":"调用方显式提供的内容，例如回执。","Copied":"已复制","Copy":"复制","Copy command":"复制命令","Copy failed":"复制失败","Copy full value":"复制完整值","Core recomputed verdict":"核心引擎复算判定","Coverage \u0026 report inputs":"覆盖范围与报告输入","Current":"当前","Current (baseline → final revision)":"当前（基线 → 最终修订）","Dark theme":"深色主题","Declared fields":"已声明字段","Demo fixture · simulated Owner approval":"演示夹具 · 模拟所有者审批","Design Receipt":"设计回执","Design Review":"设计复核","Design intent":"设计意图","Designator":"位号","Designator, field, operation…":"位号、字段、操作…","Designator, value, identity…":"位号、值、对象标识…","Device":"器件","EDA Sentinel Review · {0} / {1}":"EDA Sentinel 设计复核 · {0} / {1}","EDA Sentinel generated this offline snapshot. The Core Engine recomputes authorization, fulfillment, and verdicts. This page renders the results.":"EDA Sentinel 生成了这份离线静态快照。授权、达成度与判定由核心引擎复算，页面负责呈现结果。","Each segment represents one change introduced in the revision interval. Color follows changes[].authorization.":"每段代表在该修订区间引入的一项变更。颜色对应 changes[].authorization。","Edge evidence gaps":"修订边证据缺口","Edge {0} · Changes: {1} · Operations: {2}":"修订边 {0} · {1} 项变更 · {2} 次操作","Edges":"修订边","Edges: {0}":"{0} 条边","Embedded review JSON":"内嵌复核 JSON","Entry hash":"记录哈希","Evidence":"证据","Evidence complete":"证据是否完整","Evidence gap":"证据缺口","Evidence gap attribution":"证据缺口归因","Evidence gaps":"证据缺口","Evidence incomplete":"证据不完整","Evidence is complete and no violations were found.":"证据完整且未发现违规。","Evidence is incomplete and can result in UNKNOWN.":"证据不完整，判定可能为 UNKNOWN。","Evidence sources":"证据来源","Evidence trust":"证据来源的信任级别","Executor":"执行者","Exit code":"退出码","Explicit run selection":"是否显式选择运行","External Owner pins and registry are the sole authority for authorization.":"外部所有者提供的信任锚点与登记表是唯一的授权依据。","External claim · checked against recomputation":"外部声明 · 以证据复算校验","External trace head":"外部轨迹链头","Field":"字段","Filter unauthorized changes":"筛选越权修改","Flight Timeline":"飞行时间线","Footprint":"封装","Four core questions":"四个核心问题","Fulfillment":"达成度","Gap severity":"缺口严重度","Gaps: {0}":"{0} 项缺口","Generated":"生成时间","Hash matches":"哈希一致","Hash mismatch":"哈希不一致","Hide":"收起","Hide full value":"收起完整值","Historical":"历史","Historical (all revision edges)":"历史（全部修订边）","Historical Receipt":"历史回执","Identity":"对象标识","Incomparable":"不可比较","Independent recheck":"独立复验","Informational notice.":"状态提示。","Insufficient evidence to reach a verdict.":"证据不足，无法得出结论。","Intent \u0026 Scope":"意图与范围","Intent bound":"已绑定意图","Intent hash":"意图哈希","Invalid entries":"无效条目","Inventory":"对象清单","Key signals":"关键信号","Kind":"类型","Language":"语言","Layer":"层","Level":"级别","Light theme":"浅色主题","Limitations":"限制说明","Local digest":"本地摘要","Localization":"定位归因","Locate on the timeline":"在时间线中定位","Locked":"锁定","Matching pin":"锚点一致","Missing":"缺失","No":"否","No approved scope is available.":"没有可用的批准范围。","No changes in this interval match the filters.":"该区间内没有符合筛选条件的变更。","No changes.":"没有变更。","No edge gaps":"该边无证据缺口","No independently pinned approved scope is available.":"没有可独立校验的批准范围。","No issue was introduced in the recorded revisions.":"已记录的修订中未引入问题。","No objective recorded.":"未记录目标。","No operation record is anchored to this revision interval.":"没有操作记录锚定到该修订区间。","No pinned scope was available for recomputation.":"没有可供复算的范围信任锚点。","No pins supplied":"未提供信任锚点","No required changes were declared.":"未声明任何要求变更。","No revision interval or operation could be attributed.":"无法将变更归因到区间或操作。","No scope problems reported":"未报告范围问题","No semantic changes match the filters.":"没有符合筛选条件的语义变更。","No semantic changes were observed in this revision interval.":"该修订区间未观察到语义变更。","No semantic changes.":"没有语义变更。","No stored receipt exists.":"没有已存回执。","No stored receipt is available for independent recheck.":"没有可供独立复验的已存回执。","No unauthorized change confirmed in the recorded revisions.":"已记录的修订中未确认越权修改。","No unauthorized change confirmed in the recorded revisions. Evidence is incomplete.":"已记录的修订中未确认越权修改，证据不完整。","No unauthorized change was confirmed in the recorded revisions. The working project has drifted since the last recorded revision.":"已记录的修订中未确认越权修改。工作工程自最后一次记录的修订起已发生漂移。","No unauthorized change was confirmed.":"未确认越权修改。","No unauthorized change was confirmed. Evidence is incomplete.":"未确认越权修改，证据不完整。","No unauthorized change was confirmed. See Evidence gaps ({0}).":"未确认越权修改。请查看证据缺口（{0} 项）。","None":"无","Not supplied":"未提供","Note":"备注","Objective":"目标","Observation":"观察记录","Observation problems":"观察记录问题","Observation references":"观察记录引用","Observed":"观察值","Observed result":"观察结果","Observed: {0}":"观察值：{0}","Operation ID":"操作 ID","Operation IDs":"操作 ID","Operation evidence":"操作证据","Operation evidence could not be verified against the supplied trace head. Attribution may remain at INTERVAL.":"操作证据无法与提供的轨迹链头相互校验，归因可能仅能达到区间级（INTERVAL）。","Operation trace":"操作轨迹","Operation trace could not be verified":"操作轨迹未通过校验","Operation trace unavailable":"未提供操作轨迹","Operations":"操作","Operations: {0}":"{0} 次操作","Operations: {0} recorded · {1} usable":"操作：已记录 {0} · 可用 {1}","Origin":"来源","Origin unspecified":"来源未标注","Original diagnostic: {0}":"原始诊断：{0}","Overall (historical recomputation)":"总判定（历史复算）","Overall · Core recomputation · frozen revisions":"总判定 · 核心复算 · 冻结修订","Overview":"总览","Owner pins origin":"所有者信任锚点来源","Owner-approved changes":"所有者批准的变更","Pad net":"焊盘网络","Parse error":"解析错误","Pin matches":"锚点是否匹配","Pin mismatch":"锚点不一致","Pin not supplied":"未提供信任锚点","Pinned":"锚点值","Pinned ":"锚点值 ","Pinned digest":"信任锚点摘要","Pins SHA-256":"信任锚点 SHA-256","Pins input source":"信任锚点输入来源","Pins origin":"信任锚点来源","Pins path":"信任锚点路径","Pins source":"信任锚点来源","Pins supplied":"已提供信任锚点","Pins: {0}":"信任锚点：{0}","Policy sources":"策略判定来源","Present":"是否存在","Project":"工程","Raw data":"原始数据","Read only":"只读","Receipt origin":"回执来源","Receipt path":"回执路径","Receipt verification":"回执校验","Recomputed receipt JSON (this check)":"复算回执 JSON（本次校验）","Recomputed size":"复算回执大小","Recomputed · This check":"复算 · 本次校验","Recorded hint":"已记录的提示值","Reference":"参照","Reference revision":"参照修订","Reference snapshot":"参照快照","Registry":"登记表","Registry path":"登记表路径","Relationship":"与参照修订的关系","Required change":"要求变更","Required changes":"要求变更","Requirement":"要求","Requirements":"要求","Requirements approver":"要求审批人","Requirements declared":"是否声明要求","Requirements hash":"要求哈希","Requirements pin matches":"要求的锚点是否匹配","Review sections":"复核区块","Revision":"修订","Revision edge":"修订边","Revision edges":"修订边","Revision interval":"修订区间","Revision sequence":"修订序列","Revisions":"修订","Revisions: {0}. Recorded operations: {1}. Final semantic changes: {2}.":"修订 {0} 个，已记录操作 {1} 条，最终语义变更 {2} 项。","Run":"运行","Run \u0026 source":"任务与证据路径","Run created":"运行创建时间","Run path":"运行路径","Run this command in the same revision checkout to recompute the receipt from evidence.":"在检出同一修订的目录中运行下列命令，即可从证据复算回执。","Schema":"数据模式","Scope hash":"范围哈希","Scope supplied":"是否提供范围","Scope trust":"范围可信度","Scope unverified":"范围未校验","Scope verified":"范围是否已校验","Search":"搜索","Selection note: {0}":"回执选择说明：{0}","Semantic":"语义","Semantic Changes":"语义变更","Semantic delta: baseline → final revision":"语义增量：基线 → 最终修订","Semantic drift":"语义漂移","Show":"展开","Show full value":"展开完整值","Skip to review content":"跳到复核正文","Snapshot":"快照","Snapshot hashes":"快照哈希","Snapshot {0}":"快照 {0}","Snapshots":"快照","Source":"来源","Sources: {0} · Read only: {1}":"来源：{0} 项 · 只读：{1}","State":"状态","Static snapshot · generated {0} · no ongoing monitoring":"静态快照 · 生成于 {0} · 不持续监控工程","Status":"状态","Stored":"已存","Stored Receipt":"已存回执","Stored claim compared with recomputation":"已存声明与复算结果的对照","Stored receipt JSON (external claim)":"已存回执 JSON（外部声明）","Stored receipt available":"已存回执可用","Stored receipt mismatch":"已存回执不匹配","Stored receipt missing":"已存回执缺失","Stored · External claim":"已存 · 外部声明","Supplied":"是否提供","Supplier part":"供应商料号","Task":"任务","Task and run evidence can be used for recomputation. Authorization depends on external pins.":"任务与运行目录中的证据可用于复算，授权仍以外部信任锚点为准。","Task fulfillment":"任务达成","Task path":"任务路径","The Core Engine found an unauthorized change.":"核心引擎判定该变更越权。","The Core Engine found the change within the approved scope.":"核心引擎依据批准范围判定该变更已授权。","The Core Engine reported no evidence gaps.":"核心引擎未报告证据缺口。","The approved scope contains no changes.":"批准范围不包含任何变更。","The change is attributable to a revision interval only.":"变更只能归因到修订区间。","The change is attributable to a verified operation.":"变更可归因到已校验的操作。","The stored and recomputed receipt bytes are identical.":"已存回执与复算回执的字节完全一致。","The stored receipt differs from the one recomputed with the recorded revisions and Owner pins. The verdict below comes from recomputation. The stored claim is untrusted.":"已存回执与依据已记录修订和所有者信任锚点复算的回执不同。下方判定来自证据复算，已存声明不可信。","The stored receipt differs from the result for the current evidence and pins.":"已存回执与当前证据及信任锚点的复算结果不同。","The stored receipt is invalid JSON.":"已存回执的 JSON 无效。","The stored receipt is invalid JSON. The verdict below comes from recomputation.":"已存回执的 JSON 无效。下方判定来自证据复算。","The working project differs semantically from the last recorded revision. The historical receipt stays frozen. The working verdict reflects the project at report generation.":"工作工程与最后一次记录的修订存在语义差异。工作工程判定反映报告生成时的状态，历史回执仍基于冻结的修订。","There is no externally pinned trace head. Attribution may remain at INTERVAL.":"没有来自外部信任锚点的轨迹链头，归因可能仅能达到区间级（INTERVAL）。","There is no semantic delta between the baseline and the final revision.":"基线与最终修订之间没有语义增量。","There is no stored receipt for this run. The report is recomputed from the recorded revisions and Owner pins.":"本次运行没有已存回执。报告基于已记录修订和所有者信任锚点复算生成。","This task declares no required changes.":"本任务未声明要求变更。","Three independent verdicts":"三个独立判定","Timeline filters":"时间线筛选","Trace anchor":"轨迹锚点","Trace head":"轨迹链头","Trace trust":"轨迹可信度","Trace unverified":"轨迹未校验","Trace verified":"轨迹是否已校验","Trust":"信任级别","Trust anchors":"信任锚点","Trust could not be established or an inconsistency was confirmed.":"无法建立信任，或已确认存在不一致。","Trust vocabulary":"信任词汇表","UNKNOWN authorization":"授权未知（UNKNOWN）","Unauthorized changes":"越权修改","Unauthorized changes confirmed by the Core Engine: {0}.":"核心引擎确认了 {0} 项越权修改。","Unavailable":"不可用","Unfulfilled requirements":"未完成的要求","Unknown":"未知项","Unknown: {0}":"未知：{0}","Unreadable stored receipt":"已存回执无法解析","Untrusted approved scope":"批准范围不可信","Unusable":"不可用","Unverified":"未校验","Usable":"可用","Value":"数值","Verdict":"判定","Verdict detail":"判定明细","Verification":"校验","Verified":"已校验","Verified edges: {0} / {1}":"已校验修订边：{0} / {1}","Verified operation: {0}":"是否有已校验操作：{0}","Verified scope":"范围已校验","Verified trace":"轨迹已校验","View Flight Timeline":"查看飞行时间线","View Intent \u0026 Scope":"查看意图与范围","View evidence gaps":"查看缺口明细","Violations":"违规项","Was there an unauthorized change?":"是否存在越权修改？","What did it actually execute?":"AI 实际执行了什么？","What was the AI asked to do?":"AI 被要求做什么？","Where was the problem introduced?":"问题在哪一步引入？","Working Project":"工作工程","Working project at generation time":"生成时的工作工程","Working project drift":"工作工程发生漂移","Working project included":"是否包含工作工程","Working project verdict":"工作工程判定","Working project violations":"工作工程越权修改","Working semantic hash":"工作工程语义哈希","Working snapshot":"工作工程快照","Workspace hints such as approval/pins.json and trace.head have no authority as trust anchors.":"approval/pins.json 和 trace.head 等工作区提示值没有信任锚点的效力。","X (mil)":"X 坐标 (mil)","Y (mil)":"Y 坐标 (mil)","Yes":"是","exit {0}":"退出码 {0}","{0} / {1} changes":"{0} / {1} 项变更","{0} blocking · {1} degraded · {2} info":"阻断 {0} · 降级 {1} · 提示 {2}","{0} bytes":"{0} 字节","{0} edge gaps":"{0} 项修订边缺口","{0} items":"{0} 项","{0} native files":"{0} 个原生文件","{0} op · {1} snap":"{0} 操作 · {1} 快照","{0} operation IDs":"{0} 个操作 ID","{0} recorded / {1} usable":"已记录 {0} / 可用 {1}","{0} verified / {1} required":"已校验 {0} / 必需 {1}","{0} · pad {1}":"{0} · 焊盘 {1}"}};
+(function () {
   "use strict";
 
   var data = JSON.parse(document.getElementById("review-data").textContent);
+  var language;
+  var defaultTitle = document.title === "EDA Sentinel Review · " +
+    (data.task.task_id || "review") + " / " + (data.run.run_id || "run");
+  var patterns = REVIEW_LOCALE.diagnostic_patterns.map(function (entry) {
+    return [new RegExp(entry[0], "u"), entry[1]];
+  });
+
+  function initialLanguage() {
+    var explicit = new URLSearchParams(location.search).get("lang");
+    if (explicit === "en" || explicit === "zh-CN") { return explicit; }
+    var preferred = (navigator.languages || [navigator.language]).find(function (tag) {
+      return /^(zh|en)(-|$)/i.test(tag);
+    });
+    return /^zh(-|$)/i.test(preferred || "") ? "zh-CN" : "en";
+  }
+
+  function format(message, values) {
+    return message.replace(/\{(\d+)\}/g, function (_, index) { return String(values[index]); });
+  }
+
+  function t(key) {
+    if (!Object.hasOwn(REVIEW_LOCALE.ui, key)) { throw new Error("Missing review translation: " + key); }
+    return format(language === "zh-CN" ? REVIEW_LOCALE.ui[key] : key,
+      Array.prototype.slice.call(arguments, 1));
+  }
+
+  function diagnostic(message) {
+    if (!message || language === "en") { return text(message); }
+    if (Object.hasOwn(REVIEW_LOCALE.diagnostics, message)) { return REVIEW_LOCALE.diagnostics[message]; }
+    for (var entry of patterns) {
+      var match = entry[0].exec(message);
+      if (match) { return format(entry[1], match.slice(1)); }
+    }
+    var native = /^(.+): (.+)$/u.exec(message);
+    if (native && Object.hasOwn(REVIEW_LOCALE.diagnostics, native[2])) {
+      return native[1] + "：" + REVIEW_LOCALE.diagnostics[native[2]];
+    }
+    return t("Original diagnostic: {0}", message);
+  }
+
+  function codeLabel(value) {
+    var snapshot = /^snapshot ([a-f0-9]+)$/.exec(value);
+    if (snapshot) { return t("Snapshot {0}", snapshot[1]); }
+    return Object.hasOwn(REVIEW_LOCALE.codes, value)
+      ? REVIEW_LOCALE.codes[value][language === "zh-CN" ? 1 : 0] : text(value);
+  }
+
+  function describeCode(value) {
+    return { title: value + " · " + codeLabel(value), dataset: { code: value } };
+  }
 
   var FIELD_LABELS = {
     value: "Value",
@@ -1570,26 +1630,27 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
 
   function badge(value, kind) {
     if (value === null || value === undefined || value === "") { return chip("—", "neutral"); }
-    return chip(String(value), tone(kind, value));
+    return el("span", Object.assign({ className: "badge badge--" + tone(kind, value) },
+      describeCode(value)), kind === "status" ? value : codeLabel(value));
   }
 
   function boolChip(value, yesLabel, noLabel) {
-    if (value === null || value === undefined) { return chip("不可用", "neutral"); }
-    return chip(value ? (yesLabel || "是") : (noLabel || "否"), value ? "pass" : "neutral");
+    if (value === null || value === undefined) { return chip(t("Unavailable"), "neutral"); }
+    return chip(value ? (yesLabel || t("Yes")) : (noLabel || t("No")), value ? "pass" : "neutral");
   }
 
   function shortHash(value) {
-    return value ? String(value).slice(0, 12) + "…" : "不可用";
+    return value ? String(value).slice(0, 12) + "…" : t("Unavailable");
   }
 
   function hashChip(value) {
-    if (!value) { return faint("不可用"); }
+    if (!value) { return faint("Unavailable"); }
     var label = el("code", { className: "mono hash-value" }, shortHash(value));
     var copy = el("button", {
-      type: "button", dataset: { copy: value }, text: "copy", title: "复制完整值 Copy full value"
+      type: "button", dataset: { copy: value }, text: t("Copy"), title: t("Copy full value")
     });
     var reveal = el("button", {
-      type: "button", dataset: { reveal: value }, text: "show", title: "显示完整值 Show full value",
+      type: "button", dataset: { reveal: value }, text: t("Show"), title: t("Show full value"),
       "aria-expanded": "false"
     });
     return el("span", { className: "hash" }, label, copy, reveal);
@@ -1605,12 +1666,12 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   }
 
   function fieldLabel(field) {
-    return FIELD_LABELS[field] || text(field);
+    return Object.hasOwn(FIELD_LABELS, field) ? t(FIELD_LABELS[field]) : text(field);
   }
 
   function designatorLabel(change) {
     var designator = change.designator || change.object || "—";
-    return change.pad ? designator + " · pad " + change.pad : designator;
+    return change.pad ? t("{0} · pad {1}", designator, change.pad) : designator;
   }
 
   function splitKey(key) {
@@ -1672,8 +1733,8 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   /* ---------- evidence components ---------- */
 
   function observationRef(ref) {
-    var state = !ref.present ? chip("missing", "unknown")
-      : (ref.matches ? chip("hash match", "pass") : chip("hash mismatch", "block"));
+    var state = !ref.present ? chip(t("Missing"), "unknown")
+      : (ref.matches ? chip(t("Hash matches"), "pass") : chip(t("Hash mismatch"), "block"));
     return el("div", { className: "hashline" }, code(ref.path), state,
       ref.sha256 ? hashChip(ref.sha256) : null);
   }
@@ -1681,38 +1742,38 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   function evidencePanel(change) {
     var loc = change.localization;
     var identity = el("div", { className: "evidence-col" },
-      subhead("身份 Identity"),
-      kv("Change key", code(change.key)),
-      kv("Change id", hashChip(change.id)),
-      kv("Policy sources", change.policy_sources && change.policy_sources.length
-        ? change.policy_sources.join(", ") : "none"));
+      subhead(t("Identity")),
+      kv(t("Change key"), code(change.key)),
+      kv(t("Change ID"), hashChip(change.id)),
+      kv(t("Policy sources"), change.policy_sources && change.policy_sources.length
+        ? change.policy_sources.map(codeLabel).join(", ") : t("None")));
 
     var attribution = el("div", { className: "evidence-col" },
-      subhead("归因 Attribution"),
-      kv("Level", loc ? badge(loc.level, "level") : faint("none")),
-      kv("Revision 区间", loc
+      subhead(t("Attribution")),
+      kv(t("Level"), loc ? badge(loc.level, "level") : faint("None")),
+      kv(t("Revision interval"), loc
         ? revLabel(loc.before_revision) + " → " + revLabel(loc.after_revision) : "—"),
-      kv("Attributed ops", loc && loc.attributed_ops.length
+      kv(t("Attributed operations"), loc && loc.attributed_ops.length
         ? loc.attributed_ops.map(function (id) { return el("div", {}, hashChip(id)); })
-        : "none"));
+        : t("None")));
 
     var evidence = el("div", { className: "evidence-col" },
-      subhead("证据 Evidence"),
-      kv("Snapshot hashes", change.evidence.snapshot_hashes.length
+      subhead(t("Evidence")),
+      kv(t("Snapshot hashes"), change.evidence.snapshot_hashes.length
         ? change.evidence.snapshot_hashes.map(function (value) { return el("div", {}, hashChip(value)); })
-        : "none"),
-      kv("Operation ids", change.evidence.operation_ids.length
+        : t("None")),
+      kv(t("Operation IDs"), change.evidence.operation_ids.length
         ? change.evidence.operation_ids.map(function (value) { return el("div", {}, hashChip(value)); })
-        : "none"),
-      kv("Observation refs", change.evidence.observation_refs.length
+        : t("None")),
+      kv(t("Observation references"), change.evidence.observation_refs.length
         ? change.evidence.observation_refs.map(observationRef)
-        : "none"));
+        : t("None")));
 
     return el("div", { className: "evidence-grid" }, identity, attribution, evidence);
   }
 
   function localizationCell(change) {
-    if (!change.localization) { return faint("无 none"); }
+    if (!change.localization) { return faint("None"); }
     var loc = change.localization;
     var index = loc.edge_index !== null && loc.edge_index !== undefined
       ? loc.edge_index : change.edge_index;
@@ -1722,18 +1783,18 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         revLabel(loc.before_revision) + " → " + revLabel(loc.after_revision)),
       index !== null && index !== undefined
         ? el("button", { type: "button", className: "link-button", dataset: { edge: String(index) } },
-          "在 Timeline 中定位")
+          t("Locate on the timeline"))
         : null);
   }
 
   function changeTable(changes, options) {
     options = options || {};
     if (!changes.length) {
-      return empty(options.emptyMessage || "没有语义变化。", options.emptyTone);
+      return empty(options.emptyMessage || t("No semantic changes."), options.emptyTone);
     }
-    var headers = ["对象 Designator", "字段 Field", "修改前 Before", "修改后 After",
-      "授权 Authorization", "归因 Localization", "证据 Evidence"];
-    if (options.fulfillment) { headers.push("要求 Requirement"); }
+    var headers = [t("Designator"), t("Field"), t("Before"), t("After"),
+      t("Authorization"), t("Localization"), t("Evidence")];
+    if (options.fulfillment) { headers.push(t("Requirement")); }
     var colCount = headers.length;
 
     var body = el("tbody", {});
@@ -1742,8 +1803,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         el("td", { className: "detail-cell", colspan: String(colCount) }, evidencePanel(change)));
       var toggle = el("button", {
         type: "button", className: "disclosure", "aria-expanded": "false"
-      }, change.evidence.operation_ids.length + " op · " +
-        change.evidence.snapshot_hashes.length + " snap");
+      }, t("{0} op · {1} snap", change.evidence.operation_ids.length, change.evidence.snapshot_hashes.length));
       toggle.addEventListener("click", function () {
         var opening = detailRow.hidden;
         detailRow.hidden = !opening;
@@ -1759,7 +1819,8 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         el("td", { className: "diff-before" }, valueText(change.before)),
         el("td", { className: "diff-after" }, valueText(change.after)),
         el("td", {}, badge(change.authorization, "auth"),
-          el("div", { className: "cell-sub" }, text(change.authorization_basis))),
+          el("div", { className: "cell-sub", title: text(change.authorization_basis) },
+            codeLabel(change.authorization_basis))),
         el("td", {}, localizationCell(change)),
         el("td", {}, toggle)
       ];
@@ -1767,7 +1828,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         cells.push(el("td", {},
           change.fulfillment ? badge(change.fulfillment.status, "fulfill") : faint("—"),
           change.fulfillment
-            ? el("div", { className: "cell-sub" }, "observed " + valueText(change.fulfillment.observed))
+            ? el("div", { className: "cell-sub" }, t("Observed: {0}", valueText(change.fulfillment.observed)))
             : null));
       }
       body.appendChild(el("tr", {
@@ -1784,7 +1845,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   }
 
   function deltaTable(deltas) {
-    if (!deltas || !deltas.length) { return empty("没有变化。"); }
+    if (!deltas || !deltas.length) { return empty(t("No changes.")); }
     var rows = deltas.map(function (delta) {
       var parts = splitKey(delta.key);
       return el("tr", {},
@@ -1795,21 +1856,21 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         el("td", { className: "diff-before" }, valueText(delta.before)),
         el("td", { className: "diff-after" }, valueText(delta.after)));
     });
-    return table(["对象 Designator", "字段 Field", "修改前 Before", "修改后 After"], rows);
+    return table([t("Designator"), t("Field"), t("Before"), t("After")], rows);
   }
 
   function gapList(gaps) {
     if (!gaps.length) {
-      return empty("Core Engine 未报告证据缺口。", "pass");
+      return empty(t("The Core Engine reported no evidence gaps."), "pass");
     }
     var list = el("div", { className: "gap-list" });
     gaps.forEach(function (gap) {
       list.appendChild(el("div", { className: "gap", dataset: { severity: gap.severity } },
         el("div", { className: "gap-head" },
           badge(gap.severity, "severity"),
-          el("span", { className: "gap-code" }, gap.code),
-          el("span", { className: "gap-source" }, gap.source)),
-        el("div", { className: "gap-detail" }, gap.detail)));
+          el("span", Object.assign({ className: "gap-code" }, describeCode(gap.code)), codeLabel(gap.code)),
+          el("span", { className: "gap-source" }, codeLabel(gap.source))),
+        el("div", { className: "gap-detail" }, diagnostic(gap.detail))));
     });
     return list;
   }
@@ -1819,32 +1880,32 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     details.appendChild(el("summary", {},
       el("span", { className: "op-seq" }, "#" + operation.sequence),
       el("span", { className: "op-action" }, operation.action),
-      chip(operation.verified ? "verified" : "unverified", operation.verified ? "pass" : "unknown"),
-      chip(operation.usable ? "usable" : "unusable", operation.usable ? "info" : "unknown"),
+      chip(operation.verified ? t("Verified") : t("Unverified"), operation.verified ? "pass" : "unknown"),
+      chip(operation.usable ? t("Usable") : t("Unusable"), operation.usable ? "info" : "unknown"),
       el("span", { className: "op-exec" }, operation.executor)));
 
     var body = el("div", { className: "op-body" });
-    body.appendChild(kv("Operation id", hashChip(operation.operation_id)));
-    body.appendChild(kv("Revision edge",
+    body.appendChild(kv(t("Operation ID"), hashChip(operation.operation_id)));
+    body.appendChild(kv(t("Revision edge"),
       revLabel(operation.before_revision) + " → " + revLabel(operation.after_revision)));
-    body.appendChild(kv("Snapshots",
+    body.appendChild(kv(t("Snapshots"),
       hashChip(operation.before_snapshot), " → ", hashChip(operation.after_snapshot)));
-    body.appendChild(kv("Entry hash", hashChip(operation.entry_hash)));
-    body.appendChild(kv("Observed result", hashChip(operation.observed_result_hash)));
-    body.appendChild(kv("Observation", operation.observation.present
+    body.appendChild(kv(t("Entry hash"), hashChip(operation.entry_hash)));
+    body.appendChild(kv(t("Observed result"), hashChip(operation.observed_result_hash)));
+    body.appendChild(kv(t("Observation"), operation.observation.present
       ? el("span", {}, hashChip(operation.observation.sha256), " ", code(operation.observation.path),
-        " ", operation.observation.matches ? chip("hash match", "pass") : chip("hash mismatch", "block"))
-      : el("span", {}, chip("missing", "unknown"), " ", code(operation.observation.path))));
-    body.appendChild(kv("Verification", text(operation.verification_note)));
-    body.appendChild(kv("Source", code(operation.source)));
+        " ", operation.observation.matches ? chip(t("Hash matches"), "pass") : chip(t("Hash mismatch"), "block"))
+      : el("span", {}, chip(t("Missing"), "unknown"), " ", code(operation.observation.path))));
+    body.appendChild(kv(t("Verification"), diagnostic(operation.verification_note)));
+    body.appendChild(kv(t("Source"), code(operation.source)));
     if (operation.claims.length) {
       var claims = el("div", { className: "op-claims" });
       operation.claims.forEach(function (claim) {
         claims.appendChild(el("div", { className: "op-claim" }, deltaLabel(claim)));
       });
-      body.appendChild(kv("Claims", claims));
+      body.appendChild(kv(t("Claims"), claims));
     } else {
-      body.appendChild(kv("Claims", "none"));
+      body.appendChild(kv(t("Claims"), t("None")));
     }
     details.appendChild(body);
     return details;
@@ -1870,9 +1931,9 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       el("span", { className: "gate-kicker" }, o.kicker),
       el("span", { className: "gate-scope" }, o.scope)));
     var status = el("div", { className: "gate-status" },
-      el("span", { className: "gate-word" }, o.word));
+      el("span", Object.assign({ className: "gate-word" }, describeCode(o.word)), o.word));
     if (o.exit !== null && o.exit !== undefined) {
-      status.appendChild(el("span", { className: "gate-exit" }, "exit " + o.exit));
+      status.appendChild(el("span", { className: "gate-exit" }, t("exit {0}", o.exit)));
     }
     node.appendChild(status);
 
@@ -1902,52 +1963,52 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var row = clear($("verdict-row"));
 
     row.appendChild(gate({
-      kicker: "历史回执 Historical Receipt",
-      scope: "Overall · Core 复算 · 冻结 Revision",
+      kicker: t("Historical Receipt"),
+      scope: t("Overall · Core recomputation · frozen revisions"),
       tone: tone("status", overall.status),
       word: overall.status,
       exit: overall.exit_code,
       lines: [
         el("div", { className: "chips" }, overall.reasons.map(function (reason) {
-          return el("span", { className: "gate-reason" }, reason);
+          return el("span", Object.assign({ className: "gate-reason" }, describeCode(reason)), codeLabel(reason));
         })),
         el("div", { className: "chips" },
-          chip("evidence " + (overall.evidence_complete ? "complete" : "incomplete"),
+          chip(overall.evidence_complete ? t("Complete evidence") : t("Evidence incomplete"),
             overall.evidence_complete ? "pass" : "unknown"),
-          chip("scope " + (overall.scope_verified ? "verified" : "unverified"),
+          chip(overall.scope_verified ? t("Verified scope") : t("Scope unverified"),
             overall.scope_verified ? "pass" : "unknown"),
-          chip("trace " + (overall.trace_verified ? "verified" : "unverified"),
+          chip(overall.trace_verified ? t("Verified trace") : t("Trace unverified"),
             overall.trace_verified ? "pass" : "unknown"))
       ],
-      subs: ["Current", badge(overview.current.status, "status"),
-        "Historical", badge(overview.history.status, "status"),
-        "Fulfillment", badge(overview.task_fulfillment.status, "fulfill")]
+      subs: [t("Current"), badge(overview.current.status, "status"),
+        t("Historical"), badge(overview.history.status, "status"),
+        t("Fulfillment"), badge(overview.task_fulfillment.status, "fulfill")]
     }));
 
     row.appendChild(gate({
-      kicker: "已存回执 Stored Receipt",
-      scope: "外部声明 · 不是事实",
+      kicker: t("Stored Receipt"),
+      scope: t("External claim · checked against recomputation"),
       tone: tone("receipt", receipt.verification),
       word: receipt.verification,
-      lines: [el("div", {}, text(receipt.verification_detail))],
-      subs: ["Stored",
-        chip(receipt.stored.available ? "available" : "missing",
+      lines: [el("div", {}, diagnostic(receipt.verification_detail))],
+      subs: [t("Stored"),
+        chip(receipt.stored.available ? t("Available") : t("Missing"),
           receipt.stored.available ? "info" : "neutral"),
-        receipt.stored.available ? receipt.stored.size + " bytes" : "—"]
+        receipt.stored.available ? t("{0} bytes", receipt.stored.size) : "—"]
     }));
 
     row.appendChild(gate({
-      kicker: "工作工程 Working Project",
-      scope: "生成时观察 · 不属于历史回执",
+      kicker: t("Working Project"),
+      scope: t("At report generation · separate from history"),
       tone: tone("status", working.overall.status),
       word: working.overall.status,
       exit: working.overall.exit_code,
       lines: [
         el("div", { className: "chips" }, badge(working.status, "relation")),
-        el("div", {}, text(working.note))
+        el("div", {}, diagnostic(working.note))
       ],
-      subs: ["Semantic drift", boolChip(working.semantic_drift, "是 yes", "否 no"),
-        "Reference", revLabel(working.reference_revision_id)]
+      subs: [t("Semantic drift"), boolChip(working.semantic_drift),
+        t("Reference"), revLabel(working.reference_revision_id)]
     }));
   }
 
@@ -1956,9 +2017,9 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     node.appendChild(el("div", { className: "signal-top" },
       el("span", { className: "toolbar-label" }, o.label),
       o.tag ? chip(o.tag, o.tone) : null));
-    node.appendChild(el("div", {
+    node.appendChild(el("div", Object.assign({
       className: "signal-value" + (o.word ? " signal-value--word" : "")
-    }, o.value));
+    }, o.codeValue ? describeCode(o.codeValue) : {}), o.value));
     if (o.list && o.list.length) {
       var list = el("ul", { className: "signal-list" });
       o.list.forEach(function (item) {
@@ -1988,18 +2049,18 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     });
     if (!unauthorized.length) {
       unauthorizedList = [scopeTrusted
-        ? (overview.overall.evidence_complete ? "已记录 Revision 中未确认越权修改。"
-          : "已记录 Revision 中未确认越权修改，证据不完整。")
-        : "无法判定：批准范围不可信。"];
+        ? (overview.overall.evidence_complete ? t("No unauthorized change confirmed in the recorded revisions.")
+          : t("No unauthorized change confirmed in the recorded revisions. Evidence is incomplete."))
+        : t("Cannot determine authorization because the approved scope is untrusted.")];
     }
     row.appendChild(signal({
-      label: "越权修改 Unauthorized",
+      label: t("Unauthorized changes"),
       value: String(unauthorized.length),
       tone: unauthorized.length ? "block"
         : (scopeTrusted && overview.overall.evidence_complete ? "pass" : "unknown"),
       list: unauthorizedList,
       goto: { goto: "changes", filterAuth: "UNAUTHORIZED" },
-      gotoLabel: "筛选 UNAUTHORIZED"
+      gotoLabel: t("Filter unauthorized changes")
     }));
 
     var gaps = overview.evidence_gaps;
@@ -2010,84 +2071,84 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var gapTone = counts.BLOCKING ? "block"
       : (counts.DEGRADED ? "unknown" : (gaps.length ? "info" : "pass"));
     row.appendChild(signal({
-      label: "证据缺口 Evidence gaps",
+      label: t("Evidence gaps"),
       value: String(gaps.length),
       tone: gapTone,
-      list: ["BLOCKING " + counts.BLOCKING + " · DEGRADED " + counts.DEGRADED + " · INFO " + counts.INFO]
+      list: [t("{0} blocking · {1} degraded · {2} info", counts.BLOCKING, counts.DEGRADED, counts.INFO)]
         .concat(gaps.slice(0, 3).map(function (gap) {
-          return el("span", { className: "mono" }, gap.code);
+          return el("span", Object.assign({ className: "mono" }, describeCode(gap.code)), codeLabel(gap.code));
         })),
       goto: { goto: "overview", target: "overview-gaps-block" },
-      gotoLabel: "查看缺口明细"
+      gotoLabel: t("View evidence gaps")
     }));
 
     var scope = overview.scope_trust;
     row.appendChild(signal({
-      label: "Scope Trust",
-      value: scope.state,
+      label: t("Scope trust"),
+      value: codeLabel(scope.state),
+      codeValue: scope.state,
       word: true,
       tone: tone("scope", scope.state),
       list: [
-        scope.problem ? scope.problem : "problem: none",
-        "pins: " + (pins.supplied ? (pins.origin || "origin 未标注") : "无 pins"),
-        pins.origin === "fixture-simulated-owner" ? "演示夹具 · 模拟 Owner 审批" : null
+        scope.problem ? diagnostic(scope.problem) : t("No scope problems reported"),
+        t("Pins: {0}", pins.supplied ? (pins.origin || t("Origin unspecified")) : t("Not supplied")),
+        pins.origin === "fixture-simulated-owner" ? t("Demo fixture · simulated Owner approval") : null
       ],
       goto: { goto: "intent" },
-      gotoLabel: "查看 Intent & Scope"
+      gotoLabel: t("View Intent & Scope")
     }));
 
     var trace = overview.trace_trust;
     row.appendChild(signal({
-      label: "Trace Trust",
-      value: trace.state,
+      label: t("Trace trust"),
+      value: codeLabel(trace.state),
+      codeValue: trace.state,
       word: true,
       tone: tone("trace", trace.state),
       list: [
-        "verified edges " + trace.verified_edges + " / " + trace.required_edges,
-        "operations " + trace.operations + " 记录 · " + trace.usable_operations + " 可用"
+        t("Verified edges: {0} / {1}", trace.verified_edges, trace.required_edges),
+        t("Operations: {0} recorded · {1} usable", trace.operations, trace.usable_operations)
       ],
       goto: { goto: "timeline" },
-      gotoLabel: "查看 Flight Timeline"
+      gotoLabel: t("View Flight Timeline")
     }));
   }
 
   /* ---------- identity, questions, notices ---------- */
 
   function renderIdentity() {
-    $("generated-at").textContent = data.generated_at;
+    $("snapshot-text").textContent = t("Static snapshot · generated {0} · no ongoing monitoring", data.generated_at);
     $("review-title").textContent = data.task.task_id + " · " + data.run.run_id;
-    $("review-objective").textContent = data.intent.objective || "未记录 objective。";
+    $("review-objective").textContent = data.intent.objective || t("No objective recorded.");
     var meta = clear($("review-meta"));
     function item(label, value) {
       meta.appendChild(el("li", {}, label + " ", el("b", {}, value)));
     }
-    item("Project", data.task.project_id);
-    item("Executor", data.run.executor);
-    item("Revisions", String(data.timeline.revisions.length));
-    item("Revision edges", String(data.timeline.edges.length));
-    item("Operations", String(data.run.operation_count));
-    item("Run created", data.run.created_at);
-    item("Schema", data.schema);
+    item(t("Project"), data.task.project_id);
+    item(t("Executor"), data.run.executor);
+    item(t("Revisions"), String(data.timeline.revisions.length));
+    item(t("Revision edges"), String(data.timeline.edges.length));
+    item(t("Operations"), String(data.run.operation_count));
+    item(t("Run created"), data.run.created_at);
+    item(t("Schema"), data.schema);
   }
 
   function renderQuestions() {
     var overview = data.overview;
-    $("q-requested").textContent = data.intent.objective || "未记录 objective。";
-    $("q-executed").textContent = data.timeline.revisions.length + " 个 Revision、" +
-      data.run.operation_count + " 条已记录 Operation、" +
-      data.intent_scope.final_semantic_delta.length + " 项最终语义变化。";
+    $("q-requested").textContent = data.intent.objective || t("No objective recorded.");
+    $("q-executed").textContent = t("Revisions: {0}. Recorded operations: {1}. Final semantic changes: {2}.", data.timeline.revisions.length, data.run.operation_count, data.intent_scope.final_semantic_delta.length);
 
     var unauthorized = overview.unauthorized_changes.length;
     if (unauthorized) {
-      $("q-unauthorized").textContent = "Core Engine 确认 " + unauthorized + " 项越权修改。";
+      $("q-unauthorized").textContent = t("Unauthorized changes confirmed by the Core Engine: {0}.", unauthorized);
     } else if (overview.working_project.status === "SEMANTIC_DRIFT") {
-      $("q-unauthorized").textContent = "已记录 Revision 中未确认越权修改，但工作工程自最后一个 Revision 起已发生漂移。";
+      $("q-unauthorized").textContent = t("No unauthorized change was confirmed in the recorded revisions. The working project has drifted since the last recorded revision.");
     } else if (overview.scope_trust.state === "TRUSTED") {
       $("q-unauthorized").textContent = overview.overall.evidence_complete
-        ? "未确认越权修改。"
-        : "未确认越权修改，但证据不完整。";
+        ? t("No unauthorized change was confirmed.")
+        : t("No unauthorized change was confirmed. Evidence is incomplete.");
     } else {
-      $("q-unauthorized").textContent = "无法判定：批准范围不可信。";
+      $("q-unauthorized").textContent = t("Cannot determine authorization because the approved scope is untrusted.");
     }
 
     if (unauthorized) {
@@ -2099,13 +2160,11 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         var label = revLabel(change.localization ? change.localization.after_revision : null);
         if (revisions.indexOf(label) < 0) { revisions.push(label); }
       });
-      $("q-located").textContent = "归因级别 " + levels.join(" / ") +
-        "；Revision 区间 " + revisions.join("、") + "。";
+      $("q-located").textContent = t("Attribution: {0}. Revision interval ends at: {1}.", levels.map(codeLabel).join(" / "), revisions.join(", "));
     } else if (overview.evidence_gaps.length) {
-      $("q-located").textContent = "未确认越权修改。仍有 " +
-        overview.evidence_gaps.length + " 项证据缺口，详见 Evidence gaps。";
+      $("q-located").textContent = t("No unauthorized change was confirmed. See Evidence gaps ({0}).", overview.evidence_gaps.length);
     } else {
-      $("q-located").textContent = "已记录 Revision 中未引入问题。";
+      $("q-located").textContent = t("No issue was introduced in the recorded revisions.");
     }
   }
 
@@ -2113,29 +2172,30 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var notices = [];
     var overview = data.overview;
     if (data.receipt.verification === "MISMATCH") {
-      notices.push(["BLOCKING", "Stored receipt 不匹配",
-        "Stored receipt 与由已记录 Revision 及 Owner pins 复算出的回执不一致。下方判定来自证据复算，Stored 声明不被信任。"]);
+      notices.push(["BLOCKING", t("Stored receipt mismatch"),
+        t("The stored receipt differs from the one recomputed with the recorded revisions and Owner pins. The verdict below comes from recomputation. The stored claim is untrusted.")]);
     } else if (data.receipt.verification === "INVALID") {
-      notices.push(["BLOCKING", "Stored receipt 无法解析",
-        "Stored receipt 不是合法 JSON。下方判定来自证据复算。"]);
+      notices.push(["BLOCKING", t("Unreadable stored receipt"),
+        t("The stored receipt is invalid JSON. The verdict below comes from recomputation.")]);
     } else if (data.receipt.verification === "MISSING") {
-      notices.push(["INFO", "Stored receipt 缺失",
-        "本次 Run 没有 Stored receipt。报告由已记录 Revision 与 Owner pins 复算生成。"]);
+      notices.push(["INFO", t("Stored receipt missing"),
+        t("There is no stored receipt for this run. The report is recomputed from the recorded revisions and Owner pins.")]);
     }
     if (overview.scope_trust.state !== "TRUSTED") {
-      notices.push(["BLOCKING", "批准范围不可信",
-        overview.scope_trust.problem || "没有可独立 pin 的批准范围。"]);
+      notices.push(["BLOCKING", t("Untrusted approved scope"),
+        overview.scope_trust.problem ? diagnostic(overview.scope_trust.problem)
+          : t("No independently pinned approved scope is available.")]);
     }
     if (overview.trace_trust.state === "UNVERIFIED") {
-      notices.push(["DEGRADED", "Operation trace 未通过校验",
-        "操作证据无法对 supplied trace head 校验，变化归因可能停留在 INTERVAL。"]);
+      notices.push(["DEGRADED", t("Operation trace could not be verified"),
+        t("Operation evidence could not be verified against the supplied trace head. Attribution may remain at INTERVAL.")]);
     } else if (overview.trace_trust.state === "NOT_SUPPLIED") {
-      notices.push(["DEGRADED", "未提供 Operation trace",
-        "没有外部 pin 的 trace head，变化归因可能停留在 INTERVAL。"]);
+      notices.push(["DEGRADED", t("Operation trace unavailable"),
+        t("There is no externally pinned trace head. Attribution may remain at INTERVAL.")]);
     }
     if (overview.working_project.status === "SEMANTIC_DRIFT") {
-      notices.push(["BLOCKING", "工作工程发生漂移",
-        "工作工程与最后一个已记录 Revision 存在语义差异。历史回执不变；工作工程判定反映生成时的较新状态。"]);
+      notices.push(["BLOCKING", t("Working project drift"),
+        t("The working project differs semantically from the last recorded revision. The historical receipt stays frozen. The working verdict reflects the project at report generation.")]);
     }
     var root = clear($("global-notices"));
     if (!notices.length) {
@@ -2160,61 +2220,61 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       node.textContent = value;
       if (title) { node.setAttribute("title", title); }
     }
-    set("overview", data.overview.evidence_gaps.length + " gaps");
+    set("overview", t("Gaps: {0}", data.overview.evidence_gaps.length));
     set("intent", summary.approved_changes + " / " + summary.required_changes,
-      "approved / required changes");
-    set("timeline", data.timeline.edges.length + " edges");
+      t("Approved / required changes"));
+    set("timeline", t("Edges: {0}", data.timeline.edges.length));
     set("changes", String(data.changes.length));
-    set("receipt", data.receipt.verification);
+    set("receipt", codeLabel(data.receipt.verification), data.receipt.verification);
   }
 
   /* ---------- overview ---------- */
 
   function scopeTrustBlock(scope) {
     var block = el("div", {});
-    block.appendChild(kv("State", badge(scope.state, "scope"),
-      scope.problem ? " " + scope.problem : ""));
-    block.appendChild(kv("Scope supplied", boolChip(scope.scope_supplied, "是 yes", "否 no")));
-    block.appendChild(kv("Pinned digest", hashChip(scope.pinned_scope_hash)));
-    block.appendChild(kv("Local digest", hashChip(scope.scope_hash)));
-    block.appendChild(kv("Pin matches", boolChip(scope.pin_matches, "是 yes", "否 no")));
-    block.appendChild(kv("Approver", text(scope.approver)));
-    block.appendChild(kv("Approver separated", boolChip(scope.approver_separated, "是 yes", "否 no")));
-    block.appendChild(kv("Intent bound", boolChip(scope.intent_bound, "是 yes", "否 no")));
-    block.appendChild(kv("Baseline bound", boolChip(scope.baseline_bound, "是 yes", "否 no")));
-    block.appendChild(kv("Requirements", badge(scope.requirements.state, "scope"),
-      scope.requirements.problem ? " " + scope.requirements.problem : ""));
-    block.appendChild(kv("Requirements pin matches",
-      boolChip(scope.requirements.pin_matches, "是 yes", "否 no")));
+    block.appendChild(kv(t("State"), badge(scope.state, "scope"),
+      scope.problem ? " " + diagnostic(scope.problem) : ""));
+    block.appendChild(kv(t("Scope supplied"), boolChip(scope.scope_supplied)));
+    block.appendChild(kv(t("Pinned digest"), hashChip(scope.pinned_scope_hash)));
+    block.appendChild(kv(t("Local digest"), hashChip(scope.scope_hash)));
+    block.appendChild(kv(t("Pin matches"), boolChip(scope.pin_matches)));
+    block.appendChild(kv(t("Approver"), text(scope.approver)));
+    block.appendChild(kv(t("Approver separate from executor"), boolChip(scope.approver_separated)));
+    block.appendChild(kv(t("Intent bound"), boolChip(scope.intent_bound)));
+    block.appendChild(kv(t("Baseline bound"), boolChip(scope.baseline_bound)));
+    block.appendChild(kv(t("Requirements"), badge(scope.requirements.state, "scope"),
+      scope.requirements.problem ? " " + diagnostic(scope.requirements.problem) : ""));
+    block.appendChild(kv(t("Requirements pin matches"),
+      boolChip(scope.requirements.pin_matches)));
     return block;
   }
 
   function traceTrustBlock(trace) {
     var block = el("div", {});
-    block.appendChild(kv("State", badge(trace.state, "trace"),
-      trace.problem ? " " + trace.problem : ""));
-    block.appendChild(kv("External head", hashChip(trace.expected_head)));
-    block.appendChild(kv("Recorded hint", hashChip(trace.recorded_head_hint)));
-    block.appendChild(kv("Registry", trace.registry_supplied
-      ? trace.registry_entries + " 个 operation id" : "not supplied"));
-    block.appendChild(kv("Operations", trace.operations + " 记录 / " + trace.usable_operations + " 可用"));
-    block.appendChild(kv("Edges", trace.verified_edges + " 已校验 / " + trace.required_edges + " 必需"));
-    block.appendChild(kv("Observation problems", trace.observation_problems.length
-      ? bulletList(trace.observation_problems) : "none"));
+    block.appendChild(kv(t("State"), badge(trace.state, "trace"),
+      trace.problem ? " " + diagnostic(trace.problem) : ""));
+    block.appendChild(kv(t("External trace head"), hashChip(trace.expected_head)));
+    block.appendChild(kv(t("Recorded hint"), hashChip(trace.recorded_head_hint)));
+    block.appendChild(kv(t("Registry"), trace.registry_supplied
+      ? t("{0} operation IDs", trace.registry_entries) : t("Not supplied")));
+    block.appendChild(kv(t("Operations"), t("{0} recorded / {1} usable", trace.operations, trace.usable_operations)));
+    block.appendChild(kv(t("Edges"), t("{0} verified / {1} required", trace.verified_edges, trace.required_edges)));
+    block.appendChild(kv(t("Observation problems"), trace.observation_problems.length
+      ? bulletList(trace.observation_problems.map(diagnostic)) : t("None")));
     return block;
   }
 
   function verdictDetail(label, verdict) {
     var node = el("div", {});
     node.appendChild(kv(label, badge(verdict.status, "status"),
-      " " + verdict.violations.length + " 项 violation · " + verdict.unknown.length + " 项 unknown"));
+      t(" · Violations: {0} · Unknown: {1}", verdict.violations.length, verdict.unknown.length)));
     if (verdict.violations.length) {
-      node.appendChild(subhead("Violations"));
+      node.appendChild(subhead(t("Violations")));
       node.appendChild(deltaTable(verdict.violations));
     }
     if (verdict.unknown.length) {
-      node.appendChild(subhead("Unknown"));
-      node.appendChild(bulletList(verdict.unknown));
+      node.appendChild(subhead(t("Unknown")));
+      node.appendChild(bulletList(verdict.unknown.map(diagnostic)));
     }
     return node;
   }
@@ -2223,32 +2283,32 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var overview = data.overview;
 
     var verdicts = clear($("overview-verdicts"));
-    verdicts.appendChild(kv("Overall（历史复算）", badge(overview.overall.status, "status"),
-      " " + overview.overall.reasons.join(", ")));
-    verdicts.appendChild(kv("Exit code", el("span", { className: "mono" },
+    verdicts.appendChild(kv(t("Overall (historical recomputation)"), badge(overview.overall.status, "status"),
+      " " + overview.overall.reasons.map(codeLabel).join(", ")));
+    verdicts.appendChild(kv(t("Exit code"), el("span", { className: "mono" },
       String(overview.overall.exit_code))));
-    verdicts.appendChild(kv("Evidence complete",
-      boolChip(overview.overall.evidence_complete, "是 yes", "否 no")));
-    verdicts.appendChild(kv("Scope verified",
-      boolChip(overview.overall.scope_verified, "是 yes", "否 no")));
-    verdicts.appendChild(kv("Trace verified",
-      boolChip(overview.overall.trace_verified, "是 yes", "否 no")));
-    verdicts.appendChild(verdictDetail("Current（baseline → 最终 Revision）", overview.current));
-    verdicts.appendChild(verdictDetail("Historical（全部 Revision edges）", overview.history));
+    verdicts.appendChild(kv(t("Evidence complete"),
+      boolChip(overview.overall.evidence_complete)));
+    verdicts.appendChild(kv(t("Scope verified"),
+      boolChip(overview.overall.scope_verified)));
+    verdicts.appendChild(kv(t("Trace verified"),
+      boolChip(overview.overall.trace_verified)));
+    verdicts.appendChild(verdictDetail(t("Current (baseline → final revision)"), overview.current));
+    verdicts.appendChild(verdictDetail(t("Historical (all revision edges)"), overview.history));
 
     var trust = clear($("overview-trust"));
     var scopeCol = el("div", {});
-    scopeCol.appendChild(subhead("批准范围 Approved scope"));
+    scopeCol.appendChild(subhead(t("Approved scope")));
     scopeCol.appendChild(scopeTrustBlock(overview.scope_trust));
     var traceCol = el("div", {});
-    traceCol.appendChild(subhead("操作轨迹 Operation trace"));
+    traceCol.appendChild(subhead(t("Operation trace")));
     traceCol.appendChild(traceTrustBlock(overview.trace_trust));
     trust.appendChild(el("div", { className: "edge-cols" }, scopeCol, traceCol));
 
     var fulfillment = clear($("overview-fulfillment"));
-    fulfillment.appendChild(kv("Status", badge(overview.task_fulfillment.status, "fulfill")));
+    fulfillment.appendChild(kv(t("Status"), badge(overview.task_fulfillment.status, "fulfill")));
     if (overview.task_fulfillment.required.length) {
-      fulfillment.appendChild(table(["要求变更 Required change", "状态 Status", "观察值 Observed"],
+      fulfillment.appendChild(table([t("Required change"), t("Status"), t("Observed")],
         overview.task_fulfillment.required.map(function (outcome) {
           return el("tr", {},
             el("td", { className: "cell-strong" }, deltaLabel(outcome.change)),
@@ -2256,72 +2316,72 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
             el("td", { className: "mono" }, valueText(outcome.observed)));
         })));
     } else {
-      fulfillment.appendChild(empty("本任务未声明要求变更。"));
+      fulfillment.appendChild(empty(t("This task declares no required changes.")));
     }
     if (overview.task_fulfillment.unknown.length) {
-      fulfillment.appendChild(kv("Unknown", bulletList(overview.task_fulfillment.unknown)));
+      fulfillment.appendChild(kv(t("Unknown"), bulletList(overview.task_fulfillment.unknown.map(diagnostic))));
     }
 
     var working = overview.working_project;
     var workingNode = clear($("overview-working"));
-    workingNode.appendChild(kv("Relationship", badge(working.status, "relation"), " " + working.note));
-    workingNode.appendChild(kv("历史回执 Historical receipt", badge(overview.overall.status, "status"),
-      " 以冻结 Revision 为准"));
-    workingNode.appendChild(kv("工作工程判定 Working verdict", badge(working.overall.status, "status"),
-      " " + working.overall.reasons.join(", ")));
-    workingNode.appendChild(kv("Semantic drift", boolChip(working.semantic_drift, "是 yes", "否 no")));
-    workingNode.appendChild(kv("Reference revision", revLabel(working.reference_revision_id)));
-    workingNode.appendChild(kv("Reference snapshot", hashChip(working.reference_snapshot)));
-    workingNode.appendChild(kv("Working snapshot", hashChip(working.working_snapshot)));
-    workingNode.appendChild(kv("Working semantic hash", hashChip(working.working_semantic_hash)));
+    workingNode.appendChild(kv(t("Relationship"), badge(working.status, "relation"), " " + diagnostic(working.note)));
+    workingNode.appendChild(kv(t("Historical Receipt"), badge(overview.overall.status, "status"),
+      t(" · based on frozen revisions")));
+    workingNode.appendChild(kv(t("Working project verdict"), badge(working.overall.status, "status"),
+      " " + working.overall.reasons.map(codeLabel).join(", ")));
+    workingNode.appendChild(kv(t("Semantic drift"), boolChip(working.semantic_drift)));
+    workingNode.appendChild(kv(t("Reference revision"), revLabel(working.reference_revision_id)));
+    workingNode.appendChild(kv(t("Reference snapshot"), hashChip(working.reference_snapshot)));
+    workingNode.appendChild(kv(t("Working snapshot"), hashChip(working.working_snapshot)));
+    workingNode.appendChild(kv(t("Working semantic hash"), hashChip(working.working_semantic_hash)));
     if (working.verdict.violations.length) {
-      workingNode.appendChild(subhead("工作工程越权修改 Working project violations"));
+      workingNode.appendChild(subhead(t("Working project violations")));
       workingNode.appendChild(deltaTable(working.verdict.violations));
     }
     if (working.unknown.length) {
-      workingNode.appendChild(kv("Unknown", bulletList(working.unknown)));
+      workingNode.appendChild(kv(t("Unknown"), bulletList(working.unknown.map(diagnostic))));
     }
 
     var unauthorizedNode = clear($("overview-unauthorized"));
     $("overview-unauthorized-meta").textContent =
-      overview.unauthorized_changes.length + " 项";
+      t("{0} items", overview.unauthorized_changes.length);
     if (overview.unauthorized_changes.length) {
       unauthorizedNode.appendChild(changeTable(overview.unauthorized_changes));
     } else if (overview.scope_trust.state === "TRUSTED") {
       unauthorizedNode.appendChild(empty(overview.overall.evidence_complete
-        ? "已记录 Revision 中未确认越权修改。"
-        : "已记录 Revision 中未确认越权修改，证据不完整。",
+        ? t("No unauthorized change confirmed in the recorded revisions.")
+        : t("No unauthorized change confirmed in the recorded revisions. Evidence is incomplete."),
         overview.overall.evidence_complete ? "pass" : "neutral"));
     } else {
-      unauthorizedNode.appendChild(empty("批准范围不可信，无法确认是否存在越权修改。", "block"));
+      unauthorizedNode.appendChild(empty(t("Cannot determine whether there were unauthorized changes because the approved scope is untrusted."), "block"));
     }
 
     var gapsNode = clear($("overview-gaps"));
-    $("overview-gaps-meta").textContent = overview.evidence_gaps.length + " 项";
+    $("overview-gaps-meta").textContent = t("{0} items", overview.evidence_gaps.length);
     gapsNode.appendChild(gapList(overview.evidence_gaps));
 
     var run = clear($("overview-run"));
-    run.appendChild(kv("Task", el("span", { className: "mono" }, data.task.task_id)));
-    run.appendChild(kv("Run", el("span", { className: "mono" }, data.run.run_id)));
-    run.appendChild(kv("Project", el("span", { className: "mono" }, data.task.project_id)));
-    run.appendChild(kv("Executor", text(data.run.executor)));
-    run.appendChild(kv("Run created", text(data.run.created_at)));
-    run.appendChild(kv("Revisions", String(data.run.revision_count)));
-    run.appendChild(kv("Operations", String(data.run.operation_count)));
-    run.appendChild(kv("Generated", text(data.generated_at)));
-    run.appendChild(kv("Baseline matches",
-      boolChip(data.task.baseline_matches, "是 yes", "否 no")));
-    run.appendChild(kv("Baseline snapshot", hashChip(data.task.baseline_snapshot_hash)));
-    run.appendChild(kv("Task path", code(data.source.task_path)));
-    run.appendChild(kv("Run path", code(data.source.run_path)));
-    run.appendChild(kv("Pins path", data.source.pins_path ? code(data.source.pins_path) : "none supplied"));
-    run.appendChild(kv("Registry path",
-      data.source.registry_path ? code(data.source.registry_path) : "none supplied"));
-    run.appendChild(kv("Receipt path",
-      data.source.receipt_path ? code(data.source.receipt_path) : "none"));
-    run.appendChild(kv("Pins origin",
-      data.source.pin_origin ? code(data.source.pin_origin) : "none"));
-    run.appendChild(kv("Receipt origin", code(data.source.receipt_origin)));
+    run.appendChild(kv(t("Task"), el("span", { className: "mono" }, data.task.task_id)));
+    run.appendChild(kv(t("Run"), el("span", { className: "mono" }, data.run.run_id)));
+    run.appendChild(kv(t("Project"), el("span", { className: "mono" }, data.task.project_id)));
+    run.appendChild(kv(t("Executor"), text(data.run.executor)));
+    run.appendChild(kv(t("Run created"), text(data.run.created_at)));
+    run.appendChild(kv(t("Revisions"), String(data.run.revision_count)));
+    run.appendChild(kv(t("Operations"), String(data.run.operation_count)));
+    run.appendChild(kv(t("Generated"), text(data.generated_at)));
+    run.appendChild(kv(t("Baseline matches"),
+      boolChip(data.task.baseline_matches)));
+    run.appendChild(kv(t("Baseline snapshot"), hashChip(data.task.baseline_snapshot_hash)));
+    run.appendChild(kv(t("Task path"), code(data.source.task_path)));
+    run.appendChild(kv(t("Run path"), code(data.source.run_path)));
+    run.appendChild(kv(t("Pins path"), data.source.pins_path ? code(data.source.pins_path) : t("Not supplied")));
+    run.appendChild(kv(t("Registry path"),
+      data.source.registry_path ? code(data.source.registry_path) : t("Not supplied")));
+    run.appendChild(kv(t("Receipt path"),
+      data.source.receipt_path ? code(data.source.receipt_path) : t("None")));
+    run.appendChild(kv(t("Pins origin"),
+      data.source.pin_origin ? code(data.source.pin_origin) : t("None")));
+    run.appendChild(kv(t("Receipt origin"), badge(data.source.receipt_origin, "receipt")));
   }
 
   /* ---------- intent & scope ---------- */
@@ -2330,51 +2390,51 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var intent = data.intent_scope;
 
     var objective = clear($("intent-objective"));
-    objective.appendChild(kv("Task", el("span", { className: "mono" }, data.task.task_id)));
-    objective.appendChild(kv("Project", el("span", { className: "mono" }, data.task.project_id)));
-    objective.appendChild(kv("Objective", text(data.intent.objective)));
-    objective.appendChild(kv("Executor", text(data.task.executor)));
-    objective.appendChild(kv("Acceptance fields", data.intent.acceptance_fields.join(", ")));
-    objective.appendChild(kv("Intent hash", hashChip(data.intent.intent_hash)));
+    objective.appendChild(kv(t("Task"), el("span", { className: "mono" }, data.task.task_id)));
+    objective.appendChild(kv(t("Project"), el("span", { className: "mono" }, data.task.project_id)));
+    objective.appendChild(kv(t("Objective"), text(data.intent.objective)));
+    objective.appendChild(kv(t("Executor"), text(data.task.executor)));
+    objective.appendChild(kv(t("Acceptance fields"), data.intent.acceptance_fields.join(", ")));
+    objective.appendChild(kv(t("Intent hash"), hashChip(data.intent.intent_hash)));
 
     var scope = clear($("intent-scope-trust"));
-    scope.appendChild(kv("Approved scope", badge(intent.approved_scope.state, "scope"),
-      intent.approved_scope.problem ? " " + intent.approved_scope.problem : ""));
-    scope.appendChild(kv("Approved scope available",
-      boolChip(intent.approved_scope.available, "是 yes", "否 no")));
-    scope.appendChild(kv("Pin matches",
-      boolChip(intent.approved_scope.pin_matches, "是 yes", "否 no")));
-    scope.appendChild(kv("Approver", text(intent.approved_scope.approver)));
-    scope.appendChild(kv("Required changes", badge(intent.required_changes.state, "scope"),
-      intent.required_changes.problem ? " " + intent.required_changes.problem : ""));
-    scope.appendChild(kv("Requirements declared",
-      boolChip(intent.required_changes.declared, "是 yes", "否 no")));
-    scope.appendChild(kv("Requirements pin matches",
-      boolChip(intent.required_changes.pin_matches, "是 yes", "否 no")));
-    scope.appendChild(kv("Requirements approver", text(intent.required_changes.approver)));
+    scope.appendChild(kv(t("Approved scope"), badge(intent.approved_scope.state, "scope"),
+      intent.approved_scope.problem ? " " + diagnostic(intent.approved_scope.problem) : ""));
+    scope.appendChild(kv(t("Approved scope available"),
+      boolChip(intent.approved_scope.available)));
+    scope.appendChild(kv(t("Pin matches"),
+      boolChip(intent.approved_scope.pin_matches)));
+    scope.appendChild(kv(t("Approver"), text(intent.approved_scope.approver)));
+    scope.appendChild(kv(t("Required changes"), badge(intent.required_changes.state, "scope"),
+      intent.required_changes.problem ? " " + diagnostic(intent.required_changes.problem) : ""));
+    scope.appendChild(kv(t("Requirements declared"),
+      boolChip(intent.required_changes.declared)));
+    scope.appendChild(kv(t("Requirements pin matches"),
+      boolChip(intent.required_changes.pin_matches)));
+    scope.appendChild(kv(t("Requirements approver"), text(intent.required_changes.approver)));
 
-    $("intent-approved-meta").textContent = intent.approved_scope.changes.length + " 项";
+    $("intent-approved-meta").textContent = t("{0} items", intent.approved_scope.changes.length);
     clear($("intent-approved")).appendChild(changeTable(intent.approved_scope.changes, {
       emptyMessage: intent.approved_scope.available
-        ? "批准范围不包含任何变更。" : "没有可用的批准范围。",
+        ? t("The approved scope contains no changes.") : t("No approved scope is available."),
       emptyTone: intent.approved_scope.available ? null : "block"
     }));
 
-    $("intent-required-meta").textContent = intent.required_changes.changes.length + " 项";
+    $("intent-required-meta").textContent = t("{0} items", intent.required_changes.changes.length);
     clear($("intent-required")).appendChild(changeTable(intent.required_changes.changes, {
       fulfillment: true,
       emptyMessage: intent.required_changes.declared
-        ? "未声明任何要求变更。" : "本任务未声明要求变更。"
+        ? t("No required changes were declared.") : t("This task declares no required changes.")
     }));
 
-    $("intent-final-meta").textContent = intent.final_semantic_delta.length + " 项";
+    $("intent-final-meta").textContent = t("{0} items", intent.final_semantic_delta.length);
     clear($("intent-final")).appendChild(changeTable(intent.final_semantic_delta, {
-      emptyMessage: "Baseline 与最终 Revision 之间没有语义增量。"
+      emptyMessage: t("There is no semantic delta between the baseline and the final revision.")
     }));
 
     var unfulfilled = clear($("intent-unfulfilled"));
     if (intent.unfulfilled_requirements.length) {
-      unfulfilled.appendChild(table(["要求 Requirement", "状态 Status", "观察值 Observed"],
+      unfulfilled.appendChild(table([t("Requirement"), t("Status"), t("Observed")],
         intent.unfulfilled_requirements.map(function (item) {
           return el("tr", {},
             el("td", { className: "cell-strong" }, deltaLabel(item.change)),
@@ -2382,14 +2442,14 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
             el("td", { className: "mono" }, valueText(item.observed)));
         })));
     } else {
-      unfulfilled.appendChild(empty("所有已声明的要求均已满足。", "pass"));
+      unfulfilled.appendChild(empty(t("All declared requirements have been fulfilled."), "pass"));
     }
 
     var unauthorized = clear($("intent-unauthorized"));
     if (intent.unauthorized_changes.length) {
       unauthorized.appendChild(changeTable(intent.unauthorized_changes));
     } else {
-      unauthorized.appendChild(empty("已记录 Revision 中未确认越权修改。", "pass"));
+      unauthorized.appendChild(empty(t("No unauthorized change confirmed in the recorded revisions."), "pass"));
     }
   }
 
@@ -2400,20 +2460,20 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var node = el("div", { className: "tape-node" },
       el("div", { className: "tape-node-head" },
         el("span", { className: "tape-label" }, revision.label),
-        boolChip(revision.comparable, "可比", "不可比")),
-      hashLine("revision", revision.revision_id),
-      hashLine("snapshot", revision.snapshot_hash),
-      hashLine("semantic", revision.semantic_hash));
+        boolChip(revision.comparable, t("Comparable"), t("Incomparable"))),
+      hashLine(t("Revision"), revision.revision_id),
+      hashLine(t("Snapshot"), revision.snapshot_hash),
+      hashLine(t("Semantic"), revision.semantic_hash));
     if (files.length) {
       var details = el("details", { className: "tape-files" },
-        el("summary", {}, files.length + " 个原生文件 native files"));
+        el("summary", {}, t("{0} native files", files.length)));
       files.forEach(function (name) {
         details.appendChild(kv(name, hashChip(revision.files[name])));
       });
       node.appendChild(details);
     }
     if (revision.unknown && revision.unknown.length) {
-      node.appendChild(el("div", { className: "cell-sub" }, "unknown: " + revision.unknown.join("; ")));
+      node.appendChild(el("div", { className: "cell-sub" }, t("Unknown: {0}", revision.unknown.map(diagnostic).join(" · "))));
     }
     return node;
   }
@@ -2431,7 +2491,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     if (edge.gaps.length) {
       segs.push(el("span", {
         className: "tape-seg tape-seg--gap",
-        title: edge.gaps.map(function (gap) { return gap.severity + " " + gap.code; }).join(" | ")
+        title: edge.gaps.map(function (gap) { return codeLabel(gap.severity) + " · " + codeLabel(gap.code); }).join(" | ")
       }));
     }
     var levels = new Set(edge.changes.filter(function (change) { return change.localization; })
@@ -2440,9 +2500,9 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       levels.add(entry.level);
     });
     var meta = el("div", { className: "tape-meta" },
-      el("span", {}, edge.changes.length + " 变化"),
-      el("span", {}, edge.operations.length + " 操作"),
-      edge.gaps.length ? el("span", {}, edge.gaps.length + " 缺口") : null);
+      el("span", {}, t("Changes: {0}", edge.changes.length)),
+      el("span", {}, t("Operations: {0}", edge.operations.length)),
+      edge.gaps.length ? el("span", {}, t("Gaps: {0}", edge.gaps.length)) : null);
     levels.forEach(function (level) { meta.appendChild(badge(level, "level")); });
     return el("div", { className: "tape-edge" },
       el("div", { className: "tape-bar" }, segs, el("span", { className: "tape-arrow" }, "▸")),
@@ -2451,12 +2511,12 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
 
   function tapeLegend() {
     return el("div", { className: "tape-legend" },
-      el("span", {}, el("i", { dataset: { auth: "APPROVED" } }), "APPROVED"),
-      el("span", {}, el("i", { dataset: { auth: "UNAUTHORIZED" } }), "UNAUTHORIZED"),
-      el("span", {}, el("i", { dataset: { auth: "UNKNOWN" } }), "UNKNOWN 授权"),
-      el("span", {}, el("i", { className: "gap" }), "证据缺口 Evidence gap"),
+      el("span", {}, el("i", { dataset: { auth: "APPROVED" } }), codeLabel("APPROVED")),
+      el("span", {}, el("i", { dataset: { auth: "UNAUTHORIZED" } }), codeLabel("UNAUTHORIZED")),
+      el("span", {}, el("i", { dataset: { auth: "UNKNOWN" } }), t("UNKNOWN authorization")),
+      el("span", {}, el("i", { className: "gap" }), t("Evidence gap")),
       el("span", { className: "faint" },
-        "每段代表该 Revision 区间内引入的一项变化；颜色直接取自 changes[].authorization。"));
+        t("Each segment represents one change introduced in the revision interval. Color follows changes[].authorization.")));
   }
 
   function renderTimelineRevisions() {
@@ -2478,39 +2538,38 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     details.appendChild(el("summary", { className: "edge-head" },
       el("div", { className: "edge-head-main" },
         el("span", { className: "edge-title" }, edge.from.label + " → " + edge.to.label),
-        el("span", { className: "edge-counts" }, "edge " + edge.index + " · " +
-          edge.changes.length + " 变化 · " + edge.operations.length + " 操作" +
-          (filtered ? " · 筛选后 " + changes.length : ""))),
+        el("span", { className: "edge-counts" }, t("Edge {0} · Changes: {1} · Operations: {2}", edge.index, edge.changes.length, edge.operations.length) +
+          (filtered ? t(" · {0} after filtering", changes.length) : ""))),
       el("div", { className: "edge-badges" },
-        chip("trace " + (verified ? "verified" : "not verified"), verified ? "pass" : "unknown"),
+        chip(t("Verified operation: {0}", verified ? t("Yes") : t("No")), verified ? "pass" : "unknown"),
         edge.gaps.length
-          ? chip(edge.gaps.length + " edge gap", "unknown")
-          : chip("no edge gap", "pass"))));
+          ? chip(t("{0} edge gaps", edge.gaps.length), "unknown")
+          : chip(t("No edge gaps"), "pass"))));
 
     var left = el("div", {});
-    left.appendChild(subhead("变化 Changes"));
+    left.appendChild(subhead(t("Changes")));
     left.appendChild(changes.length
       ? changeTable(changes)
-      : empty(filtered ? "该区间没有匹配筛选的变化。" : "该 Revision 区间没有观察到语义变化。"));
+      : empty(filtered ? t("No changes in this interval match the filters.") : t("No semantic changes were observed in this revision interval.")));
 
     var right = el("div", {});
-    right.appendChild(subhead("操作证据 Operation evidence"));
+    right.appendChild(subhead(t("Operation evidence")));
     if (edge.operations.length) {
       edge.operations.forEach(function (operation) { right.appendChild(operationCard(operation)); });
     } else {
-      right.appendChild(empty("没有 Operation 记录锚定到该 Revision 区间。"));
+      right.appendChild(empty(t("No operation record is anchored to this revision interval.")));
     }
 
     var body = el("div", { className: "edge-body" },
       el("div", { className: "edge-cols" }, left, right));
     if (edge.gaps.length) {
       var gapBox = el("div", {});
-      gapBox.appendChild(subhead("区间证据缺口 Edge evidence gaps"));
+      gapBox.appendChild(subhead(t("Edge evidence gaps")));
       gapBox.appendChild(gapList(edge.gaps));
       body.appendChild(gapBox);
     }
     (GAP_ATTRIBUTIONS.get(edge.to.revision_id) || []).forEach(function (entry) {
-      body.appendChild(kv("证据缺口归因 Evidence gap attribution", badge(entry.level, "level"),
+      body.appendChild(kv(t("Evidence gap attribution"), badge(entry.level, "level"),
         " " + revLabel(entry.before_revision) + " → " + revLabel(entry.after_revision)));
     });
     details.appendChild(body);
@@ -2543,8 +2602,8 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       root.appendChild(edgeCard(edge, changes, filtered));
     });
     $("timeline-count").textContent = filtered
-      ? shown + " / " + total + " 变化"
-      : total + " 变化";
+      ? t("{0} / {1} changes", shown, total)
+      : t("Changes: {0}", total);
   }
 
   /* ---------- semantic change inspector ---------- */
@@ -2560,9 +2619,9 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       if (!changeState.query) { return true; }
       return searchableChange(change).indexOf(changeState.query.toLowerCase()) >= 0;
     });
-    $("change-count").textContent = filtered.length + " / " + data.changes.length + " 变化";
+    $("change-count").textContent = t("{0} / {1} changes", filtered.length, data.changes.length);
     clear($("change-list")).appendChild(changeTable(filtered, {
-      emptyMessage: "没有匹配筛选的语义变化。"
+      emptyMessage: t("No semantic changes match the filters.")
     }));
   }
 
@@ -2571,16 +2630,16 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
   function anchorRow(name, computed, pinned, state) {
     var stateChip;
     if (pinned === null || pinned === undefined) {
-      stateChip = chip("未提供 pinned", "neutral");
+      stateChip = chip(t("Pin not supplied"), "neutral");
     } else if (state === null || state === undefined) {
-      stateChip = chip("不可用", "neutral");
+      stateChip = chip(t("Unavailable"), "neutral");
     } else {
-      stateChip = chip(state ? "pin match" : "pin mismatch", state ? "pass" : "block");
+      stateChip = chip(state ? t("Matching pin") : t("Pin mismatch"), state ? "pass" : "block");
     }
     return el("div", { className: "anchor" },
       el("span", { className: "anchor-name" }, name),
-      el("span", {}, el("span", { className: "cell-sub" }, "computed "), hashChip(computed)),
-      el("span", {}, el("span", { className: "cell-sub" }, "pinned "), hashChip(pinned)),
+      el("span", {}, el("span", { className: "cell-sub" }, t("Computed ")), hashChip(computed)),
+      el("span", {}, el("span", { className: "cell-sub" }, t("Pinned ")), hashChip(pinned)),
       el("span", { className: "anchor-state" }, stateChip));
   }
 
@@ -2595,28 +2654,28 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var evidence = data.evidence;
 
     $("receipt-verification-meta").textContent = receipt.stored.available
-      ? "stored receipt available" : "stored receipt missing";
+      ? t("Stored receipt available") : t("Stored receipt missing");
 
     var verify = clear($("receipt-verification"));
     var main = el("div", {},
-      el("div", { className: "toolbar-label" }, "Stored 声明与本次复算的关系"),
-      el("div", { className: "verify-word" }, receipt.verification),
-      el("p", { className: "verify-detail" }, text(receipt.verification_detail)));
+      el("div", { className: "toolbar-label" }, t("Stored claim compared with recomputation")),
+      el("div", Object.assign({ className: "verify-word" }, describeCode(receipt.verification)), receipt.verification),
+      el("p", { className: "verify-detail" }, diagnostic(receipt.verification_detail)));
     if (receipt.verification_note) {
-      main.appendChild(el("p", { className: "verify-note" }, "Selection note: " + receipt.verification_note));
+      main.appendChild(el("p", { className: "verify-note" }, t("Selection note: {0}", diagnostic(receipt.verification_note))));
     }
     if (receipt.note) {
-      main.appendChild(el("p", { className: "verify-note" }, receipt.note));
+      main.appendChild(el("p", { className: "verify-note" }, diagnostic(receipt.note)));
     }
     var side = el("div", {});
-    side.appendChild(kv("Stored receipt", receipt.stored.available
-      ? el("span", {}, code(receipt.stored.path), " · " + receipt.stored.size + " bytes")
-      : faint("不可用 not available")));
-    side.appendChild(kv("Parse error", receipt.stored.parse_error
-      ? code(receipt.stored.parse_error) : "none"));
-    side.appendChild(kv("Core Recomputed Verdict",
+    side.appendChild(kv(t("Stored Receipt"), receipt.stored.available
+      ? el("span", {}, code(receipt.stored.path), " · " + t("{0} bytes", receipt.stored.size))
+      : faint("Unavailable")));
+    side.appendChild(kv(t("Parse error"), receipt.stored.parse_error
+      ? diagnostic(receipt.stored.parse_error) : t("None")));
+    side.appendChild(kv(t("Core recomputed verdict"),
       badge(receipt.recomputed.document.overall.status, "status")));
-    side.appendChild(kv("Recomputed size", receipt.recomputed.size + " bytes"));
+    side.appendChild(kv(t("Recomputed size"), t("{0} bytes", receipt.recomputed.size)));
     verify.appendChild(el("div", {
       className: "verify", dataset: { tone: tone("receipt", receipt.verification) }
     }, main, side));
@@ -2626,136 +2685,135 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     var hashes = clear($("receipt-hashes"));
     hashes.appendChild(el("div", { className: "compare" },
       el("div", { className: "compare-card" },
-        el("span", { className: "toolbar-label" }, "Stored · 外部声明"),
-        receipt.stored.sha256 ? hashChip(receipt.stored.sha256) : faint("不可用"),
+        el("span", { className: "toolbar-label" }, t("Stored · External claim")),
+        receipt.stored.sha256 ? hashChip(receipt.stored.sha256) : faint("Unavailable"),
         el("span", { className: "cell-sub" },
-          receipt.stored.available ? receipt.stored.size + " bytes" : "—")),
+          receipt.stored.available ? t("{0} bytes", receipt.stored.size) : "—")),
       el("div", { className: "compare-mid" }, equal === null ? "?" : (equal ? "=" : "≠")),
       el("div", { className: "compare-card" },
-        el("span", { className: "toolbar-label" }, "Recomputed · 本次复算"),
+        el("span", { className: "toolbar-label" }, t("Recomputed · This check")),
         hashChip(receipt.recomputed.sha256),
-        el("span", { className: "cell-sub" }, receipt.recomputed.size + " bytes"))));
-    hashes.appendChild(kv("字节一致 Byte-equal", equal === null
-      ? faint("无法判定：没有 Stored SHA-256")
-      : boolChip(equal, "是 yes", "否 no")));
+        el("span", { className: "cell-sub" }, t("{0} bytes", receipt.recomputed.size)))));
+    hashes.appendChild(kv(t("Byte-identical"), equal === null
+      ? faint("Cannot compare without the stored SHA-256.")
+      : boolChip(equal)));
 
     var anchors = clear($("receipt-anchors"));
     anchors.appendChild(el("div", { className: "anchor anchor--head" },
-      el("span", { className: "anchor-name" }, "锚点 Anchor"),
-      el("span", {}, "computed"),
-      el("span", {}, "pinned"),
-      el("span", { className: "anchor-state" }, "state")));
-    anchors.appendChild(anchorRow("Scope hash", receipt.anchors.scope_hash,
+      el("span", { className: "anchor-name" }, t("Anchor")),
+      el("span", {}, t("Computed")),
+      el("span", {}, t("Pinned")),
+      el("span", { className: "anchor-state" }, t("State"))));
+    anchors.appendChild(anchorRow(t("Scope hash"), receipt.anchors.scope_hash,
       receipt.anchors.pinned_scope_hash, data.overview.scope_trust.pin_matches));
-    anchors.appendChild(anchorRow("Requirements hash", receipt.anchors.requirements_hash,
+    anchors.appendChild(anchorRow(t("Requirements hash"), receipt.anchors.requirements_hash,
       receipt.anchors.pinned_requirements_hash,
       data.intent_scope.required_changes.pin_matches));
-    anchors.appendChild(anchorRow("Trace head", receipt.anchors.trace_head,
+    anchors.appendChild(anchorRow(t("Trace head"), receipt.anchors.trace_head,
       receipt.anchors.pinned_trace_head, receipt.anchors.trace_verified));
-    anchors.appendChild(kv("Trace anchor", hashChip(receipt.anchors.trace_anchor)));
+    anchors.appendChild(kv(t("Trace anchor"), hashChip(receipt.anchors.trace_anchor)));
 
     var recheck = clear($("receipt-recheck"));
     if (receipt.independent_recheck) {
       recheck.appendChild(el("div", { className: "term-head" },
         el("span", { className: "small muted" },
-          "在同一 revision 的 checkout 中执行以下命令，可从证据重新计算 Stored receipt。"),
+          t("Run this command in the same revision checkout to recompute the receipt from evidence.")),
         el("button", {
           type: "button", className: "link-button",
           dataset: { copy: receipt.independent_recheck.display }
-        }, "复制命令 copy")));
+        }, t("Copy command"))));
       recheck.appendChild(el("pre", { className: "term" }, receipt.independent_recheck.display));
     } else {
-      recheck.appendChild(empty("没有可用于独立复验的 Stored receipt。"));
+      recheck.appendChild(empty(t("No stored receipt is available for independent recheck.")));
     }
 
-    $("receipt-sources-meta").textContent = evidence.sources.length + " 个来源 · read_only=" +
-      String(evidence.read_only);
+    $("receipt-sources-meta").textContent = t("Sources: {0} · Read only: {1}", evidence.sources.length, evidence.read_only ? t("Yes") : t("No"));
     var sources = clear($("receipt-sources"));
-    sources.appendChild(table(["来源 Source", "类型 Kind", "信任 Trust", "存在 Present",
-      "SHA-256", "备注 Note"],
+    sources.appendChild(table([t("Source"), t("Kind"), t("Trust"), t("Present"),
+      "SHA-256", t("Note")],
       evidence.sources.map(function (source) {
         return el("tr", {},
           el("td", {}, code(source.id)),
-          el("td", {}, source.kind),
+          el("td", { title: source.kind }, codeLabel(source.kind)),
           el("td", {}, badge(source.trust, "trust")),
-          el("td", {}, boolChip(source.present, "是", "否")),
+          el("td", {}, boolChip(source.present)),
           el("td", {}, hashChip(source.sha256)),
-          el("td", { className: "cell-sub" }, source.note || "—"));
+          el("td", { className: "cell-sub" }, diagnostic(source.note)));
       })));
 
     var pins = evidence.pins;
     var pinsNode = clear($("receipt-pins"));
     pinsNode.appendChild(el("div", { className: "chips" },
-      pins.supplied ? chip("已提供 pins", "pass") : chip("无 pins", "unknown"),
+      pins.supplied ? chip(t("Pins supplied"), "pass") : chip(t("No pins supplied"), "unknown"),
       pins.supplied && pins.origin ? chip(pins.origin, "info") : null));
-    pinsNode.appendChild(kv("Supplied", boolChip(pins.supplied, "是 yes", "否 no")));
-    pinsNode.appendChild(kv("Origin", pins.origin ? code(pins.origin) : faint("未标注")));
-    pinsNode.appendChild(kv("Schema", code(pins.schema)));
-    pinsNode.appendChild(kv("Pins path", pins.path ? code(pins.path) : "—"));
-    pinsNode.appendChild(kv("Registry path", pins.registry_path ? code(pins.registry_path) : "—"));
-    pinsNode.appendChild(kv("Pins SHA-256", hashChip(pins.sha256)));
-    pinsNode.appendChild(kv("Invalid entries", pins.invalid && pins.invalid.length
-      ? bulletList(pins.invalid) : "none"));
-    pinsNode.appendChild(kv("report_inputs.pins_source", code(evidence.report_inputs.pins_source)));
+    pinsNode.appendChild(kv(t("Supplied"), boolChip(pins.supplied)));
+    pinsNode.appendChild(kv(t("Origin"), pins.origin ? code(pins.origin) : faint("Unspecified")));
+    pinsNode.appendChild(kv(t("Schema"), code(pins.schema)));
+    pinsNode.appendChild(kv(t("Pins path"), pins.path ? code(pins.path) : "—"));
+    pinsNode.appendChild(kv(t("Registry path"), pins.registry_path ? code(pins.registry_path) : "—"));
+    pinsNode.appendChild(kv(t("Pins SHA-256"), hashChip(pins.sha256)));
+    pinsNode.appendChild(kv(t("Invalid entries"), pins.invalid && pins.invalid.length
+      ? bulletList(pins.invalid) : t("None")));
+    pinsNode.appendChild(kv(t("Pins input source"), badge(evidence.report_inputs.pins_source, "receipt")));
 
     var inputs = clear($("receipt-inputs"));
-    inputs.appendChild(kv("Adapter", code(evidence.coverage.adapter)));
-    inputs.appendChild(kv("Boundary", text(evidence.coverage.boundary)));
-    inputs.appendChild(kv("Declared fields", evidence.coverage.fields.join(", ")));
-    inputs.appendChild(kv("Read only", boolChip(evidence.read_only, "是 yes", "否 no")));
-    inputs.appendChild(kv("run_explicit",
-      boolChip(evidence.report_inputs.run_explicit, "是 yes", "否 no")));
-    inputs.appendChild(kv("receipt_origin", code(evidence.report_inputs.receipt_origin)));
-    inputs.appendChild(kv("pins_source", code(evidence.report_inputs.pins_source)));
-    inputs.appendChild(kv("working_project_included",
-      boolChip(evidence.report_inputs.working_project_included, "是 yes", "否 no")));
+    inputs.appendChild(kv(t("Adapter"), code(evidence.coverage.adapter)));
+    inputs.appendChild(kv(t("Boundary"), diagnostic(evidence.coverage.boundary)));
+    inputs.appendChild(kv(t("Declared fields"), evidence.coverage.fields.join(", ")));
+    inputs.appendChild(kv(t("Read only"), boolChip(evidence.read_only)));
+    inputs.appendChild(kv(t("Explicit run selection"),
+      boolChip(evidence.report_inputs.run_explicit)));
+    inputs.appendChild(kv(t("Receipt origin"), badge(evidence.report_inputs.receipt_origin, "receipt")));
+    inputs.appendChild(kv(t("Pins source"), badge(evidence.report_inputs.pins_source, "receipt")));
+    inputs.appendChild(kv(t("Working project included"),
+      boolChip(evidence.report_inputs.working_project_included)));
 
-    clear($("receipt-limitations")).appendChild(bulletList(data.limitations));
+    clear($("receipt-limitations")).appendChild(bulletList(data.limitations.map(diagnostic)));
 
     $("receipt-raw").textContent = JSON.stringify(data, null, 2);
     $("receipt-stored-raw").textContent = receipt.stored.document
-      ? JSON.stringify(receipt.stored.document, null, 2) : "not available";
+      ? JSON.stringify(receipt.stored.document, null, 2) : t("Unavailable");
     $("receipt-recomputed-raw").textContent = JSON.stringify(receipt.recomputed.document, null, 2);
 
     var legend = clear($("receipt-legend"));
-    legend.appendChild(subhead("证据来源信任级别 Evidence trust"));
+    legend.appendChild(subhead(t("Evidence trust")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("OWNER_PIN", "trust", "外部 Owner pins / registry；唯一授权锚点。"),
-      legendRow("LOCAL_WORKSPACE", "trust", "Task / Run 内证据；可用于复算，但授权仍以外部 pins 为准。"),
-      legendRow("UNTRUSTED_HINT", "trust", "approval/pins.json、trace.head 等工作区提示，不作为信任锚点。"),
-      legendRow("CALLER_SUPPLIED", "trust", "调用方显式提供的内容，例如 receipt。")));
-    legend.appendChild(subhead("判定 Verdict"));
+      legendRow("OWNER_PIN", "trust", t("External Owner pins and registry are the sole authority for authorization.")),
+      legendRow("LOCAL_WORKSPACE", "trust", t("Task and run evidence can be used for recomputation. Authorization depends on external pins.")),
+      legendRow("UNTRUSTED_HINT", "trust", t("Workspace hints such as approval/pins.json and trace.head have no authority as trust anchors.")),
+      legendRow("CALLER_SUPPLIED", "trust", t("Content explicitly supplied by the caller, such as a receipt."))));
+    legend.appendChild(subhead(t("Verdict")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("PASS", "status", "未发现违规且证据完整。"),
-      legendRow("BLOCK", "status", "存在明确的违规或不一致。"),
-      legendRow("UNKNOWN", "status", "证据不足，无法得出结论；不会显示为 PASS。")));
-    legend.appendChild(subhead("授权 Authorization"));
+      legendRow("PASS", "status", t("Evidence is complete and no violations were found.")),
+      legendRow("BLOCK", "status", t("A violation or inconsistency was confirmed.")),
+      legendRow("UNKNOWN", "status", t("Insufficient evidence to reach a verdict."))));
+    legend.appendChild(subhead(t("Authorization")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("APPROVED", "auth", "由 Core Engine 依据批准范围判定为已授权。"),
-      legendRow("UNAUTHORIZED", "auth", "由 Core Engine 判定为越权修改。"),
-      legendRow("UNKNOWN", "auth", "授权来源不可信，界面不做推断。")));
-    legend.appendChild(subhead("归因 Localization"));
+      legendRow("APPROVED", "auth", t("The Core Engine found the change within the approved scope.")),
+      legendRow("UNAUTHORIZED", "auth", t("The Core Engine found an unauthorized change.")),
+      legendRow("UNKNOWN", "auth", t("Authorization is undetermined when the approval source is untrusted."))));
+    legend.appendChild(subhead(t("Localization")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("OPERATION", "level", "变化可归因到已校验的 Operation。"),
-      legendRow("INTERVAL", "level", "变化只能归因到 Revision 区间。"),
-      legendRow("UNKNOWN", "level", "无法归因到区间或操作。")));
-    legend.appendChild(subhead("缺口严重度 Gap severity"));
+      legendRow("OPERATION", "level", t("The change is attributable to a verified operation.")),
+      legendRow("INTERVAL", "level", t("The change is attributable to a revision interval only.")),
+      legendRow("UNKNOWN", "level", t("No revision interval or operation could be attributed."))));
+    legend.appendChild(subhead(t("Gap severity")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("BLOCKING", "severity", "无法建立信任，或存在明确不一致。"),
-      legendRow("DEGRADED", "severity", "证据不足，结果降级为 UNKNOWN。"),
-      legendRow("INFO", "severity", "状态提示。")));
-    legend.appendChild(subhead("回执校验 Receipt verification"));
+      legendRow("BLOCKING", "severity", t("Trust could not be established or an inconsistency was confirmed.")),
+      legendRow("DEGRADED", "severity", t("Evidence is incomplete and can result in UNKNOWN.")),
+      legendRow("INFO", "severity", t("Informational notice."))));
+    legend.appendChild(subhead(t("Receipt verification")));
     legend.appendChild(el("div", { className: "legend" },
-      legendRow("MATCH", "receipt", "Stored 与 Recomputed 字节完全一致。"),
-      legendRow("MISMATCH", "receipt", "Stored 与当前证据 / pins 不一致。"),
-      legendRow("MISSING", "receipt", "没有 Stored receipt。"),
-      legendRow("INVALID", "receipt", "Stored 不是合法 JSON。"),
-      legendRow("NOT_CHECKED", "receipt", "没有可用于复算的 pinned scope。")));
+      legendRow("MATCH", "receipt", t("The stored and recomputed receipt bytes are identical.")),
+      legendRow("MISMATCH", "receipt", t("The stored receipt differs from the result for the current evidence and pins.")),
+      legendRow("MISSING", "receipt", t("No stored receipt exists.")),
+      legendRow("INVALID", "receipt", t("The stored receipt is invalid JSON.")),
+      legendRow("NOT_CHECKED", "receipt", t("No pinned scope was available for recomputation."))));
   }
 
   function renderFooter() {
     $("footer-schema").textContent = data.schema + " · " + data.generator.name + " " +
-      data.generator.version + " · generated " + data.generated_at;
+      data.generator.version + t(" · Generated {0}", data.generated_at);
   }
 
   /* ---------- interactions ---------- */
@@ -2904,9 +2962,9 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
         var showing = label.dataset.full === "true";
         label.textContent = showing ? shortHash(value) : value;
         label.dataset.full = showing ? "false" : "true";
-        reveal.textContent = showing ? "show" : "hide";
+        reveal.textContent = showing ? t("Show") : t("Hide");
         reveal.setAttribute("aria-expanded", showing ? "false" : "true");
-        reveal.title = showing ? "显示完整值 Show full value" : "收起完整值 Hide full value";
+        reveal.title = showing ? t("Show full value") : t("Hide full value");
         return;
       }
       var copy = event.target.closest("button[data-copy]");
@@ -2933,7 +2991,7 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
       window.setTimeout(function () { button.textContent = original; }, 1200);
     }
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(value).then(function () { done("copied"); },
+      navigator.clipboard.writeText(value).then(function () { done(t("Copied")); },
         function () { fallbackCopy(value, done); });
     } else {
       fallbackCopy(value, done);
@@ -2950,50 +3008,106 @@ tr.chg-detail > td { background: var(--panel-2); padding: 0.75rem 0.8rem; }
     document.body.appendChild(area);
     area.select();
     try {
-      done(document.execCommand("copy") ? "copied" : "copy failed");
+      done(document.execCommand(t("Copy")) ? t("Copied") : t("Copy failed"));
     } catch (ignored) {
-      done("copy failed");
+      done(t("Copy failed"));
     }
     document.body.removeChild(area);
     previousFocus.focus({ preventScroll: true });
   }
 
-  function setupTheme() {
-    var button = $("theme-toggle");
-    if (!button) { return; }
-    function isDark() {
-      var pinned = document.documentElement.getAttribute("data-theme");
-      if (pinned) { return pinned === "dark"; }
-      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    }
-    function refresh() {
-      var dark = isDark();
-      button.setAttribute("aria-pressed", dark ? "true" : "false");
-      button.textContent = dark ? "浅色 Light" : "深色 Dark";
-    }
-    button.addEventListener("click", function () {
-      document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
-      refresh();
-    });
-    refresh();
+  function isDark() {
+    var pinned = document.documentElement.getAttribute("data-theme");
+    return pinned ? pinned === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
-  renderIdentity();
-  renderGateBoard();
-  renderSignals();
-  renderQuestions();
-  renderNotices();
-  renderTabMeta();
-  renderOverview();
-  renderIntent();
-  renderTimeline();
-  renderChangeInspector();
-  renderReceipt();
-  renderFooter();
+  function renderThemeControl() {
+    var button = $("theme-toggle");
+    var dark = isDark();
+    button.setAttribute("aria-pressed", dark ? "true" : "false");
+    button.textContent = dark ? t("Light theme") : t("Dark theme");
+  }
+
+  function localizeTemplate() {
+    for (var node of document.querySelectorAll("[data-i18n]")) {
+      node.textContent = t(node.dataset.i18n);
+    }
+    for (var label of document.querySelectorAll("[data-i18n-label]")) {
+      label.setAttribute("aria-label", t(label.dataset.i18nLabel));
+    }
+    for (var input of document.querySelectorAll("[data-i18n-placeholder]")) {
+      input.placeholder = t(input.dataset.i18nPlaceholder);
+    }
+    for (var button of document.querySelectorAll(".seg button:not([data-i18n])")) {
+      var codeValue = button.dataset.level || button.dataset.auth;
+      button.textContent = codeLabel(codeValue);
+      button.title = codeValue;
+    }
+    for (var option of $("change-field").options) {
+      if (option.value !== "ALL") { option.textContent = fieldLabel(option.value); }
+    }
+    if (defaultTitle) {
+      document.title = t("EDA Sentinel Review · {0} / {1}", data.task.task_id, data.run.run_id);
+    }
+  }
+
+  function renderReview() {
+    localizeTemplate();
+    renderThemeControl();
+    renderIdentity();
+    renderGateBoard();
+    renderSignals();
+    renderQuestions();
+    renderNotices();
+    renderTabMeta();
+    renderOverview();
+    renderIntent();
+    renderTimeline();
+    renderChangeInspector();
+    renderReceipt();
+    renderFooter();
+  }
+
+  function disclosureStates(selector, attribute) {
+    return Array.from(document.querySelectorAll(selector), function (node) {
+      return node.getAttribute(attribute);
+    });
+  }
+
+  function restoreDisclosures(selector, states) {
+    document.querySelectorAll(selector).forEach(function (node, index) {
+      if (states[index] === "true") { node.click(); }
+    });
+  }
+
+  function switchLanguage(next) {
+    var drawers = disclosureStates(".disclosure", "aria-expanded");
+    var hashes = disclosureStates("[data-reveal]", "aria-expanded");
+    var details = disclosureStates("details", "open");
+    var tab = document.querySelector('[data-tab][aria-selected="true"]').dataset.tab;
+    language = next;
+    document.documentElement.lang = language;
+    renderReview();
+    document.querySelectorAll("details").forEach(function (node, index) {
+      node.open = details[index] === "";
+    });
+    restoreDisclosures(".disclosure", drawers);
+    restoreDisclosures("[data-reveal]", hashes);
+    activateTab(tab);
+  }
+
+  language = initialLanguage();
+  document.documentElement.lang = language;
+  $("language-select").value = language;
+  $("language-select").addEventListener("change", function (event) { switchLanguage(event.target.value); });
+  $("theme-toggle").addEventListener("click", function () {
+    document.documentElement.setAttribute("data-theme", isDark() ? "light" : "dark");
+    renderThemeControl();
+  });
+  renderReview();
   setupTabs();
   setupFilters();
   setupGlobalActions();
-  setupTheme();
 })();
 </script>
 </body>

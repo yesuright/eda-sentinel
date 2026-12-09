@@ -3,27 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>EDA Sentinel · Offline Review Demos</title>
 <style>
 body { font: 15px/1.5 system-ui, sans-serif; max-width: 54rem; margin: 2rem auto; padding: 0 1rem; }
 li { margin: 0.35rem 0; }
-.status { margin-left: 0.5rem; color: #666; }
+.status { margin-left: 0.5rem; font-family: monospace; }
 </style>
 </head>
 <body>
-<h1>EDA Sentinel · Offline Review Demos</h1>
-<p>Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
+<h1 id="demo-title">EDA Sentinel · Offline Review Demos</h1>
+<label id="language-label" for="language-select">Language</label>
+<select id="language-select">
+  <option value="en" lang="en">English</option>
+  <option value="zh-CN" lang="zh-CN">简体中文</option>
+</select>
+<p id="demo-explainer">Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.</p>
 <ul>
-<li><a href="A.html">A · Approved change with complete evidence</a> <span class="status">PASS</span></li>
-<li><a href="B.html">B · Unauthorized placement change</a> <span class="status">BLOCK</span></li>
-<li><a href="C.html">C · Missing operation evidence</a> <span class="status">UNKNOWN</span></li>
-<li><a href="C2.html">C2 · Unauthorized footprint change with missing trace</a> <span class="status">BLOCK</span></li>
-<li><a href="D-no-trusted-pins.html">D-no-trusted-pins · No trusted owner pins</a> <span class="status">UNKNOWN</span></li>
-<li><a href="E-receipt-mismatch.html">E-receipt-mismatch · Stored receipt mismatch</a> <span class="status">PASS</span></li>
-<li><a href="F-working-project-drift.html">F-working-project-drift · Working project drift</a> <span class="status">PASS</span></li>
-<li><a href="G-partial-observation.html">G-partial-observation · Incomplete operation evidence</a> <span class="status">UNKNOWN</span></li>
-<li><a href="H-special-characters.html">H-special-characters · Special characters in project fields</a> <span class="status">PASS</span></li>
-<li><a href="I-receipt-missing.html">I-receipt-missing · Stored receipt missing</a> <span class="status">PASS</span></li>
+<li><a href="A.html" data-en="Approved change with complete evidence" data-zh="获批变更，证据完整" data-id="A">A · Approved change with complete evidence</a> <span class="status">PASS</span></li>
+<li><a href="B.html" data-en="Unauthorized placement change" data-zh="越权的 PCB 位置变更" data-id="B">B · Unauthorized placement change</a> <span class="status">BLOCK</span></li>
+<li><a href="C.html" data-en="Missing operation evidence" data-zh="缺少操作证据" data-id="C">C · Missing operation evidence</a> <span class="status">UNKNOWN</span></li>
+<li><a href="C2.html" data-en="Unauthorized footprint change with missing trace" data-zh="缺少轨迹时仍可确认越权封装变更" data-id="C2">C2 · Unauthorized footprint change with missing trace</a> <span class="status">BLOCK</span></li>
+<li><a href="D-no-trusted-pins.html" data-en="No trusted owner pins" data-zh="未提供可信信任锚点" data-id="D-no-trusted-pins">D-no-trusted-pins · No trusted owner pins</a> <span class="status">UNKNOWN</span></li>
+<li><a href="E-receipt-mismatch.html" data-en="Stored receipt mismatch" data-zh="已存回执不匹配" data-id="E-receipt-mismatch">E-receipt-mismatch · Stored receipt mismatch</a> <span class="status">PASS</span></li>
+<li><a href="F-working-project-drift.html" data-en="Working project drift" data-zh="工作工程漂移" data-id="F-working-project-drift">F-working-project-drift · Working project drift</a> <span class="status">PASS</span></li>
+<li><a href="G-partial-observation.html" data-en="Incomplete operation evidence" data-zh="操作证据不完整" data-id="G-partial-observation">G-partial-observation · Incomplete operation evidence</a> <span class="status">UNKNOWN</span></li>
+<li><a href="H-special-characters.html" data-en="Special characters in project fields" data-zh="工程字段包含特殊字符" data-id="H-special-characters">H-special-characters · Special characters in project fields</a> <span class="status">PASS</span></li>
+<li><a href="I-receipt-missing.html" data-en="Stored receipt missing" data-zh="缺少已存回执" data-id="I-receipt-missing">I-receipt-missing · Stored receipt missing</a> <span class="status">PASS</span></li>
 </ul>
+<script>
+(() => {
+  const select = document.getElementById("language-select");
+  const explicit = new URLSearchParams(location.search).get("lang");
+  const preferred = (navigator.languages || [navigator.language]).find(tag => /^(zh|en)(-|$)/i.test(tag));
+  select.value = ["en", "zh-CN"].includes(explicit) ? explicit : (/^zh(-|$)/i.test(preferred || "") ? "zh-CN" : "en");
+  function render() {
+    const chinese = select.value === "zh-CN";
+    const title = chinese ? "EDA Sentinel · 离线复核演示" : "EDA Sentinel · Offline Review Demos";
+    document.documentElement.lang = select.value;
+    document.title = document.getElementById("demo-title").textContent = title;
+    document.getElementById("language-label").textContent = chinese ? "语言" : "Language";
+    document.getElementById("demo-explainer").textContent = chinese
+      ? "各 HTML 文件可直接从磁盘打开。演示使用自建原生证据和模拟所有者信任锚点。"
+      : "Each HTML file opens directly from disk. These scenarios use synthetic native evidence and simulated Owner pins.";
+    for (const link of document.querySelectorAll("a[data-id]")) {
+      link.textContent = link.dataset.id + " · " + (chinese ? link.dataset.zh : link.dataset.en);
+      link.href = link.dataset.id + ".html?lang=" + select.value;
+    }
+  }
+  select.addEventListener("change", render);
+  render();
+})();
+</script>
 </body>
 </html>

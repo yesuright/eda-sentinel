@@ -6,9 +6,9 @@ EDA Sentinel 是面向 EasyEDA Pro Agent 编辑的工程证据档案（Engineeri
 
 工具当前覆盖单原理图页和单 PCB 的 EPRJ3 文件夹工程，以及器件属性、封装引用、位置和焊盘网络等指定字段。电气正确性、ERC/DRC、工业级安全隔离及制造放行均在本预览的能力范围之外。
 
-## P3-R3 离线 Demo
+## P3-R4 双语离线 Demo
 
-克隆仓库后，直接双击 `review-demo/index.html`，即可打开 10 个已生成的自包含 HTML。示例中的审批使用模拟 Owner pins。 [最终 Demo 文件](review-demo/) · [Demo 索引](review-demo/index.html)
+克隆仓库后，直接双击 `review-demo/index.html`，即可打开 10 个已生成的自包含 HTML。索引和报告根据浏览器偏好选择简体中文或 English，可在页面内手动切换。报告的语言选择器在主题按钮旁边。示例中的审批使用模拟 Owner pins。 [最终 Demo 文件](review-demo/) · [中文入口](review-demo/index.html?lang=zh-CN) · [English entry](review-demo/index.html?lang=en)
 
 从原生夹具重新生成 10 个场景并打开索引需要 Python 3.11+。在仓库根目录运行：
 
@@ -16,9 +16,11 @@ EDA Sentinel 是面向 EasyEDA Pro Agent 编辑的工程证据档案（Engineeri
 python -m tools.build_review_demos --work build/review-work --out build/review-demos --open
 ```
 
-![P3-R3 场景 B 的实际 Overview 浏览器截图，显示历史复算 BLOCK、Stored Receipt MATCH 和工作工程 BLOCK](review-demo/screenshots/B-overview-view.png)
+![P3-R4 场景 B 的简体中文总览实拍，显示历史复算 BLOCK、已存回执 MATCH 和工作工程 BLOCK](review-demo/screenshots/B-overview-zh-CN-viewport.png)
 
-![P3-R3 场景 B 的实际 Flight Timeline 浏览器截图，显示同一个 Revision Edge 的批准修改、越权修改和证据缺口](review-demo/screenshots/B-flight-timeline-view.png)
+![P3-R4 English Overview for Scenario B, showing separate Core, stored receipt and working-project results](review-demo/screenshots/B-overview-en-viewport.png)
+
+界面翻译显示文案和解释。位号、原生字段、哈希、命令、原始 JSON 和核心判定码沿用原始值。报告和演示均可在断网状态下浏览。 [双语操作与复验说明 / Bilingual review guide](REVIEW_LOCALIZATION.md)
 
 ## CLI 快速开始
 
