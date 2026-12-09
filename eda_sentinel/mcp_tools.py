@@ -20,11 +20,10 @@ from pathlib import Path
 
 from .easyeda import project_snapshot, working_relationship
 from .engine import diff
-from .mcp_common import (PROTOCOL_VERSIONS, SERVER_NAME, ServerContext,
-                         ToolError)
+from .mcp_common import PROTOCOL_VERSIONS, SERVER_NAME, ToolError, is_under
 from .model import FIELDS, raw_hash, read_json_file
 from .operations import apply_operation
-from .storage import (WorkspaceError, load_observations, load_run, load_trace,
+from .storage import (WorkspaceError, load_run, load_task, load_trace, native_only,
                       record_operation, revision_dirs)
 
 IDENT = re.compile(r"[A-Za-z0-9._-]{1,64}\Z")
@@ -39,6 +38,7 @@ class Tool:
     handler: object
     mutating: bool = False
     read_only: bool = False
+    create_if_absent: bool = False
 
 
 def _object(properties, required=()):
@@ -53,7 +53,7 @@ WAIT = {"type": "array", "maxItems": 20,
 
 
 def _identifier(value, name):
-    if not isinstance(value, str) or IDENT.fullmatch(value) is None:
+    if not isinstance(value, str) or IDENT.fullmatch(value) is None or value in {".", ".."}:
         raise ToolError("INVALID_ARGUMENT", f"{name} must be a short identifier")
     return value
 
@@ -76,12 +76,21 @@ def _require(result, allowed=(0,)):
 
 
 def _task_dir(ctx, args):
-    return ctx.resolve(args["task"], must_exist=True, kind="task directory")
+    task_dir = ctx.resolve(args["task"], must_exist=True, kind="task directory")
+    ctx.check_tree(task_dir)
+    try:
+        baseline = load_task(task_dir)["baseline"]
+    except WorkspaceError as exc:
+        raise ToolError("EVIDENCE_INVALID", str(exc)) from exc
+    baseline = ctx.resolve(str(task_dir / baseline), kind="task baseline")
+    if not is_under(task_dir, baseline):
+        raise ToolError("PATH_OUTSIDE_ROOT", "task baseline is outside the task directory")
+    return task_dir
 
 
 def _run_dir(ctx, task_dir, run_id):
     _identifier(run_id, "run_id")
-    path = task_dir / "runs" / run_id
+    path = ctx.resolve(str(task_dir / "runs" / run_id), kind="run directory")
     if not path.is_dir():
         raise ToolError("RUN_NOT_FOUND", "the run does not exist in this task")
     return path
@@ -125,6 +134,10 @@ def _require_match(relationship, reference, working):
 def task_create(ctx, args):
     project = ctx.resolve(args["project"], must_exist=True, kind="project")
     task_dir = ctx.resolve(args["task_dir"], kind="task directory")
+    try:
+        ctx.check_tree(native_only(project))
+    except WorkspaceError as exc:
+        raise ToolError("EVIDENCE_INVALID", str(exc)) from exc
     if task_dir.exists() and any(task_dir.iterdir()):
         raise ToolError("TASK_EXISTS", "the task directory exists and is not empty")
     task_id = _identifier(args["task_id"], "task_id")
@@ -343,53 +356,49 @@ def verify(ctx, args):
     task_dir = _task_dir(ctx, args)
     pin = ctx.load_pins(args.get("pin_set"))
     command = ["verify", "--task", str(task_dir)]
-    run_dir = None
     if args.get("run_id") is not None:
         run_dir = _run_dir(ctx, task_dir, args["run_id"])
         command += ["--run", str(run_dir)]
     if pin is not None:
         command += _pin_args(pin)
-    if run_dir is not None:
-        receipt_path = run_dir / "receipts" / f"{run_dir.name}.receipt.json"
-        command += ["--receipt-out", str(receipt_path)]
-    result = ctx.runner.run(*command)
-    payload = _require(result, allowed=(0, 2, 3))
-    receipt_path = None
-    if isinstance(payload.get("receipt"), str):
-        candidate = (task_dir / payload["receipt"]).resolve()
-        if candidate.is_file():
-            receipt_path = candidate
-    if receipt_path is None and run_dir is not None:
-        candidate = run_dir / "receipts" / f"{run_dir.name}.receipt.json"
-        if candidate.is_file():
-            receipt_path = candidate
+    if args.get("include_receipt"):
+        command += ["--include-receipt"]
+    payload = _require(ctx.runner.run(*command), allowed=(0, 2, 3))
     payload["pin_set"] = pin["name"] if pin else None
     payload["pin_origin"] = pin["pin_origin"] if pin else None
-    if receipt_path is not None:
-        payload["receipt_path"] = ctx.relative(receipt_path)
-        payload["receipt_sha256"] = raw_hash(receipt_path.read_bytes())
-        if args.get("include_receipt"):
-            payload["receipt_document"] = read_json_file(receipt_path)
     return payload
+
+
+def receipt_save(ctx, args):
+    task_dir = _task_dir(ctx, args)
+    run_dir = _run_dir(ctx, task_dir, args["run_id"])
+    pin = ctx.load_pins(args["pin_set"])
+    path = run_dir / "receipts" / f"{run_dir.name}.receipt.json"
+    payload = _require(ctx.runner.run(
+        "receipt", "save", "--task", str(task_dir), "--run", str(run_dir),
+        "--receipt-out", str(path), *_pin_args(pin)), allowed=(0, 2, 3))
+    return {**payload, "receipt_path": ctx.relative(path),
+            "pin_set": pin["name"], "pin_origin": pin["pin_origin"]}
 
 
 def receipt_get(ctx, args):
     task_dir = _task_dir(ctx, args)
     pin = ctx.load_pins(args.get("pin_set"))
     run_dir = None
+    if args.get("run_id") is not None:
+        run_dir = _run_dir(ctx, task_dir, args["run_id"])
     if args.get("receipt") is not None:
         receipt_path = ctx.resolve(args["receipt"], must_exist=True, kind="receipt")
     else:
-        if args.get("run_id") is None:
+        if run_dir is None:
             raise ToolError("INVALID_ARGUMENT", "receipt or run_id is required")
-        run_dir = _run_dir(ctx, task_dir, args["run_id"])
         receipt_path = run_dir / "receipts" / f"{run_dir.name}.receipt.json"
         if not receipt_path.is_file():
             raise ToolError("RECEIPT_NOT_FOUND", "the run has no stored receipt")
     if run_dir is None and receipt_path.parent.name == "receipts":
         candidate = receipt_path.parent.parent
-        if (candidate / "run.json").is_file():
-            run_dir = candidate
+        if candidate.parent == task_dir / "runs" and (candidate / "run.json").is_file():
+            run_dir = _run_dir(ctx, task_dir, candidate.name)
     command = ["receipt", "check", "--receipt", str(receipt_path),
                "--task", str(task_dir)]
     if run_dir is not None:
@@ -506,13 +515,20 @@ TOOLS = [
                   "designator": SHORT, "field": {"type": "string", "enum": list(FIELDS)},
                   "pin_set": SHORT}, ("task",)), evidence_locate, read_only=True),
     Tool("verify",
-         "Recompute current, historical and overall verification from native revisions and "
+         "Read-only recomputation of current, historical and overall verification from "
+         "the working project, native revisions and "
          "the owner pin set. Returns PASS/BLOCK/UNKNOWN; BLOCK or UNKNOWN is a valid "
          "verification result, not a tool error. Without pin_set, scope is untrusted and "
-         "the overall result is UNKNOWN.",
+         "the overall result is UNKNOWN. Returns a computed receipt digest without writing files.",
          _object({"task": PATH, "run_id": SHORT, "pin_set": SHORT,
                   "include_receipt": {"type": "boolean"}}, ("task",)),
          verify, read_only=True),
+    Tool("receipt_save",
+         "Save a new historical Design Receipt using an independently pinned Owner scope. "
+         "An identical saved receipt is reused; different bytes are never overwritten.",
+         _object({"task": PATH, "run_id": SHORT, "pin_set": SHORT},
+                 ("task", "run_id", "pin_set")),
+         receipt_save, mutating=True, create_if_absent=True),
     Tool("receipt_get",
          "Recompute a stored Design Receipt from evidence and compare it byte-for-byte "
          "with the claimed receipt. A mismatch is a tool error.",

@@ -17,7 +17,7 @@ from tests.mcp_harness import (ROOT, Workspace, run_cli, sch_change)
 TOOL_NAMES = {
     "task_create", "task_get", "run_start", "run_status", "snapshot_capture",
     "apply_native_operation", "editor_step", "semantic_diff", "evidence_locate",
-    "verify", "receipt_get", "server_status",
+    "verify", "receipt_save", "receipt_get", "server_status",
 }
 
 
@@ -64,6 +64,7 @@ class McpCase(unittest.TestCase):
 class ProtocolTests(McpCase):
     def test_initialize_and_tool_catalog(self):
         client = self.ws.client(enable_test_tools=False)
+        self.assertEqual(client.request("server/discover")["error"]["code"], -32601)
         self.assertIn("result", client.initialize())
         tools = client.request("tools/list")["result"]["tools"]
         names = {tool["name"] for tool in tools}
@@ -74,6 +75,10 @@ class ProtocolTests(McpCase):
             self.assertIsInstance(tool.get("annotations", {}).get("readOnlyHint"), bool)
             self.assertNotIn("shell", tool["name"])
         verify_tool = next(tool for tool in tools if tool["name"] == "verify")
+        self.assertTrue(verify_tool["annotations"]["readOnlyHint"])
+        save = next(tool for tool in tools if tool["name"] == "receipt_save")
+        self.assertEqual(save["annotations"], {"readOnlyHint": False, "destructiveHint": False,
+                                               "idempotentHint": True, "openWorldHint": False})
         self.assertIn("pin_set", verify_tool["inputSchema"]["properties"])
         self.assertNotIn("scope_sha256", verify_tool["inputSchema"]["properties"])
         self.assertNotIn("trace_head", verify_tool["inputSchema"]["properties"])
@@ -332,6 +337,10 @@ class WorkflowTests(McpCase):
         self.assertTrue(verify["overall"]["trace_verified"])
         self.assertTrue(verify["overall"]["scope_verified"])
         self.assertNotIn(str(self.ws.root), json.dumps(verify))
+        saved = client.tool_data("receipt_save", {
+            "task": "task-a", "run_id": "run-01", "pin_set": "A"})
+        self.assertTrue(saved["ok"], saved)
+        self.assertEqual(saved["receipt_sha256"], verify["receipt_sha256"])
         receipt = client.tool_data("receipt_get", {
             "task": "task-a", "run_id": "run-01", "pin_set": "A"})
         self.assertTrue(receipt["matches"])
@@ -362,6 +371,10 @@ class WorkflowTests(McpCase):
         self.assertEqual(verify["overall"]["exit_code"], 2)
         self.assertTrue(any("x_mil" in change["key"] for change in verify["violations"]))
         self.assertEqual(verify["fulfillment"], "FULFILLED")
+        saved = client.tool_data("receipt_save", {
+            "task": "task-a", "run_id": "run-01", "pin_set": "B"})
+        self.assertTrue(saved["ok"], saved)
+        self.assertEqual(saved["receipt_sha256"], verify["receipt_sha256"])
         receipt = client.tool_data("receipt_get", {
             "task": "task-a", "run_id": "run-01", "pin_set": "B"})
         self.assertTrue(receipt["matches"])
@@ -381,6 +394,10 @@ class WorkflowTests(McpCase):
         self.assertEqual(verify["overall"]["exit_code"], 3)
         self.assertTrue(verify["observation_problems"])
         self.assertEqual(verify["fulfillment"], "FULFILLED")
+        saved = client.tool_data("receipt_save", {
+            "task": "task-a", "run_id": "run-01", "pin_set": "C"})
+        self.assertTrue(saved["ok"], saved)
+        self.assertEqual(saved["receipt_sha256"], verify["receipt_sha256"])
         receipt = client.tool_data("receipt_get", {
             "task": "task-a", "run_id": "run-01", "pin_set": "C"})
         self.assertTrue(receipt["matches"])
@@ -406,6 +423,10 @@ class WorkflowTests(McpCase):
         self.assertEqual(verify["overall"]["exit_code"], 2)
         self.assertTrue(verify["observation_problems"])
         self.assertTrue(any("x_mil" in change["key"] for change in verify["violations"]))
+        saved = client.tool_data("receipt_save", {
+            "task": "task-a", "run_id": "run-01", "pin_set": "C2"})
+        self.assertTrue(saved["ok"], saved)
+        self.assertEqual(saved["receipt_sha256"], verify["receipt_sha256"])
         receipt = client.tool_data("receipt_get", {
             "task": "task-a", "run_id": "run-01", "pin_set": "C2"})
         self.assertTrue(receipt["matches"])
@@ -465,7 +486,7 @@ class WorkflowTests(McpCase):
         client, task = self.bootstrap()
         self.ws.apply(client, task, "set_value", "R11", value="20k")
         self.ws.approve(task, [self.value_change()], [self.value_change()], pin_name="A")
-        self.assertTrue(client.tool_data("verify", {
+        self.assertTrue(client.tool_data("receipt_save", {
             "task": "task-a", "run_id": "run-01", "pin_set": "A"})["ok"])
         self.assertTrue(client.tool_data("receipt_get", {
             "task": "task-a", "run_id": "run-01", "pin_set": "A"})["matches"])

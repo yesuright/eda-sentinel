@@ -14,14 +14,17 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
+import tempfile
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .model import canonical, digest, is_hash, read_json, read_json_file, write_json
+from .model import canonical, digest, is_hash, read_json, read_json_file
 from .storage import utc_now
 
 SERVER_NAME = "eda-sentinel-mcp"
@@ -64,7 +67,12 @@ def norm(path):
 
 def is_under(root, path):
     root, path = norm(root), norm(path)
-    return path == root or path.startswith(root + os.sep)
+    return path == root or path.startswith(os.path.join(root, ""))
+
+
+def is_link(info):
+    return (stat.S_ISLNK(info.st_mode)
+            or bool(getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT))
 
 
 def _now():
@@ -160,70 +168,100 @@ class TraceRecorder:
     def __init__(self, directory: Path, root: Path):
         self.directory = Path(directory)
         self.root = Path(root)
-        self.directory.mkdir(parents=True, exist_ok=True)
         self.path = self.directory / "trace.jsonl"
         self.head_path = self.directory / "head.json"
+        self.lock_path = self.directory / "trace.lock"
         self.lock = threading.Lock()
         self.head = None
         self.entries = 0
-        self._load()
+        self.directory.mkdir(parents=True, exist_ok=True)
+        with self._locked() as lock_file:
+            if lock_file.read(1) != b"1":
+                if not self.path.exists() and not self.head_path.exists():
+                    self.path.touch(exist_ok=False)
+                    self._write_head(None, 0)
+                self._load(recover=False)
+                lock_file.write(b"1")
+                lock_file.flush()
+                os.fsync(lock_file.fileno())
+            else:
+                self._load()
 
-    def _load(self):
-        if not self.path.is_file():
-            return
-        raw = self.path.read_bytes()
+    @contextmanager
+    def _locked(self):
+        # Keep the same inode for the OS lock so process termination releases it.
+        with self.lock:
+            try:
+                for path in (self.lock_path, self.path, self.head_path):
+                    if os.path.lexists(path) and is_link(path.lstat()):
+                        raise TraceIntegrityError("MCP action trace refuses linked evidence files")
+                with self.lock_path.open("a+b") as lock_file:
+                    lock_file.seek(0)
+                    if os.name == "nt":
+                        import msvcrt
+                        msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
+                        try:
+                            yield lock_file
+                        finally:
+                            lock_file.seek(0)
+                            msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+                    else:
+                        import fcntl
+                        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                        yield lock_file
+            except (OSError, ValueError) as exc:
+                raise TraceIntegrityError("MCP action trace cannot be validated or written") from exc
+
+    def _write_head(self, head, count):
+        with tempfile.NamedTemporaryFile(dir=self.directory, delete=False) as stream:
+            temporary = Path(stream.name)
+            try:
+                stream.write(canonical({"head": head, "entries": count,
+                                        "origin": "recorder-hint"}))
+                stream.flush()
+                os.fsync(stream.fileno())
+                stream.close()
+                temporary.replace(self.head_path)
+            finally:
+                stream.close()
+                temporary.unlink(missing_ok=True)
+
+    def _load(self, *, recover=True):
+        anchor = read_json_file(self.head_path)
+        if (not isinstance(anchor, dict) or set(anchor) != {"head", "entries", "origin"}
+                or type(anchor["entries"]) is not int or anchor["entries"] < 0
+                or anchor["origin"] != "recorder-hint"):
+            raise TraceIntegrityError("MCP action trace head is invalid")
+        with self.path.open("rb") as stream:
+            raw = stream.read(MAX_TRACE_BYTES + 1)
         if len(raw) > MAX_TRACE_BYTES:
             raise TraceIntegrityError("MCP action trace exceeds the evidence budget")
-        previous = None
-        count = 0
+        if raw and not raw.endswith(b"\n"):
+            raise TraceIntegrityError("MCP action trace has a partial entry")
+        heads = [None]
         for line in raw.splitlines():
             if not line:
                 continue
-            try:
-                record = read_json(line)
-            except ValueError as exc:
-                raise TraceIntegrityError("MCP action trace is not valid JSON") from exc
+            record = read_json(line)
             if (not isinstance(record, dict) or set(record) != self.KEYS
                     or record["schema"] != TRACE_SCHEMA
-                    or record["seq"] != count or record["previous"] != previous):
+                    or record["seq"] != len(heads) - 1 or record["previous"] != heads[-1]):
                 raise TraceIntegrityError("MCP action trace chain is not contiguous")
             body = {key: value for key, value in record.items() if key != "entry_hash"}
             if digest(body) != record["entry_hash"]:
                 raise TraceIntegrityError("MCP action trace entry hash mismatch")
-            previous = record["entry_hash"]
-            count += 1
-        self.head, self.entries = previous, count
-
-    def _check(self):
-        if self.path.is_file():
-            return self._verify_file()
-        return True
-
-    def _verify_file(self):
-        try:
-            raw = self.path.read_bytes()
-        except OSError:
-            return False
-        if len(raw) > MAX_TRACE_BYTES:
-            return False
-        previous = None
-        count = 0
-        for line in raw.splitlines():
-            if not line:
-                continue
-            try:
-                record = read_json(line)
-            except ValueError:
-                return False
-            if (not isinstance(record, dict) or set(record) != self.KEYS
-                    or record["seq"] != count or record["previous"] != previous):
-                return False
-            body = {key: value for key, value in record.items() if key != "entry_hash"}
-            if digest(body) != record["entry_hash"]:
-                return False
-            previous = record["entry_hash"]
-            count += 1
-        return count == self.entries and previous == self.head
+            heads.append(record["entry_hash"])
+        count = len(heads) - 1
+        anchored = anchor["entries"]
+        if (count < self.entries or heads[self.entries] != self.head
+                or anchored > count or heads[anchored] != anchor["head"]):
+            raise TraceIntegrityError("MCP action trace head does not match the chain")
+        if anchored != count:
+            if not recover or count != anchored + 1:
+                raise TraceIntegrityError("MCP action trace tail does not match the head")
+            # The durable append completed before the atomic head update.
+            self._write_head(heads[-1], count)
+        self.head, self.entries = heads[-1], count
 
     def record(self, *, request_id, method, tool, params, outcome, result=None,
                error=None, duration_ms=None, code_sha256=None, client=None,
@@ -234,7 +272,8 @@ class TraceRecorder:
             summary = dict(params)
             summary["code"] = {"sha256": hashlib.sha256(raw_code).hexdigest(),
                                "bytes": len(raw_code)}
-        with self.lock:
+        with self._locked():
+            self._load()
             entry = {
                 "schema": TRACE_SCHEMA,
                 "seq": self.entries,
@@ -254,19 +293,26 @@ class TraceRecorder:
                 "previous": self.head,
             }
             entry["entry_hash"] = digest(entry)
+            encoded = canonical(entry)
+            if self.path.stat().st_size + len(encoded) > MAX_TRACE_BYTES:
+                raise TraceIntegrityError("MCP action trace exceeds the evidence budget")
             with self.path.open("ab") as stream:
-                stream.write(canonical(entry))
+                stream.write(encoded)
                 stream.flush()
                 os.fsync(stream.fileno())
-            write_json(self.head_path, {"head": entry["entry_hash"],
-                                        "entries": self.entries + 1,
-                                        "origin": "recorder-hint"})
+            self._write_head(entry["entry_hash"], self.entries + 1)
             self.head, self.entries = entry["entry_hash"], self.entries + 1
             return entry
 
     def status(self):
-        return {"trace_head": self.head, "entries": self.entries,
-                "chain_valid": self._check(),
+        try:
+            with self._locked():
+                self._load()
+                head, entries = self.head, self.entries
+            valid = True
+        except TraceIntegrityError:
+            head, entries, valid = None, None, False
+        return {"trace_head": head, "entries": entries, "chain_valid": valid,
                 "path": self.path.relative_to(self.root).as_posix()
                 if is_under(self.root, self.path) else self.path.name}
 
@@ -297,12 +343,32 @@ class ServerContext:
         if not isinstance(value, str) or not value or "\x00" in value:
             raise ToolError("INVALID_PATH", f"{kind} must be a non-empty string")
         path = Path(value)
-        resolved = path.resolve() if path.is_absolute() else (self.root / path).resolve()
+        try:
+            resolved = (self.root / path).resolve()
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ToolError("INVALID_PATH", f"{kind} cannot be resolved") from exc
         if not is_under(self.root, resolved):
             raise ToolError("PATH_OUTSIDE_ROOT", f"{kind} is outside the server root")
         if must_exist and not resolved.exists():
             raise ToolError("PATH_NOT_FOUND", f"{kind} does not exist")
         return resolved
+
+    def check_tree(self, directory):
+        # The core sometimes discovers paths internally. Walk their existing tree
+        # without recursing through symlinks or Windows reparse points.
+        def on_error(exc):
+            raise exc
+
+        try:
+            for parent, dirs, files in os.walk(directory, onerror=on_error):
+                for name in dirs + files:
+                    child = Path(parent) / name
+                    if is_link(child.lstat()):
+                        self.resolve(str(child), kind="evidence path")
+                        raise ToolError("PATH_LINK_UNSUPPORTED",
+                                        "evidence paths must use ordinary files and directories")
+        except OSError as exc:
+            raise ToolError("EVIDENCE_INVALID", "the evidence tree cannot be inspected") from exc
 
     def relative(self, path):
         try:

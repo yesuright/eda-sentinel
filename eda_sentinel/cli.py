@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from dataclasses import asdict
 from pathlib import Path, PurePosixPath
 
@@ -559,8 +561,6 @@ def _verify(args, receipt_path=None, *, working_project=False):
     receipt = audit(intent, Run(run["run_id"], run["task_id"], run["executor"]),
                     snapshots, scope, scope_hash, operations, expected_head, registry,
                     requirements, requirements_hash)
-    if receipt_path is None and working_project:
-        receipt_path = run_dir / "receipts" / (run["run_id"] + ".receipt.json")
     receipt_label = None
     if receipt_path is not None:
         receipt_path = Path(receipt_path)
@@ -607,16 +607,52 @@ def _verify(args, receipt_path=None, *, working_project=False):
                  "registry_supplied": registry is not None,
                  "requirements_supplied": requirements_hash is not None},
     }
-    if receipt_path is not None and working_project:
-        write_json(receipt_path, asdict(receipt))
-    if working_project:
-        write_json(run_dir / "verification.json", summary)
     return receipt, summary
 
 
+def _save_new_receipt(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            # Publish complete bytes atomically without replacing existing evidence.
+            os.link(temporary, path)
+        except FileExistsError as exc:
+            if path.read_bytes() != data:
+                raise WorkspaceError("receipt already exists with different bytes") from exc
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+
+
 def do_verify(args):
-    _, summary = _verify(args, args.receipt_out, working_project=True)
+    receipt, summary = _verify(args, args.receipt_out, working_project=True)
+    if receipt is not None:
+        document = asdict(receipt)
+        data = canonical(document)
+        summary["receipt_sha256"] = raw_hash(data)
+        if args.include_receipt:
+            summary["receipt_document"] = document
+        if args.receipt_out is not None:
+            if not receipt.overall.scope_verified:
+                raise WorkspaceError("saving a receipt requires an independently pinned scope")
+            _save_new_receipt(args.receipt_out, data)
     return summary["overall"]["exit_code"], summary
+
+
+def do_receipt_save(args):
+    receipt, summary = _verify(args, args.receipt_out)
+    if not receipt.overall.scope_verified:
+        raise WorkspaceError("saving a receipt requires an independently pinned scope")
+    data = canonical(asdict(receipt))
+    _save_new_receipt(args.receipt_out, data)
+    summary["receipt_sha256"] = raw_hash(data)
+    return receipt.overall.exit_code, summary
 
 
 def do_receipt_check(args):
@@ -628,7 +664,7 @@ def do_receipt_check(args):
                    "error": "receipt does not match independently recomputed evidence",
                    "receipt": str(args.receipt)}
     if args.receipt_out is not None:
-        write_json(Path(args.receipt_out), asdict(receipt))
+        _save_new_receipt(args.receipt_out, actual)
     summary["receipt_matches"] = True
     summary["checked_receipt"] = str(args.receipt)
     return receipt.overall.exit_code, summary
@@ -919,7 +955,7 @@ def build_parser():
     editor_step.add_argument("--no-record", action="store_true")
     editor_step.set_defaults(handler=do_editor_step)
 
-    verify = sub.add_parser("verify", help="verify the working project against recorded evidence")
+    verify = sub.add_parser("verify", help="inspect the working project against recorded evidence")
     for target in (verify,):
         target.add_argument("--task", required=True)
         target.add_argument("--run")
@@ -927,7 +963,8 @@ def build_parser():
         target.add_argument("--trace-head")
         target.add_argument("--operation-registry")
         target.add_argument("--requirements-sha256")
-        target.add_argument("--receipt-out")
+        target.add_argument("--receipt-out", help="explicitly save the historical receipt without replacing evidence")
+        target.add_argument("--include-receipt", action="store_true")
     verify.set_defaults(handler=do_verify)
 
     diff_parser = sub.add_parser(
@@ -947,14 +984,17 @@ def build_parser():
     check_sub = check.add_subparsers(dest="receipt_command", required=True)
     receipt_check = check_sub.add_parser("check")
     receipt_check.add_argument("--receipt", required=True)
-    receipt_check.add_argument("--task", required=True)
-    receipt_check.add_argument("--run")
-    receipt_check.add_argument("--scope-sha256")
-    receipt_check.add_argument("--trace-head")
-    receipt_check.add_argument("--operation-registry")
-    receipt_check.add_argument("--requirements-sha256")
-    receipt_check.add_argument("--receipt-out")
+    receipt_save = check_sub.add_parser("save", help="save a new historical receipt")
+    for target in (receipt_check, receipt_save):
+        target.add_argument("--task", required=True)
+        target.add_argument("--run")
+        target.add_argument("--scope-sha256")
+        target.add_argument("--trace-head")
+        target.add_argument("--operation-registry")
+        target.add_argument("--requirements-sha256")
+        target.add_argument("--receipt-out", required=target is receipt_save)
     receipt_check.set_defaults(handler=do_receipt_check)
+    receipt_save.set_defaults(handler=do_receipt_save)
 
     replay = sub.add_parser("replay", help="compare two verified receipts")
     replay_sub = replay.add_subparsers(dest="replay_command", required=True)

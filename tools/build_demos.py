@@ -71,7 +71,10 @@ def build_demo(root, base, demo_id, name, title, extra, recorded):
               "--requirements-sha256", requirements_hash]
     if recorded:
         verify.extend(["--operation-registry", str(folder / registry), "--trace-head", head])
-    result = run_cli(*verify, expect=({"A": 0, "B": 2, "C": 3, "C2": 2}[demo_id],))
+    exit_code = {"A": 0, "B": 2, "C": 3, "C2": 2}[demo_id]
+    result = run_cli(*verify, expect=(exit_code,))
+    run_cli("receipt", "save", *verify[1:],
+            "--receipt-out", str(run / "receipts/run-01.receipt.json"), expect=(exit_code,))
     expected = {key: result[key] for key in ("current", "history", "fulfillment", "violations",
                                              "attribution", "localization")}
     expected["overall"] = result["overall"]["status"]
@@ -93,7 +96,6 @@ def build_demo(root, base, demo_id, name, title, extra, recorded):
         spec["reopen_evidence"] = evidence.relative_to(folder).as_posix()
         expected["reopen"] = [["value", "R11", "12k"], ["x_mil", "R11", "250"]]
     write_json(folder / "demo.json", spec)
-    (run / "verification.json").unlink()
 
 
 def main():

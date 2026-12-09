@@ -142,8 +142,7 @@ python -m eda_sentinel verify --task <任务> [--run <run 目录>] \
   --scope-sha256 <外部摘要> \
   [--trace-head <外部链头>] \
   [--operation-registry <JSON 数组>] \
-  [--requirements-sha256 <外部摘要>] \
-  [--receipt-out <路径>]
+  [--requirements-sha256 <外部摘要>] [--include-receipt]
 ```
 
 规则：
@@ -153,7 +152,18 @@ python -m eda_sentinel verify --task <任务> [--run <run 目录>] \
 - 未提供 scope 摘要、trace head 或 registry 时，相应证据不可信，结果为 UNKNOWN（已有确认违规仍为 BLOCK）。
 - Required Change 未完成 → BLOCK（`REQUIRED_CHANGE_UNFULFILLED`），Authorization 仍单独记录。
 - `working_project.relationship` 给出 `MATCH`、`SAVE_NOISE`、`SEMANTIC_DRIFT` 或 `UNVERIFIABLE`。确认越权返回 BLOCK。未记录但符合批准范围的变化、缺失工程及无法识别的原生数据变化返回 UNKNOWN。
-- `verification.json` 和 stdout 的 `overall` 保存当前工程判定。历史 Receipt 写到 `runs/<id>/receipts/<id>.receipt.json`（或 `--receipt-out`）。
+- 默认只读。stdout 给出当前判定和历史 Receipt 摘要。需要保存历史回执时，使用 `receipt save`。已有脚本可显式传 `verify --receipt-out <路径>`，采用相同的 Scope 校验和防覆盖规则。
+
+## receipt save
+
+从冻结的 Revision 复算历史 Receipt。命令要求独立 Scope 摘要与当前已批准 Scope 对应。相同字节可重复请求，已有不同回执时保留原文件并报错。
+
+```bash
+python -m eda_sentinel receipt save --task <任务> --run <run 目录> \
+  --scope-sha256 <外部摘要> --trace-head <外部链头> \
+  --operation-registry <JSON 数组> --requirements-sha256 <外部摘要> \
+  --receipt-out <回执路径>
+```
 
 ## receipt check
 

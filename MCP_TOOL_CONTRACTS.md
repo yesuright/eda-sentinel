@@ -1,4 +1,4 @@
-# MCP Tool Contracts (P2-R1)
+# MCP Tool Contracts (P2-R2)
 
 All tools use JSON Schema objects with `additionalProperties: false`. Unknown
 fields are rejected with JSON-RPC `-32602`. Tool failures return a normal
@@ -7,6 +7,9 @@ are never presented as success.
 
 Common path rule: every `task`, `project`, `task_dir` and `receipt` path must
 resolve under the server `--root`. Relative paths are resolved from `--root`.
+The server checks derived paths before invoking the core, including runs,
+working native projects, revisions, approvals, observations, trace and receipts.
+Symlinks and Windows reparse points within an evidence tree are rejected.
 
 ## Task and baseline
 
@@ -146,8 +149,18 @@ entries, the operation id and `observations/<seq>.json` path.
 Without `pin_set`, the scope is untrusted and `overall` is UNKNOWN. If the pin
 set has no trace head, trace-dependent history is UNKNOWN. The result includes
 current, history, overall, fulfillment, violations, localization, observation
-problems and the receipt path/hash. BLOCK and UNKNOWN are valid verification
-results, not tool errors.
+problems and the computed historical receipt SHA-256 when available. This tool
+leaves task and run files untouched. Its call is recorded in the MCP action trace.
+BLOCK and UNKNOWN are valid verification verdicts.
+
+### `receipt_save` (creates a new file)
+
+Requires `task`, `run_id` and `pin_set`. Recomputes historical evidence, verifies
+the independently pinned scope and saves `receipts/<run_id>.receipt.json`.
+Returns the saved path and SHA-256. The same bytes can be requested again.
+When an existing file differs, the tool returns an error and preserves it.
+The annotations report `readOnlyHint: false`, `destructiveHint: false` and
+`idempotentHint: true`.
 
 ### `receipt_get` (read-only)
 
@@ -178,11 +191,11 @@ JSON-RPC:
 | `-32600` | invalid request |
 | `-32601` | method not found |
 | `-32602` | invalid params, unknown tool, schema failure |
-| `-32603` | internal dispatch error |
+| `-32603` | internal dispatch error or action trace integrity failure (`data.code: TRACE_INVALID` when calling a tool) |
 | `-32002` | server not initialized |
 
 Tool `error.code` values include: `INVALID_ARGUMENT`, `INVALID_PATH`,
-`PATH_OUTSIDE_ROOT`, `PATH_NOT_FOUND`, `TASK_EXISTS`, `RUN_NOT_FOUND`,
+`PATH_OUTSIDE_ROOT`, `PATH_LINK_UNSUPPORTED`, `PATH_NOT_FOUND`, `TASK_EXISTS`, `RUN_NOT_FOUND`,
 `EVIDENCE_INVALID`, `WORKING_PROJECT_DRIFT`, `OPERATION_REJECTED`,
 `OPERATION_NO_CHANGE`, `SNAPSHOT_MISMATCH`, `RECORD_FAILED`, `CODE_REJECTED`,
 `EDITOR_STEP_REJECTED`, `CLI_FAILED`, `CLI_TIMEOUT`, `CLI_UNAVAILABLE`,
@@ -201,8 +214,7 @@ Tool `error.code` values include: `INVALID_ARGUMENT`, `INVALID_PATH`,
 {"ok":true,"current":"PASS","history":"PASS",
  "overall":{"status":"PASS","exit_code":0,"reasons":["NO_VIOLATION_AND_EVIDENCE_COMPLETE"],
             "scope_verified":true,"trace_verified":true,"evidence_complete":true},
- "fulfillment":"FULFILLED","pins":{"scope_supplied":true,"trace_head_supplied":true},
- "receipt_path":"task-a/runs/run-01/receipts/run-01.receipt.json"}
+ "fulfillment":"FULFILLED","pins":{"scope_supplied":true,"trace_head_supplied":true}}
 ```
 
 ## Example: editor step

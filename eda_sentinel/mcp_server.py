@@ -6,9 +6,8 @@ transport, and stdout carries protocol messages only.  Debug and error output
 goes to stderr.
 
 The negotiated protocol is the session-based 2025-11-25 revision (with earlier
-versions accepted).  ``server/discover`` advertises only those versions so a
-dual-era client falls back to ``initialize``; the server does not claim the
-stateless 2026 revision.
+versions accepted). A stateless discovery probe gets JSON-RPC Method Not Found,
+allowing dual-era clients to retry with the legacy initialize handshake.
 """
 
 import argparse
@@ -23,14 +22,15 @@ from pathlib import Path
 from . import __version__
 from .mcp_common import (MAX_LINE_BYTES, MAX_RESULT_BYTES, PROTOCOL_VERSIONS,
                          SERVER_NAME, ProtocolError, ServerContext, ToolError,
-                         TraceIntegrityError, TraceRecorder, canonical)
+                         TraceIntegrityError, TraceRecorder, canonical, is_link)
 from .mcp_tools import TOOLS, TOOLS_BY_NAME, test_tools
 
 INSTRUCTIONS = (
     "EDA Sentinel verifies scoped EasyEDA design edits. It is a verifier, not an "
     "authorizer: approvals and trace heads are held outside the task workspace and "
     "are read only from the server's owner pin directory. Use editor_step or "
-    "apply_native_operation to change a run's working project, then verify. A PASS, "
+    "apply_native_operation to change a run's working project, then verify. "
+    "Use receipt_save to save the historical receipt explicitly. A PASS, "
     "BLOCK or UNKNOWN verification is a valid result; BLOCK and UNKNOWN are not "
     "tool failures. A tool error or an unrecorded change is never a success. The "
     "server exposes no shell and no general file read/write tool."
@@ -228,8 +228,6 @@ class McpServer:
                 self._initialize(request_id, params or {})
             elif method == "ping":
                 self._result(request_id, {})
-            elif method == "server/discover":
-                self._discover(request_id)
             elif method == "tools/list":
                 if not self.initialized:
                     self._error(request_id, -32002, "Server not initialized")
@@ -267,33 +265,26 @@ class McpServer:
             "serverInfo": {"name": SERVER_NAME, "version": __version__},
             "instructions": INSTRUCTIONS,
         }
-        self._result(request_id, result)
         self.recorder.record(request_id=request_id, method="initialize", tool=None,
                              params=params, outcome="ok", result=result,
                              client=self.ctx.client)
-
-    def _discover(self, request_id):
-        self._result(request_id, {
-            "supportedVersions": list(PROTOCOL_VERSIONS),
-            "capabilities": {"tools": {}},
-            "instructions": INSTRUCTIONS,
-            "ttlMs": 0,
-            "cacheScope": "private",
-        })
+        self._result(request_id, result)
 
     def _tool_annotations(self, tool):
-        return {"readOnlyHint": tool.read_only, "destructiveHint": tool.mutating,
-                "idempotentHint": tool.read_only, "openWorldHint": False}
+        return {"readOnlyHint": tool.read_only,
+                "destructiveHint": tool.mutating and not tool.create_if_absent,
+                "idempotentHint": tool.read_only or tool.create_if_absent,
+                "openWorldHint": False}
 
     def _list_tools(self, request_id):
         tools = [{"name": tool.name, "description": tool.description,
                   "inputSchema": tool.input_schema,
                   "annotations": self._tool_annotations(tool)}
                  for tool in self.tools.values()]
-        self._result(request_id, {"tools": tools})
         self.recorder.record(request_id=request_id, method="tools/list", tool=None,
                              params={}, outcome="ok", result={"tools": len(tools)},
                              client=self.ctx.client)
+        self._result(request_id, {"tools": tools})
 
     def _call_tool(self, request_id, params):
         name = params.get("name")
@@ -345,20 +336,30 @@ class McpServer:
             if token.cancelled:
                 with self.pending_lock:
                     self.pending.pop(request_id, None)
-                self.recorder.record(request_id=request_id, method="tools/call",
-                                     tool=tool.name, params=arguments,
-                                     outcome="cancelled", duration_ms=0,
-                                     code_sha256=self._code_sha(arguments),
-                                     client=self.ctx.client, cancel_requested=True)
+                try:
+                    self.recorder.record(request_id=request_id, method="tools/call",
+                                         tool=tool.name, params=arguments,
+                                         outcome="cancelled", duration_ms=0,
+                                         code_sha256=self._code_sha(arguments),
+                                         client=self.ctx.client, cancel_requested=True)
+                except TraceIntegrityError as exc:
+                    self._log(str(exc))
                 continue
             self.ctx.cancel_token = token
             started = time.monotonic()
             outcome, error = "ok", None
             self._log(f"tool {tool.name} start")
             try:
+                if not self.recorder.status()["chain_valid"]:
+                    raise TraceIntegrityError("MCP action trace failed validation before dispatch")
                 structured = tool.handler(self.ctx, arguments)
                 if not isinstance(structured, dict):
                     raise ToolError("INTERNAL", "tool handler returned a non-object result")
+            except TraceIntegrityError as exc:
+                with self.pending_lock:
+                    self.pending.pop(request_id, None)
+                self._error(request_id, -32603, str(exc), {"code": "TRACE_INVALID"})
+                continue
             except ToolError as exc:
                 structured = {"ok": False,
                               "error": {"code": exc.code, "message": exc.message}}
@@ -391,15 +392,21 @@ class McpServer:
                               "error": {"code": "RESULT_TOO_LARGE",
                                         "message": "tool result exceeds the MCP budget"}}
                 outcome, error = "error", structured["error"]
-            entry = self.recorder.record(request_id=request_id, method="tools/call",
-                                         tool=tool.name, params=arguments,
-                                         outcome=outcome, result=structured,
-                                         error=error, duration_ms=duration,
-                                         code_sha256=self._code_sha(arguments),
-                                         client=self.ctx.client,
-                                         cancel_requested=token.cancelled)
             with self.pending_lock:
                 self.pending.pop(request_id, None)
+            try:
+                entry = self.recorder.record(request_id=request_id, method="tools/call",
+                                             tool=tool.name, params=arguments,
+                                             outcome=outcome, result=structured,
+                                             error=error, duration_ms=duration,
+                                             code_sha256=self._code_sha(arguments),
+                                             client=self.ctx.client,
+                                             cancel_requested=token.cancelled)
+            except TraceIntegrityError:
+                if not token.cancelled:
+                    self._error(request_id, -32603, "tool result could not be recorded",
+                                {"code": "TRACE_INVALID"})
+                continue
             if outcome == "cancelled":
                 continue
             result = {
@@ -411,7 +418,7 @@ class McpServer:
                 "isError": structured.get("ok") is False,
                 "_meta": {"eda-sentinel/trace": {
                     "request_id": request_id, "entry_hash": entry["entry_hash"],
-                    "head": self.recorder.head}},
+                    "head": entry["entry_hash"]}},
             }
             self._result(request_id, result)
 
@@ -451,6 +458,10 @@ def main(argv=None):
     pins = (Path(args.owner_pins_dir).resolve() if args.owner_pins_dir
             else root / "owner-pins")
     trace = Path(args.trace_dir).resolve() if args.trace_dir else root / ".mcp-trace"
+    for path in (pins, trace):
+        if path.is_symlink() or (path.exists() and is_link(path.lstat())):
+            print("eda-sentinel-mcp: default evidence directories cannot be linked", file=sys.stderr)
+            return 2
     context = ServerContext(root=root, repo_root=repo_root, pins_dir=pins,
                             trace_dir=trace, debug=args.debug,
                             enable_test_tools=args.enable_test_tools)

@@ -64,6 +64,12 @@ class CliWorkflowTests(unittest.TestCase):
                          ("PASS", "PASS", "PASS"))
         self.assertEqual(result["overall"]["exit_code"], 0)
         receipt = run / "receipts" / "run-01.receipt.json"
+        self.assertFalse(receipt.exists())
+        saved = cli("receipt", "save", "--receipt-out", str(receipt), "--task", str(task),
+                    "--run", str(run), "--scope-sha256", pin,
+                    "--trace-head", record["entry_hash"],
+                    "--operation-registry", str(WORK / "registry.json"))
+        self.assertEqual(saved["receipt_sha256"], result["receipt_sha256"])
         checked = cli("receipt", "check", "--receipt", str(receipt), "--task", str(task),
                       "--run", str(run), "--scope-sha256", pin,
                       "--trace-head", record["entry_hash"],
