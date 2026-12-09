@@ -30,6 +30,35 @@ python -m unittest discover -s tests -v
 
 `demo verify` 退出 0 表示复算符合演示的预期判定。四个演示使用项目自建的原生格式夹具与模拟 Owner pins。A 的 readback 来自离线原生文件读取。公开测试会跳过需要独立审查包的真实跨工程对照。
 
+## Review UI（P3-R1 功能原型）
+
+`report build` 从实际 Task、Run、Revision、Trace 和 Receipt 生成版本化 Review 数据和单文件离线 HTML。UI 复用 Core Engine 的判定，不重新实现 Policy Engine。
+
+```sh
+python -m eda_sentinel report build \
+  --task demos/A-approved-modification/task \
+  --owner-pins demos/A-approved-modification/owner-pins/pins.json \
+  --out review-A.html --json-out review-A.json
+```
+
+生成的 HTML 可直接用浏览器打开，无网络、无 CDN、无构建链。报告在生成时标记为静态快照；它不会持续监控生成后的工程。
+
+| 状态 | 数据来源 | UI 结果 |
+|---|---|---|
+| 完整批准 | A + 模拟 Owner pins | PASS |
+| 未批准副作用 | B + 模拟 Owner pins | BLOCK |
+| 缺失操作证据 | C + 模拟 Owner pins | UNKNOWN |
+| 缺失证据仍有越权 | C2 + 模拟 Owner pins | BLOCK |
+
+额外状态（无可信 pins、Receipt 不匹配、工作工程 drift、缺失 observation、缺失 receipt、特殊字符）的样例与预览在 [`design-handoff/`](design-handoff/)：
+
+- [Review Data Contract](REVIEW_DATA_CONTRACT.md)
+- [UI Architecture](UI_ARCHITECTURE.md)
+- [MiniMax Design Handoff](design-handoff/DESIGN_BRIEF.md)
+- [Frontend Map](design-handoff/FRONTEND_MAP.md)
+
+当前 UI 是功能完整的 Minimal Reference UI；最终 Visual Design、组件体系与精细 Responsive Layout 将在 P3-R2 完成。
+
 ## MCP Server（P2-R2）
 
 仓库包含一个轻量 stdio MCP Server，复用现有 CLI / Core Engine，不另建 Policy Engine：

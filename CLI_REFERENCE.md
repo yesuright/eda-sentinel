@@ -197,6 +197,29 @@ python -m eda_sentinel registry build --runs <包含 run 目录的父目录> \
 
 Registry 用于全局唯一性检查；缺失时精确归因不可成立。
 
+## report build
+
+从冻结的 Task/Run/Revision/Trace/Receipt 生成版本化 Review 数据和自包含离线 HTML。复用 `audit`、`verify_trace`、`evaluate_fulfillment` 和 working-project 评估，不重新实现 Policy Engine。
+
+```bash
+python -m eda_sentinel report build --task <任务> [--run <run 目录>] \
+  [--owner-pins <pins.json> | \
+   --scope-sha256 <摘要> [--requirements-sha256 <摘要>] \
+   [--trace-head <链头>] [--operation-registry <JSON 数组>]] \
+  [--receipt <receipt.json>] \
+  --out <review.html> [--json-out <review.json>]
+```
+
+- 至少需要一个输出：`--out`（HTML）或 `--json-out`（Review JSON）。
+- `--owner-pins` 与单项 pin 参数互斥。`--owner-pins` 使用 `eda-sentinel.owner-pins/1`，其中的 `operation_registry` 相对 pin 文件目录或 demo 根目录解析。
+- 未显式提供 `--receipt` 时，使用 `runs/<id>/receipts/` 中按名称排序的最后一份，并在数据中标记 `receipt_origin: AUTO`。
+- 报告始终包含冻结 Revision 的历史判定，并对 `run/native` 做一次只读工作工程观察；两者在数据与 UI 中分开。
+- 输出路径必须显式、不得已存在、不得位于 task 或 run 证据目录内；文件采用原子创建，不覆盖历史 Receipt。
+- 生成成功时退出 0，即使复算结论为 BLOCK 或 UNKNOWN；结论在输出 JSON 与 `verdict_exit_code` 中。生成失败（参数、路径、格式）退出 1。
+- 报告离线、自包含；不发起网络请求，不在生成后持续监控工程。
+
+Review 数据契约见 [REVIEW_DATA_CONTRACT.md](REVIEW_DATA_CONTRACT.md)，UI 架构见 [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md)。
+
 ## demo verify
 
 离线复验打包演示。退出 0 表示“与登记的预期一致”，不代表 Overall 一定 PASS。

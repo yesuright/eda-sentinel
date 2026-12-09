@@ -19,8 +19,10 @@
 | `eda_sentinel/engine.py` | 授权、历史、总体门禁、Task Fulfillment、Trace 链校验、归因、Replay |
 | `eda_sentinel/storage.py` | Task/Run 目录、Native 复制、Revision 捕获、Trace 持久化、等待落盘 |
 | `eda_sentinel/editor.py` | EasyEDA Pro CLI 适配器；一次 open/invoke/close，目标身份校验 |
-| `eda_sentinel/cli.py` | 统一命令行入口、pin 装载、Receipt 复算与离线验收、Demo 复验 |
+| `eda_sentinel/cli.py` | 统一命令行入口、pin 装载、Receipt 复算与离线验收、Demo 复验、Review 报告生成 |
+| `eda_sentinel/review/` | `eda-sentinel.review/1` 数据契约、只读 Review builder、JSON Schema 校验、自包含 HTML renderer 与三个前端资产 |
 | `tools/run_regressions.py` | 29 + 13 + 8 + Demo + 单元测试的统一回归运行器 |
+| `tools/build_review_demos.py` | 生成 A/B/C/C2 与额外 Review 状态的 DEMO_DATA / PREVIEW |
 
 ## 数据流
 
@@ -32,6 +34,14 @@
 6. `run record` 写链式 Operation；`observations/NN.json` 保存原始结果。
 7. `verify` 重新读取每个 Revision 的原生文件，重建 Snapshot，复算 Verdict、Fulfillment、Overall 和 Receipt。
 8. `receipt check` 用同一路径重算并与保存的 Receipt 做字节比较。
+9. `report build` 复用上述复算，生成版本化 Review 数据；可选地内联为单文件离线 HTML。生成只读，不写入 Task/Run 证据目录。
+
+## Review UI
+
+- UI 只读取 `eda-sentinel.review/1`，不自行比较 before/after，也不重新实现 Policy Engine。
+- `overview.overall`、`working_project.overall` 与 `receipt.stored` 是三个独立对象，UI 不合并成单一“总判定”。
+- 缺失证据以 `null`、空数组和 `evidence_gaps` 显式表示；不填推测值。
+- 前端资产位于 `eda_sentinel/review/assets/`，通过 `report build` 内联；无网络、无 CDN、无构建链。
 
 ## 不可变性与复算
 

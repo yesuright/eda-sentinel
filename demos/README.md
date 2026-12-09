@@ -7,3 +7,16 @@ the registered expectations. Demo A includes an offline native readback.
 
 All Owner pins are simulated. The fixtures can exercise the offline verifier
 without the EasyEDA Pro client or any library downloads.
+
+To build a self-contained review page from any demo:
+
+```sh
+python -m eda_sentinel report build \
+  --task demos/A-approved-modification/task \
+  --owner-pins demos/A-approved-modification/owner-pins/pins.json \
+  --out review-A.html
+```
+
+The resulting HTML opens directly in a browser and makes no network requests.
+Additional review states are generated from the same fixtures by
+`tools/build_review_demos.py`; see `design-handoff/`.

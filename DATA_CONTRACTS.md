@@ -157,3 +157,7 @@
 ```
 
 `MATCH` 要求 task/scope/requirements 可比、两侧证据完整、Authorization 与 Fulfillment 相同、Semantic Hash 序列逐项相同。
+
+## ReviewData
+
+UI 使用独立的版本化契约 `eda-sentinel.review/1`，由 `report build` 从上述对象生成。它不是新的判定来源，也不改变 Receipt 的字节定义。字段、枚举、缺失证据规则与样例见 [REVIEW_DATA_CONTRACT.md](REVIEW_DATA_CONTRACT.md)，机器可读定义为 [`eda_sentinel/review/review.schema.json`](eda_sentinel/review/review.schema.json)。
