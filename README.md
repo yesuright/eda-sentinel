@@ -30,6 +30,29 @@ python -m unittest discover -s tests -v
 
 `demo verify` 退出 0 表示复算符合演示的预期判定。四个演示使用项目自建的原生格式夹具与模拟 Owner pins。A 的 readback 来自离线原生文件读取。公开测试会跳过需要独立审查包的真实跨工程对照。
 
+## MCP Server（P2-R1）
+
+仓库包含一个轻量 stdio MCP Server，复用现有 CLI / Core Engine，不另建 Policy Engine：
+
+```sh
+python -m eda_sentinel.mcp_server --root . --owner-pins-dir owner-pins
+```
+
+ZCode 可直接使用仓库内的 `.zcode/config.json`。首次使用时可能需要在 **Settings → MCP** 中准入/连接 `eda-sentinel`；Codex 配置见 [CODEX_INTEGRATION.md](CODEX_INTEGRATION.md)。
+
+MCP 工具覆盖 Task/Baseline、Run、受控 Native/Editor 操作、Snapshot、Semantic Diff、Current/Historical/Overall Verification、Design Receipt 与 UNKNOWN/INTERVAL/OPERATION 证据定位。12 个工具、参数、错误码与信任边界见 [MCP_TOOL_CONTRACTS.md](MCP_TOOL_CONTRACTS.md) 和 [MCP_ARCHITECTURE.md](MCP_ARCHITECTURE.md)。
+
+关键限制：
+
+- 没有 Approval 工具。Agent 的 Design Intent 只是提案，Owner 仍通过 `scope import` 在 MCP 之外批准。
+- Scope 摘要与 Trace Head 只从 `--owner-pins-dir` 读取，不接受 Agent 在工具参数中自带。
+- 没有通用 Shell 或任意文件读写工具；所有路径限制在 `--root` 下。
+- `editor_step` 的 EasyEDA API 代码受工程、大小、超时和身份约束，并保存代码摘要；它不是 OS Sandbox。
+- MCP Action Trace 是哈希链，记录实际工具、参数摘要、结果、错误和代码摘要；`server_status` 可读链头。
+- `apply_native_operation` 是面向夹具/CI 的确定性原生格式适配器；真实编辑器修改使用 `editor_step`。
+
+实测：确定性 MCP Client 通过 initialize/tools/list/tools/call、无效参数、中断、重复提交、未批准变更、证据缺失和跨 Task/Run 绑定测试；真实 JLCEDA Pro 4.1.126 通过 MCP `editor_step` 将 R11 从 12k 改为 15k，Receipt 独立复算 PASS。ZCode 新会话的 Workspace MCP 准入被客户端拦截，未完成真实模型调用；最小接入步骤见 [ZCODE_INTEGRATION.md](ZCODE_INTEGRATION.md)。
+
 ## 验收命令
 
 - `verify` 检查当前工作工程和最后一份记录的 Snapshot。退出码为 PASS `0`、BLOCK `2`、UNKNOWN `3`，或命令与输入装载错误 `1`。最终工作工程结论见 JSON 的 `overall` 和 `working_project`。

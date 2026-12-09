@@ -1,0 +1,22 @@
+{
+  "mcp": {
+    "servers": {
+      "eda-sentinel": {
+        "type": "stdio",
+        "command": "python",
+        "args": [
+          "-m",
+          "eda_sentinel.mcp_server",
+          "--root",
+          ".",
+          "--owner-pins-dir",
+          "owner-pins",
+          "--trace-dir",
+          ".mcp-trace"
+        ],
+        "enabled": true,
+        "timeoutMs": 60000
+      }
+    }
+  }
+}
