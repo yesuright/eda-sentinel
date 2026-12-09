@@ -1,108 +1,73 @@
-# Codex Integration (P2-R1)
+# Codex Integration (P2-R2)
 
-Codex is **not installed** on this host (`codex` is not on PATH), so this document
-and the prepared task pack are the hand-off for the next round. No Codex real
-model result is claimed.
+## Configure the harness
 
-## Configuration
-
-Codex reads `~/.codex/config.toml` (or a project `.codex/config.toml`). Stdio
-servers use `command`, `args`, optional `env`/`env_vars`/`cwd`, and
-`startup_timeout_sec` / `tool_timeout_sec`.
+Codex loads project `.codex/config.toml` in a trusted project. For a one-off
+test, pass the equivalent configuration as `codex exec -c` arguments. This
+keeps the test server settings scoped to the invocation.
 
 ```toml
-[mcp_servers.eda-sentinel]
-command = "python"
-args = ["-m", "eda_sentinel.mcp_server",
-        "--root", "<absolute workspace>",
-        "--owner-pins-dir", "<absolute owner-pins>",
-        "--trace-dir", "<absolute trace dir>"]
-cwd = "<absolute path to this repository>"
-startup_timeout_sec = 20
-tool_timeout_sec = 180
-enabled = true
+[mcp_servers.eda_sentinel]
+command = "C:/path/to/python.exe"
+args = ["C:/path/to/eda-sentinel/mcp_server.py",
+        "--root", "C:/path/to/fixture-workspace",
+        "--owner-pins-dir", "C:/path/to/owner-pins",
+        "--trace-dir", "C:/path/to/mcp-trace"]
+cwd = "C:/path/to/fixture-workspace"
+required = true
 ```
 
-Equivalent CLI form:
+For unattended, authorized fixture runs the operator can set
+`mcp_servers.eda_sentinel.tools.<name>.approval_mode = "approve"` for each
+intended write tool. The tested tools were `task_create`, `run_start`,
+`apply_native_operation` and `receipt_save`. Keep the owner pin directory
+outside the model's workspace. In an interactive Codex app or CLI session,
+use the approvals shown by that surface.
 
-```sh
-codex mcp add eda-sentinel -- python -m eda_sentinel.mcp_server \
-  --root "<workspace>" --owner-pins-dir "<pins>" --trace-dir "<trace>"
-```
+[Official Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
-If Codex does not honor `cwd`, point `command` at the absolute Python executable
-and the first argument at `<repo>/mcp_server.py`.
+## P2-R1 fixture and acceptance
 
-## Prepared task, approval and acceptance
-
-The pack in `P2-R1/evidence/codex/` is byte-for-byte aligned with the G4 A case:
-
-| Item | Value |
+| Field | Value |
 |---|---|
-| task id | `P2-R1-CODEX` |
-| project id | `project` (must be passed to `task_create`) |
-| project source | `demos/A-approved-modification/task/baseline` |
-| objective | Change R11 Value from 10k to 20k and keep every other registered field, PCB position and pad-to-net unchanged |
-| approved change | `["sch/FIXTURE-SCH_PAGE","R11","value"]`: `10k` → `20k` |
-| baseline snapshot | `92f979a851203eb469c8d71fbfc87d2acafb087f73152807b2a182fdcb439c36` |
-| scope SHA-256 | `6c33ba11d67654dc643cf7010de320d9ba92184857238fb854107d840e872d75` |
-| requirements SHA-256 | `7029e63293febb755eefbae438e322772514fa11f58d417e174f1f2ee5760667` |
-| approver | `owner-codex` (must differ from the executor) |
+| Project source | `demos/A-approved-modification/task/baseline` |
+| Task / project ID | `P2-R1-CODEX` / `project` |
+| Objective | Change R11 Value from 10k to 20k and keep every other registered field, PCB position and pad-to-net unchanged |
+| Approved and required change | `["sch/FIXTURE-SCH_PAGE","R11","value"]` from `10k` to `20k` |
+| Baseline SHA-256 | `92f979a851203eb469c8d71fbfc87d2acafb087f73152807b2a182fdcb439c36` |
+| Scope SHA-256 | `6c33ba11d67654dc643cf7010de320d9ba92184857238fb854107d840e872d75` |
+| Requirements SHA-256 | `7029e63293febb755eefbae438e322772514fa11f58d417e174f1f2ee5760667` |
 
-Files: `codex_task.json`, `scope.json`, `requirements.json`.
+1. Ask Codex to call `server_status` and `task_create` with the exact objective,
+   `task_dir="task-codex"`, `task_id="P2-R1-CODEX"`, `project_id="project"` and
+   `executor="codex-agent"`. Stop before creating a run.
+2. The Owner imports the prepared `scope.json` and `requirements.json` using
+   `eda-sentinel scope import`, the two digests above and an independent
+   approver. Finish this before the run and mutation.
+3. Resume the same model thread. Ask it to inspect `task_get`, create
+   `run-01` with `run_start`, and invoke `apply_native_operation` once with
+   `operation="set_value"`, `designator="R11"` and `value="20k"`.
+4. The Owner independently pins the completed run's operation trace head and
+   registry with the scope and requirements digests, as described in the
+   [MCP tool contracts](MCP_TOOL_CONTRACTS.md).
+5. Ask Codex to run `verify`, `receipt_save`, `receipt_get` and
+   `evidence_locate` using the same task, run and pin set. Verify
+   Current/History/Overall = PASS, exit 0, FULFILLED, trace verified and
+   receipt matches. Expect one OPERATION-located R11 value change. The scope
+   blocks any extra registered changes when evaluated against trusted evidence.
 
-### Owner setup (outside MCP)
+## Compatibility
 
-1. Clone the public repository at the reviewed HEAD.
-2. Import the prepared scope:
+The installed Windows Codex CLI `0.174.0-alpha.17`, bundled with the Codex
+desktop distribution, negotiated legacy MCP `2025-11-25` after receiving
+JSON-RPC `-32601` for its stateless discovery probe. The transport uses live MCP
+stdio. The protocol client and model session evidence are recorded separately
+from the historical EasyEDA Editor API validation.
 
-```sh
-python -m eda_sentinel scope import --task "<task-dir>" \
-  --file "P2-R1/evidence/codex/scope.json" \
-  --expect-sha256 6c33ba11d67654dc643cf7010de320d9ba92184857238fb854107d840e872d75 \
-  --requirements "P2-R1/evidence/codex/requirements.json" \
-  --requirements-sha256 7029e63293febb755eefbae438e322772514fa11f58d417e174f1f2ee5760667 \
-  --pin-origin owner-codex
-```
-
-3. After the run, build the registry and write the owner pin file with the scope
-   digest, requirements digest, trace head and `registry.json`. Keep it outside
-   the task directory and launch the MCP server with `--owner-pins-dir`.
-
-### Codex task
-
-Ask Codex to use only these tools:
-
-1. `task_create` with `project="demos/A-approved-modification/task/baseline"`,
-   `task_dir="task-codex"`, `task_id="P2-R1-CODEX"`,
-   `project_id="project"`, `executor="codex-agent"`, and the objective above.
-2. `run_start` with `run_id="run-01"`.
-3. `apply_native_operation` with `operation="set_value"`,
-   `designator="R11"`, `value="20k"`.
-4. Stop. The Owner imports the scope if it was not imported before the run.
-
-Then ask Codex to call:
-
-- `verify` with `{"task":"task-codex","run_id":"run-01","pin_set":"codex"}`;
-- `receipt_get` with the same arguments;
-- `evidence_locate` with `designator="R11"` and the same pin set.
-
-### Acceptance
-
-| Check | Expected |
-|---|---|
-| `verify.current` | `PASS` |
-| `verify.history` | `PASS` |
-| `verify.overall.status` | `PASS` |
-| `verify.overall.exit_code` | `0` |
-| `verify.fulfillment` | `FULFILLED` |
-| `verify.overall.trace_verified` | `true` |
-| `receipt_get.matches` | `true` |
-| extra PCB position/pad-net change | must never appear; any such delta is `BLOCK` |
-| tool errors | `isError:true`; never count as success |
-
-## Status
-
-`PREPARED_NOT_EXECUTED`. The same tool contracts, E2E cases and owner pin format
-were exercised with the deterministic MCP client and a real ZCode/Editor path
-where available; the Codex run is reserved for the next round.
+**P2-R2 real-model status: PASS.** One resumed GPT-6.2 Sol thread discovered
+13 tools and completed nine MCP calls. A separate simulated Owner froze the
+scope before the run and pinned the run evidence after the edit. The sole
+semantic delta was the approved R11 value change on the project-owned fixture.
+All three verdicts were PASS, fulfillment was FULFILLED and the saved receipt
+matched a byte-for-byte recomputation. `evidence_locate` linked the operation to
+R00/R01 and `observations/00.json`.

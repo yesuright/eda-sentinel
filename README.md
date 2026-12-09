@@ -30,7 +30,7 @@ python -m unittest discover -s tests -v
 
 `demo verify` 退出 0 表示复算符合演示的预期判定。四个演示使用项目自建的原生格式夹具与模拟 Owner pins。A 的 readback 来自离线原生文件读取。公开测试会跳过需要独立审查包的真实跨工程对照。
 
-## MCP Server（P2-R1）
+## MCP Server（P2-R2）
 
 仓库包含一个轻量 stdio MCP Server，复用现有 CLI / Core Engine，不另建 Policy Engine：
 
@@ -38,9 +38,9 @@ python -m unittest discover -s tests -v
 python -m eda_sentinel.mcp_server --root . --owner-pins-dir owner-pins
 ```
 
-ZCode 可直接使用仓库内的 `.zcode/config.json`。首次使用时可能需要在 **Settings → MCP** 中准入/连接 `eda-sentinel`；Codex 配置见 [CODEX_INTEGRATION.md](CODEX_INTEGRATION.md)。
+Codex 支持受信任项目配置或单次调用配置。ZCode 工作区需要完成文件夹信任和 MCP 声明准入。 [Codex 接入](CODEX_INTEGRATION.md) · [ZCode 接入](ZCODE_INTEGRATION.md)
 
-MCP 工具覆盖 Task/Baseline、Run、受控 Native/Editor 操作、Snapshot、Semantic Diff、Current/Historical/Overall Verification、Design Receipt 与 UNKNOWN/INTERVAL/OPERATION 证据定位。12 个工具、参数、错误码与信任边界见 [MCP_TOOL_CONTRACTS.md](MCP_TOOL_CONTRACTS.md) 和 [MCP_ARCHITECTURE.md](MCP_ARCHITECTURE.md)。
+13 个 MCP 工具覆盖 Task/Baseline、Run、受控 Native/Editor 操作、Snapshot、Semantic Diff、核验、Design Receipt 与 UNKNOWN/INTERVAL/OPERATION 证据定位。 [工具合约](MCP_TOOL_CONTRACTS.md) · [MCP 架构](MCP_ARCHITECTURE.md)
 
 关键限制：
 
@@ -48,10 +48,16 @@ MCP 工具覆盖 Task/Baseline、Run、受控 Native/Editor 操作、Snapshot、
 - Scope 摘要与 Trace Head 只从 `--owner-pins-dir` 读取，不接受 Agent 在工具参数中自带。
 - 没有通用 Shell 或任意文件读写工具；所有路径限制在 `--root` 下。
 - `editor_step` 的 EasyEDA API 代码受工程、大小、超时和身份约束，并保存代码摘要；它不是 OS Sandbox。
-- MCP Action Trace 是哈希链，记录实际工具、参数摘要、结果、错误和代码摘要；`server_status` 可读链头。
+- MCP Action Trace 用操作系统文件锁协调多会话追加。重连时校验链头，缺失或损坏的已建立记录会报错。
+- `verify` 只读复算任务与运行证据。`receipt_save` 显式保存新的历史回执并保留任何不同的现有回执。`receipt_get` 逐字节复验。
 - `apply_native_operation` 是面向夹具/CI 的确定性原生格式适配器；真实编辑器修改使用 `editor_step`。
 
-实测：确定性 MCP Client 通过 initialize/tools/list/tools/call、无效参数、中断、重复提交、未批准变更、证据缺失和跨 Task/Run 绑定测试；真实 JLCEDA Pro 4.1.126 通过 MCP `editor_step` 将 R11 从 12k 改为 15k，Receipt 独立复算 PASS。ZCode 新会话的 Workspace MCP 准入被客户端拦截，未完成真实模型调用；最小接入步骤见 [ZCODE_INTEGRATION.md](ZCODE_INTEGRATION.md)。
+| 运行证据 | 状态 |
+|---|---|
+| Codex + GPT-6.2 Sol | P2-R2 真实模型 MCP 流程 PASS。模拟 Owner 预先冻结批准范围，自有原生夹具只发生获批的 R11 Value 变化，回执和操作级定位通过。 |
+| ZCode + DeepSeek | P2-R2 隔离工作区等待信任确认。确定性本机启动已验证。 |
+| 确定性协议与策略 | Windows 和 Linux CI 均复跑，A/B/C/C2 为 PASS / BLOCK / UNKNOWN / BLOCK。 |
+| 真实 JLCEDA Pro 编辑器 | P2-R1 记录了 MCP `editor_step` 和回读，P2-R2 使用离线原生格式夹具。 |
 
 ## 验收命令
 

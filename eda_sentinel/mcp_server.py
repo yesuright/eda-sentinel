@@ -392,8 +392,6 @@ class McpServer:
                               "error": {"code": "RESULT_TOO_LARGE",
                                         "message": "tool result exceeds the MCP budget"}}
                 outcome, error = "error", structured["error"]
-            with self.pending_lock:
-                self.pending.pop(request_id, None)
             try:
                 entry = self.recorder.record(request_id=request_id, method="tools/call",
                                              tool=tool.name, params=arguments,
@@ -407,6 +405,9 @@ class McpServer:
                     self._error(request_id, -32603, "tool result could not be recorded",
                                 {"code": "TRACE_INVALID"})
                 continue
+            finally:
+                with self.pending_lock:
+                    self.pending.pop(request_id, None)
             if outcome == "cancelled":
                 continue
             result = {

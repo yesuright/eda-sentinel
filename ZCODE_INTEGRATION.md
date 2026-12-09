@@ -1,26 +1,11 @@
-# ZCode Integration (P2-R1)
+# ZCode Integration (P2-R2)
 
-## Configuration contract observed in this client
+## Workspace setup on Windows
 
-ZCode reads MCP servers from:
-
-| Scope | File | Field |
-|---|---|---|
-| User | `~/.zcode/cli/config.json` | `mcp.servers` |
-| User fallback | `~/.agents/mcp.json` | top-level `mcpServers` |
-| Workspace | `<repo>/.zcode/config.json` or `<repo>/zcode.json` | `mcp.servers` |
-
-The server schema is strict: an unknown key drops the server. Stdio requires a
-string `command`; optional `args` (string array), `cwd`, `env`, `enabled`,
-`timeoutMs`. `${...}` templates are **not** expanded for configuration-file
-servers — use concrete absolute paths outside the repo.
-
-ZCode 0.18.4 negotiated **legacy MCP 2025-11-25** with a built-in stdio server
-in the observed session, which is the revision this server implements.
-
-## Portable repository configuration
-
-`.zcode/config.json` in this repository defines:
+Use a local ZCode project containing a disposable copy of the project-owned
+fixture. The project-level configuration lives at `.zcode/config.json`.
+The tracked example assumes that ZCode starts Python from the checkout root.
+An absolute Python path and an absolute launcher remove that assumption.
 
 ```json
 {
@@ -28,33 +13,14 @@ in the observed session, which is the revision this server implements.
     "servers": {
       "eda-sentinel": {
         "type": "stdio",
-        "command": "python",
-        "args": ["-m", "eda_sentinel.mcp_server",
-                 "--root", ".", "--owner-pins-dir", "owner-pins",
-                 "--trace-dir", ".mcp-trace"],
-        "enabled": true,
-        "timeoutMs": 60000
-      }
-    }
-  }
-}
-```
-
-This assumes the client launches the server with the repository as its working
-directory. If the client does not honor `cwd`, use the checkout launcher with an
-absolute path (configuration-file servers require absolute paths):
-
-```json
-{
-  "mcp": {
-    "servers": {
-      "eda-sentinel": {
-        "type": "stdio",
-        "command": "<absolute python.exe>",
-        "args": ["<absolute repo>/mcp_server.py",
-                 "--root", "<absolute workspace>",
-                 "--owner-pins-dir", "<absolute owner-pins>",
-                 "--trace-dir", "<absolute trace dir>"],
+        "command": "C:/path/to/python.exe",
+        "args": [
+          "C:/path/to/eda-sentinel/mcp_server.py",
+          "--root", "C:/path/to/fixture-workspace",
+          "--owner-pins-dir", "C:/path/to/owner-pins",
+          "--trace-dir", "C:/path/to/mcp-trace"
+        ],
+        "cwd": "C:/path/to/fixture-workspace",
         "enabled": true,
         "timeoutMs": 90000
       }
@@ -63,81 +29,30 @@ absolute path (configuration-file servers require absolute paths):
 }
 ```
 
-`mcp_server.py` inserts its own directory into `sys.path`, so it does not depend
-on `-m` or on the process working directory.
+1. Create or open the isolated project and review ZCode's folder trust dialog.
+2. Go to **Settings → MCP Servers → Workspace**. Select the matching project.
+   Review the current `eda-sentinel` declaration and click **Trust** if pending.
+   Check that the server is enabled.
+3. Create one fresh DeepSeek session. Confirm the connection and 13 tools before
+   sending the fixture task described in [CODEX_INTEGRATION.md](CODEX_INTEGRATION.md).
+   The Owner freezes Scope and Requirements after task creation and before any
+   operation. In the final phase, call `verify`, `receipt_save`, `receipt_get`
+   and `evidence_locate` using the owner pin set.
 
-## Owner pins
+[Official ZCode workspace MCP and trust documentation](https://zcode.z.ai/cn/docs/mcp-services)
 
-Owner approval and trace pins are never passed as tool arguments. Create a
-directory outside the task workspace and launch the server with
-`--owner-pins-dir <dir>`. Each `<name>.json` is:
+## Observations
 
-```json
-{
-  "schema": "eda-sentinel.owner-pins/1",
-  "pin_origin": "owner",
-  "scope_sha256": "...",
-  "requirements_sha256": "...",
-  "trace_head": "...",
-  "operation_registry": "registry.json"
-}
-```
-
-The Owner creates the scope with `eda-sentinel scope import` (outside MCP), then
-writes the pin file after the run exists. The agent calls `verify` with
-`{"pin_set":"<name>"}` only.
-
-## Verified manual launch
-
-The exact server command and arguments were run directly:
-
-- `initialize` → protocol `2025-11-25`, server `eda-sentinel-mcp` 2.1.0
-- `tools/list` → 12 production tools
-- `task_get` → `ok:true`, one run
-- stdout contained no non-protocol lines
-- process exit 0 after stdin close
-
-## Fresh ZCode session attempt (BLOCKED at admission)
-
-Two fresh sessions were created in the competition workspace with a temporary
-workspace-scope config. The server was recognized but not connected:
-
-- session 1: `serverCount 8`, `toolCount 69`, `mcp__eda-sentinel__*` absent,
-  `WaitForMcpServers(["eda-sentinel"])` → `ready:false`,
-  “Failed to connect: eda-sentinel”.
-- session 2 (launcher-shim form): `serverCount 9`, `toolCount 69`,
-  `mcp__eda-sentinel__*` still absent, same `ready:false` result.
-- The ZCode log records `workspace_mcp_admission_updated` for the workspace and
-  no `mcp.server.connected` event for `eda-sentinel`.
-- The second session then requested approval for a read-only diagnostic and was
-  left in `needs_attention`; no mutating tool was called and no file was changed.
-
-This is a **client-side workspace MCP admission gate**, not a server protocol
-failure. The temporary workspace-scope file was removed afterwards. The user
-scope `~/.zcode/cli/config.json` was not modified.
-
-## Minimal next-session procedure
-
-1. Open this repository as the ZCode workspace, or declare the server at user
-   scope with absolute paths.
-2. Open **Settings → MCP**. If `eda-sentinel` is listed as unadmitted/failed,
-   admit it. If it fails, run the exact `command` + `args` in a terminal; stderr
-   shows the startup error.
-3. Confirm the server shows connected and 12 tools are registered.
-4. Start a new session and use the read-only prompt in
-   `P2-R1/evidence/zcode-agent/read_only_prompt.txt` on a prepared E2E task.
-5. Expected values for the A case: overall `PASS`, exit 0, fulfillment
-   `FULFILLED`, trace verified, receipt matches, receipt SHA-256
-   `e6a3b3fe2fc0b6b1d296e7883666544a7b2b772bc2c51879e39d1698d8b2b5b4` for the
-   packaged A evidence (the copy used in the session has its own hash).
-
-## Troubleshooting
-
-| Symptom | Fix |
+| Stage | Evidence |
 |---|---|
-| `spawn python ENOENT` | Use an absolute Python executable path. |
-| `No module named eda_sentinel` | The client did not honor `cwd`; use `mcp_server.py` with an absolute path. |
-| Server listed but no tools | Check Settings → MCP status and the client log; workspace admission may be pending. |
-| `PIN_SET_UNAVAILABLE` | Launch the server with `--owner-pins-dir`; the directory must exist. |
-| `PIN_SET_NOT_FOUND` | The pin file `<name>.json` must exist in that directory. |
-| `CLI_TIMEOUT` | Increase the MCP `timeoutMs` and the tool timeout; real editor steps can take tens of seconds. |
+| Workspace admission | P2-R1 sessions saw the new server in discovery counts but registered zero Sentinel tools. `WaitForMcpServers` returned `ready:false` twice. An admission update was logged. P2-R2 reached the **Trust this folder?** dialog for the isolated project. A separate MCP declaration trust step is documented by ZCode. |
+| Python and cwd | P2-R1 tried an absolute Python/module launch and an absolute launcher. P2-R2's declared absolute Python, launcher and workspace cwd were verified in a deterministic launch. |
+| Server process startup | P2-R2 direct stdio startup returned protocol data and exited successfully on stdin close. Neither P2-R1 session proved that ZCode successfully started the Sentinel process. |
+| Protocol negotiation | The direct probe negotiated legacy `2025-11-25`. P2-R1 observed that revision with a different built-in ZCode server. The Sentinel handshake from ZCode is pending. |
+| Tools registration | The direct probe enumerated 13 tools. Registration in a new DeepSeek session is pending workspace admission. |
+
+**P2-R2 real-model status: BLOCKED at the folder trust dialog.** A successful
+terminal probe establishes server startup for the tested invocation. The
+historical connection failures leave the exact P2-R1 client-side failure
+stage unresolved. After trust, use one diagnostic session and distinguish
+a launcher start from a negotiated connection and a registered tool catalog.
