@@ -24,4 +24,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m eda_sentinel --help
+      - run: python -m eda_sentinel task show --task demos/A-approved-modification/task
+      - run: python -m eda_sentinel diff --task demos/A-approved-modification/task
+      - run: python -m eda_sentinel.mcp_server --version
       - run: python -m unittest discover -s tests -v
