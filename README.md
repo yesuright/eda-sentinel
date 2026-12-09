@@ -55,7 +55,7 @@ Codex 支持受信任项目配置或单次调用配置。ZCode 工作区需要�
 | 运行证据 | 状态 |
 |---|---|
 | Codex + GPT-6.2 Sol | P2-R2 真实模型 MCP 流程 PASS。模拟 Owner 预先冻结批准范围，自有原生夹具只发生获批的 R11 Value 变化，回执和操作级定位通过。 |
-| ZCode + DeepSeek | P2-R2 隔离工作区等待信任确认。确定性本机启动已验证。 |
+| ZCode + OpenCode Go | P2-R2 实测 `opencode-go-messages / deepseek-v4.1-flash`。工作区信任后重载恢复 MCP 注册，同一夹具任务、回执复验和操作级定位均通过，与 Codex 语义一致。 |
 | 确定性协议与策略 | Windows 和 Linux CI 均复跑，A/B/C/C2 为 PASS / BLOCK / UNKNOWN / BLOCK。 |
 | 真实 JLCEDA Pro 编辑器 | P2-R1 记录了 MCP `editor_step` 和回读，P2-R2 使用离线原生格式夹具。 |
 

@@ -33,7 +33,8 @@ An absolute Python path and an absolute launcher remove that assumption.
 2. Go to **Settings → MCP Servers → Workspace**. Select the matching project.
    Review the current `eda-sentinel` declaration and click **Trust** if pending.
    Check that the server is enabled.
-3. Create one fresh DeepSeek session. Confirm the connection and 13 tools before
+3. If an existing runtime has a stale catalog after admission, enter
+   `/reload` in that session. Confirm the connection and 13 tools before
    sending the fixture task described in [CODEX_INTEGRATION.md](CODEX_INTEGRATION.md).
    The Owner freezes Scope and Requirements after task creation and before any
    operation. In the final phase, call `verify`, `receipt_save`, `receipt_get`
@@ -45,14 +46,23 @@ An absolute Python path and an absolute launcher remove that assumption.
 
 | Stage | Evidence |
 |---|---|
-| Workspace admission | P2-R1 sessions saw the new server in discovery counts but registered zero Sentinel tools. `WaitForMcpServers` returned `ready:false` twice. An admission update was logged. P2-R2 reached the **Trust this folder?** dialog for the isolated project. A separate MCP declaration trust step is documented by ZCode. |
+| Workspace admission | P2-R1 sessions saw the new server in discovery counts but registered zero Sentinel tools. The Owner trusted the isolated P2-R2 project and server declaration. The restored runtime initially exposed 69 tools with Sentinel absent. `/reload` connected Sentinel and raised the runtime catalog to 82 tools. |
 | Python and cwd | P2-R1 tried an absolute Python/module launch and an absolute launcher. P2-R2's declared absolute Python, launcher and workspace cwd were verified in a deterministic launch. |
-| Server process startup | P2-R2 direct stdio startup returned protocol data and exited successfully on stdin close. Neither P2-R1 session proved that ZCode successfully started the Sentinel process. |
-| Protocol negotiation | The direct probe negotiated legacy `2025-11-25`. P2-R1 observed that revision with a different built-in ZCode server. The Sentinel handshake from ZCode is pending. |
-| Tools registration | The direct probe enumerated 13 tools. Registration in a new DeepSeek session is pending workspace admission. |
+| Server process startup | The direct launch probe passed on Windows. The post-reload desktop runtime then launched Sentinel using the workspace declaration and communicated with its stdio transport. |
+| Protocol negotiation | The real client identified itself as `zcode` and negotiated legacy `2025-11-25`, independently of the direct protocol probe. |
+| Tools registration | Raw `tools/list` and the OpenCode Go model request both contained all 13 Sentinel tools. |
 
-**P2-R2 real-model status: BLOCKED at the folder trust dialog.** A successful
-terminal probe establishes server startup for the tested invocation. The
-historical connection failures leave the exact P2-R1 client-side failure
-stage unresolved. After trust, use one diagnostic session and distinguish
-a launcher start from a negotiated connection and a registered tool catalog.
+**P2-R2 real-model status: PASS.** Runtime telemetry and the model request and
+response identified Provider `opencode-go-messages` and Model ID
+`deepseek-v4.1-flash`. The same OpenCode Go session took all nine tool steps
+with the same fixture, scoped R11 change and acceptance logic used for Codex.
+A separate simulated Owner froze approval before editing and pinned each
+run's evidence afterwards. Both sessions returned PASS/PASS/PASS, FULFILLED,
+a matching receipt and OPERATION localization to R00/R01 and the recorded
+observation. The receipt digests bind their respective run evidence.
+
+The P2-R1 client-side failure stage remains unresolved. P2-R2 evidence for
+the direct launch, the recovered ZCode connection and the OpenCode Go model
+turns is identified separately in the independent review package.
+
+[OpenCode Go model catalog](https://dev.opencode.ai/docs/go/)
