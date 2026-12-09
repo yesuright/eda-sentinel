@@ -9,13 +9,14 @@ from pathlib import Path, PurePosixPath
 from . import __version__
 from .easyeda import project_snapshot, working_relationship
 from .editor import find_project_file, run_code
-from .engine import (assess_replay, audit, compute_overall, diff, evaluate_working_project,
-                     requirements_problem, revisions_for, scope_problem)
+from .engine import (assess_replay, attribute_observations, audit, compute_overall, diff,
+                     evaluate_working_project, requirements_problem, revisions_for,
+                     scope_problem, verify_trace)
 from .model import (EASYEDA, FIELDS, REPLAY_EXIT_CODES, AgentActionTrace, ApprovedScope,
                     DesignIntent, DesignReceipt, OverallVerdict, PolicyVerdict,
                     ProjectSnapshot, RegressionAttribution, ReplayAssessment, RequiredOutcome,
                     Run, SemanticDelta, TaskFulfillment, TaskRequirements, canonical, digest,
-                    is_hash, read_json, valid_identity, write_json)
+                    is_hash, raw_hash, read_json, valid_identity, write_json)
 from .storage import (WorkspaceError, aggregate_registry, append_revision, copy_native,
                       ensure_new, load_intent, load_json_file, load_observations, load_pin_file,
                       load_requirements, load_run, load_scope, load_snapshots, load_task,
@@ -323,6 +324,203 @@ def do_run_status(args):
                "last_entry": operations[-1].entry_hash if operations else None}
 
 
+def do_task_show(args):
+    """Read-only inspection of a task, its proposal, approval and runs."""
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    baseline_info = {"snapshot_hash": None, "semantic_hash": None, "files": [],
+                     "matches_manifest": False, "error": None}
+    try:
+        baseline = project_snapshot(task_dir / task["baseline"], task["project_id"])
+        baseline_info = {
+            "snapshot_hash": baseline.snapshot_hash,
+            "semantic_hash": baseline.semantic_hash,
+            "files": sorted(baseline.files),
+            "comparable": baseline.comparable,
+            "unknown": list(baseline.unknown),
+            "matches_manifest": baseline.snapshot_hash == task["baseline_hash"],
+            "error": None,
+        }
+    except (OSError, ValueError, WorkspaceError) as exc:
+        baseline_info["error"] = str(exc)
+    intent = None
+    intent_hash = None
+    if (task_dir / "intent.json").is_file():
+        proposal = load_intent(task_dir)
+        intent = asdict(proposal)
+        intent_hash = digest(asdict(proposal))
+    approval = {"present": (task_dir / "approval").is_dir(), "scope": None,
+                "requirements": None, "pins": None}
+    scope_path = task_dir / "approval/scope.json"
+    if scope_path.is_file():
+        scope = load_scope(scope_path)
+        scope_hash = digest(asdict(scope))
+        pins = {}
+        if (task_dir / "approval/pins.json").is_file():
+            pins = load_pin_file(task_dir / "approval/pins.json")
+        approval["scope"] = {
+            "scope_hash": scope_hash,
+            "intent_hash": scope.intent_hash,
+            "baseline_hash": scope.baseline_hash,
+            "approver": scope.approver,
+            "changes": [asdict(change) for change in scope.changes],
+            "pinned_sha256": pins.get("scope_sha256"),
+            "pin_matches": pins.get("scope_sha256") == scope_hash,
+        }
+        approval["pins"] = {"schema": pins.get("schema"),
+                            "pin_origin": pins.get("pin_origin")}
+    requirements_path = task_dir / "approval/requirements.json"
+    if requirements_path.is_file():
+        requirements = load_requirements(requirements_path)
+        requirements_hash = digest(asdict(requirements))
+        pins = approval.get("pins") or {}
+        if (task_dir / "approval/pins.json").is_file():
+            pins = load_pin_file(task_dir / "approval/pins.json")
+        approval["requirements"] = {
+            "requirements_hash": requirements_hash,
+            "approver": requirements.approver,
+            "required_changes": [asdict(change) for change in requirements.required_changes],
+            "pinned_sha256": pins.get("requirements_sha256"),
+            "pin_matches": pins.get("requirements_sha256") == requirements_hash,
+        }
+    runs = []
+    root = task_dir / "runs"
+    if root.is_dir():
+        for run_dir in sorted(path for path in root.iterdir() if path.is_dir()):
+            entry = {"run_id": run_dir.name}
+            try:
+                run = load_run(run_dir, task_dir)
+                revisions = revision_dirs(run_dir)
+                operations = load_trace(run_dir)
+                receipts = sorted(
+                    path.relative_to(run_dir).as_posix()
+                    for path in (run_dir / "receipts").glob("*.json"))
+                entry.update({
+                    "run_id": run["run_id"], "executor": run["executor"],
+                    "project_id": run["project_id"], "created_at": run["created_at"],
+                    "revisions": len(revisions), "operations": len(operations),
+                    "trace_head_hint": trace_head_hint(run_dir),
+                    "last_entry": operations[-1].entry_hash if operations else None,
+                    "receipts": receipts,
+                    "verification": (run_dir / "verification.json").is_file(),
+                })
+            except (OSError, ValueError, WorkspaceError) as exc:
+                entry["error"] = str(exc)
+            runs.append(entry)
+    return 0, {"ok": True, "task": task, "baseline": baseline_info, "intent": intent,
+               "intent_hash": intent_hash, "approval": approval, "runs": runs,
+               "note": "read-only view; approved scope and trace pins must be held outside "
+                       "the task workspace for verification"}
+
+
+def _diff_change_matches(change, args):
+    if args.identity is not None and change.key != args.identity:
+        return False
+    try:
+        _doc, obj, field = read_json(change.key)
+    except ValueError:
+        return False
+    if args.field is not None and field != args.field:
+        return False
+    if args.designator is not None:
+        if field == "pad_net":
+            try:
+                parent, _pad = read_json(obj)
+            except ValueError:
+                return False
+            if parent != args.designator:
+                return False
+        elif obj != args.designator:
+            return False
+    return True
+
+
+def do_diff(args):
+    """Semantic diff and evidence localization for a revision range."""
+    task_dir = Path(args.task)
+    task = load_task(task_dir)
+    run_dir = Path(args.run) if args.run else latest_run(task_dir)
+    run = load_run(run_dir, task_dir)
+    snapshots = load_snapshots(run_dir, task["project_id"])
+    if len(snapshots) < 2:
+        raise WorkspaceError("a run requires at least two revisions")
+    before = 0 if args.before is None else args.before
+    after = len(snapshots) - 1 if args.after is None else args.after
+    if not 0 <= before < after < len(snapshots):
+        raise WorkspaceError("before/after revision ordinals are out of range")
+    run_record = Run(run["run_id"], run["task_id"], run["executor"])
+    revisions = revisions_for(run_record, snapshots)
+    registry = read_registry(args.operation_registry)
+    expected_head = pin_value(args, "trace_head")
+    problems = ()
+    try:
+        operations = load_trace(run_dir)
+        operations, problems = load_observations(run_dir, operations)
+    except WorkspaceError as exc:
+        operations, problems = (), (str(exc),)
+    if problems:
+        operations = ()
+    verified = verify_trace(run_record, revisions, operations, expected_head, registry)
+    edges = set(range(before + 1, after + 1))
+    trace_verified = bool(verified) and edges.issubset(set(verified))
+    localization = attribute_observations(run_record, snapshots, operations,
+                                          expected_head, registry)
+    ordinals = {revision.revision_id: index for index, revision in enumerate(revisions)}
+    selected = []
+    for item in localization:
+        index = ordinals.get(item.after_revision)
+        if index is None or not before < index <= after:
+            continue
+        if item.change is None:
+            if args.identity is not None or args.designator is not None or args.field is not None:
+                continue
+        elif not _diff_change_matches(item.change, args):
+            continue
+        selected.append({**asdict(item), "ordinals": [index - 1, index]})
+    for index in range(before + 1, after + 1):
+        if snapshots[index - 1].comparable and snapshots[index].comparable:
+            continue
+        if args.identity is not None or args.designator is not None or args.field is not None:
+            continue
+        selected.append({
+            "change": None, "level": "UNKNOWN",
+            "before_revision": revisions[index - 1].revision_id,
+            "after_revision": revisions[index].revision_id,
+            "attributed_ops": [], "ordinals": [index - 1, index],
+            "reason": "snapshot is not comparable",
+        })
+    selected.sort(key=lambda item: tuple(item["ordinals"]))
+    deltas = [asdict(change) for change in diff(snapshots[before], snapshots[after])
+              if _diff_change_matches(change, args)]
+    unknown = set()
+    for index in range(before, after + 1):
+        unknown.update(snapshots[index].unknown)
+    unknown.update(problems)
+    if expected_head is not None and not trace_verified:
+        unknown.add("trace evidence does not verify for the selected revision range")
+    if expected_head is None:
+        evidence_status = "UNPINNED"
+    elif trace_verified:
+        evidence_status = "PINNED_VERIFIED"
+    else:
+        evidence_status = "PIN_INVALID"
+    return 0, {
+        "ok": True, "task_id": task["task_id"], "run_id": run["run_id"],
+        "before": before, "after": after,
+        "before_revision": revisions[before].revision_id,
+        "after_revision": revisions[after].revision_id,
+        "deltas": deltas,
+        "localization": selected,
+        "trace_verified": trace_verified,
+        "evidence_status": evidence_status,
+        "observation_problems": list(problems),
+        "unknown": sorted(unknown),
+        "note": "OPERATION requires a verified trace anchored by an external head; "
+                "INTERVAL means the change is localized only between revisions",
+    }
+
+
+
 def _verify(args, receipt_path=None, *, working_project=False):
     task_dir = Path(args.task)
     task = load_task(task_dir)
@@ -570,7 +768,11 @@ def do_editor_step(args):
     task_dir = run_dir.parents[1]
     run = load_run(run_dir, task_dir)
     native = run_dir / run["native"]
-    code = Path(args.code_file).read_text(encoding="utf-8")
+    code_bytes = Path(args.code_file).read_bytes()
+    code = code_bytes.decode("utf-8")
+    derive_claims = bool(getattr(args, "derive_claims", False))
+    if args.claims and derive_claims:
+        raise WorkspaceError("--claims and --derive-claims are mutually exclusive")
     claims = claims_from_file(args.claims)
     try:
         revisions = revision_dirs(run_dir)
@@ -596,7 +798,9 @@ def do_editor_step(args):
     if not isinstance(name, str) or not name:
         raise WorkspaceError("project manifest has no name")
     logs = {"schema": "eda-sentinel.editor-log/1", "project": name,
-            "code_file": Path(args.code_file).name, "events": []}
+            "code_file": Path(args.code_file).name,
+            "code_sha256": raw_hash(code_bytes), "code_bytes": len(code_bytes),
+            "events": []}
     try:
         observation = run_code(native, name, code, args.timeout)
         logs["events"].append({"step": "invoke", "ok": True})
@@ -608,6 +812,8 @@ def do_editor_step(args):
     if args.wait:
         wait_snapshot(native, run["project_id"], args.wait, timeout=args.wait_timeout)
     ordinal, snapshot = append_revision(run_dir)
+    if derive_claims and not args.no_record:
+        claims = diff(reference, snapshot)
     if args.no_record:
         operation = None
     else:
@@ -618,8 +824,11 @@ def do_editor_step(args):
     return 0, {"ok": True, "observation": observation, "revision": ordinal,
                "snapshot_hash": snapshot.snapshot_hash,
                "semantic_hash": snapshot.semantic_hash,
+               "claims": [asdict(change) for change in claims],
+               "code_sha256": raw_hash(code_bytes), "code_bytes": len(code_bytes),
                "operation_id": operation.operation_id if operation else None,
                "entry_hash": operation.entry_hash if operation else None}
+
 
 
 def build_parser():
@@ -639,6 +848,9 @@ def build_parser():
     create.add_argument("--out", required=True)
     create.add_argument("--project-id")
     create.set_defaults(handler=do_task_create)
+    task_show = task_sub.add_parser("show", help="read-only task, proposal, approval and run view")
+    task_show.add_argument("--task", required=True)
+    task_show.set_defaults(handler=do_task_show)
 
     intent = sub.add_parser("intent", help="create or inspect a design intent")
     intent_sub = intent.add_subparsers(dest="intent_command", required=True)
@@ -698,6 +910,8 @@ def build_parser():
     editor_step.add_argument("--code-file", required=True)
     editor_step.add_argument("--action", required=True)
     editor_step.add_argument("--claims")
+    editor_step.add_argument("--derive-claims", action="store_true",
+                             help="record the observed semantic delta instead of caller claims")
     editor_step.add_argument("--wait", action="append", default=[])
     editor_step.add_argument("--wait-timeout", type=float, default=30.0)
     editor_step.add_argument("--timeout", type=int, default=60000)
@@ -715,6 +929,19 @@ def build_parser():
         target.add_argument("--requirements-sha256")
         target.add_argument("--receipt-out")
     verify.set_defaults(handler=do_verify)
+
+    diff_parser = sub.add_parser(
+        "diff", help="semantic diff and evidence localization for a revision range")
+    diff_parser.add_argument("--task", required=True)
+    diff_parser.add_argument("--run")
+    diff_parser.add_argument("--before", type=int)
+    diff_parser.add_argument("--after", type=int)
+    diff_parser.add_argument("--identity")
+    diff_parser.add_argument("--designator")
+    diff_parser.add_argument("--field", choices=FIELDS)
+    diff_parser.add_argument("--trace-head")
+    diff_parser.add_argument("--operation-registry")
+    diff_parser.set_defaults(handler=do_diff)
 
     check = sub.add_parser("receipt", help="verify a stored receipt offline")
     check_sub = check.add_subparsers(dest="receipt_command", required=True)

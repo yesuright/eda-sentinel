@@ -29,6 +29,16 @@ python -m eda_sentinel task create \
 
 输出 `baseline_hash`（Snapshot hash）与 `semantic_hash`。目标目录必须不存在或为空。
 
+## task show
+
+只读查看 Task、Design Intent 提案、Approval 摘要与 Run 列表。不会修改任何文件，也不会把 `approval/pins.json` 当作可信锚点。
+
+```bash
+python -m eda_sentinel task show --task <任务目录>
+```
+
+输出包含 baseline 重算结果、intent hash、scope/requirements 摘要与本地 pin 是否匹配、每个 Run 的 revision/operation 数量与回执列表。
+
 ## intent create / show
 
 ```bash
@@ -107,6 +117,21 @@ python -m eda_sentinel editor step --run <run 目录> \
 ```
 
 `step.js` 作为 async 函数体运行，可读取注入的 `__project`（当前工程）。CLI 会先校验工程名；脚本必须自行校验 before 值、API 返回和 readback。任何业务失败都应 `throw`，CLI 不会把 `ok:true` 当作设计操作成功。
+
+`editor-log.json` 记录代码 SHA-256 与字节数。加 `--derive-claims` 时，Operation 的 claims 从前后 Revision 的实际语义差异自动生成，而不是由调用方填写。
+
+## diff
+
+只读语义差异与证据定位。`OPERATION` 需要外部 trace head 与 registry 使 trace 验证通过；否则只能定位到 `INTERVAL`，不可比 Snapshot 区间标为 `UNKNOWN`。
+
+```bash
+python -m eda_sentinel diff --task <任务> [--run <run 目录>] \
+  [--before N] [--after N] [--identity <规范身份>] \
+  [--designator <位号>] [--field <字段>] \
+  [--trace-head <外部链头>] [--operation-registry <JSON 数组>]
+```
+
+输出选定 Revision 区间的 `deltas`、逐边 `localization`、`trace_verified`、`evidence_status`（`PINNED_VERIFIED` / `UNPINNED` / `PIN_INVALID`）以及未知证据说明。`evidence_locate` MCP 工具在此之上补充 observation 与 revision 路径。
 
 ## verify
 
